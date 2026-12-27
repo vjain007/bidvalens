@@ -1,0 +1,422 @@
+{
+ "bid": "B11",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: average turnover meets the limit",
+   "score": 0.665,
+   "steps": [
+    "FY 2023-24: ₹10,31,16,000",
+    "FY 2024-25: ₹11,33,01,000",
+    "FY 2025-26: ₹12,87,77,000",
+    "Average: ₹11,50,64,666",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 2,
+     "box": [
+      0.8284,
+      0.2003,
+      0.8807,
+      0.2089
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "10.3116",
+     "english": null,
+     "value": 103116000,
+     "score": 0.941,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 2,
+     "box": [
+      0.6672,
+      0.2122,
+      0.7186,
+      0.2262
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "11.3301",
+     "english": null,
+     "value": 113301000,
+     "score": 0.665,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-04.pdf",
+     "page": 2,
+     "box": [
+      0.6422,
+      0.2041,
+      0.6954,
+      0.2181
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "12.8777",
+     "english": null,
+     "value": 128777000,
+     "score": 0.904,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: completed similar orders are too few or too small",
+   "score": 0.3,
+   "steps": [
+    "Order P020218954: 0 Nos., no completion certificate",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted'",
+    "Order ANNEXURE-07.PDF: 0 Nos., completed 23.10.2021",
+    "Similar work? Keyword match on 'Cas! steel gale valves, flanged. bolted bonnet, Class 300'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.1717,
+      0.2808,
+      0.4466,
+      0.2919
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted",
+     "score": 0.328,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.3983,
+      0.3134,
+      0.477,
+      0.3227
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "23/10/2021",
+     "english": null,
+     "value": "2021-10-23",
+     "score": 0.899,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.3971,
+      0.2395,
+      0.8071,
+      0.253
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cas! steel gale valves, flanged. bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cas! steel gale valves, flanged. bolted bonnet, Class 300",
+     "score": 0.686,
+     "alternatives": []
+    }
+   ],
+   "suggested": "FAIL",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.66,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: certificate is valid on the due date",
+   "score": 0.497,
+   "steps": [
+    "Valid until: 19.05.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.405,
+      0.3452,
+      0.4931,
+      0.3579
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "19-May-2027",
+     "english": null,
+     "value": "2027-05-19",
+     "score": 0.497,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.942,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 30.04.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.4232,
+      0.3025,
+      0.8375,
+      0.323
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.942,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.5469,
+      0.3663,
+      0.6388,
+      0.3784
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "30.04.2027",
+     "english": null,
+     "value": "2027-04-30",
+     "score": 0.947,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-10.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-10.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2831,
+      0.42,
+      0.3728
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-11.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.2957,
+      0.42,
+      0.3757
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.954,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "box": [
+      0.3851,
+      0.384,
+      0.4809,
+      0.3934
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.954,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [
+  {
+   "type": "related_bidders",
+   "bid": "B05",
+   "shared": [
+    "address",
+    "director Nilambari Dhanavat"
+   ]
+  }
+ ],
+ "details": {
+  "address": "Plot 51, Industrial Estate, Pallavgin, Uttarvan State 000 027 (SAMPLE)",
+  "directors": "Nilambari Dhanavat, Devanshi Nandolkar",
+  "phone": null,
+  "bank_account": "SAMPLE-AC-000011"
+ },
+ "local_content": 46,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.763
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.763
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.792
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.759
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.683
+  },
+  {
+   "file": "Annexure-06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 0.808
+  },
+  {
+   "file": "Annexure-07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.84
+  },
+  {
+   "file": "Annexure-08.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.76
+  },
+  {
+   "file": "Annexure-09.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 0.836
+  },
+  {
+   "file": "Annexure-10.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 0.837
+  },
+  {
+   "file": "Annexure-11.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.808
+  },
+  {
+   "file": "Annexure-12.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.819
+  }
+ ]
+}

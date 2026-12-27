@@ -9,7 +9,9 @@ import yaml
 
 from evaluate import safety
 from evaluate import values as V
+from evaluate.prices import may_open
 from evaluate.ranking import Offer, allocate
+from evaluate.rules import screen_reply
 
 PIPELINE = Path(__file__).resolve().parents[1]
 RULES = yaml.safe_load((PIPELINE.parent / "data/config/T1.yaml").read_text(encoding="utf-8"))[
@@ -181,3 +183,25 @@ def test_official_examples(small_accept, local_accept, want):
         (k, "local_content") for k in ANNEXURE if k not in local_accept
     }
     assert allocate(offers, 100, RULES, declines)["allocation"] == want
+
+
+def test_price_stays_sealed_after_a_failure():
+    ok, bad = {"C1": {"status": "PASS"}}, {"C1": {"status": "FAIL"}}
+    assert may_open({"criteria": ok, "after_reply": None})
+    assert not may_open({"criteria": bad, "after_reply": None})
+    assert may_open({"criteria": {"C1": {"status": "MISSING"}}, "after_reply": ok})
+    assert not may_open({"criteria": ok, "after_reply": bad})
+
+
+def test_reply_cannot_add_a_new_order():
+    def order(file, number):
+        return {
+            "file": file,
+            "type": "purchase_order",
+            "facts": [{"field": "order_number", "value": number}],
+        }
+
+    allowed, refused = screen_reply(
+        [order("a", "p020231111")], [order("same", "p020231111"), order("new", "p020259999")]
+    )
+    assert [d["file"] for d in allowed] == ["same"] and [r["file"] for r in refused] == ["new"]

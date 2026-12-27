@@ -89,15 +89,17 @@ def run(tender: str, bids: list[str], reader: str, model=None) -> dict[str, dict
             d for (b, kind, _), d in zip(jobs, done, strict=True) if b == bid and kind == "reply"
         ]
         case = rules.Bid(original)
+        allowed, refused = rules.screen_reply(original, reply)
         results[bid] = {
             "bid": bid,
             "reader": reader,
             "model": model.name if model else None,
             "threshold": THRESHOLD,
             "criteria": rules.evaluate(case, config, judge, THRESHOLD),
-            "after_reply": rules.evaluate(rules.Bid(original + reply), config, judge, THRESHOLD)
+            "after_reply": rules.evaluate(rules.Bid(original + allowed), config, judge, THRESHOLD)
             if reply
             else None,
+            "refused_replies": refused,
             "warnings": [w for d in original + reply for w in d["warnings"]],
             "details": {k: (case.fact("cover_letter", k) or {}).get("value") for k in DETAILS},
             "local_content": (case.fact("local_content_certificate", "local_content") or {}).get(
@@ -138,6 +140,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for bid, result in results.items():
         (out / f"{bid}.json").write_text(
-            json.dumps(result, ensure_ascii=False, indent=1, default=str) + "\n", encoding="utf-8"
+            json.dumps(result, ensure_ascii=False, indent=1, default=str) + "\n",
+            encoding="utf-8",
+            newline="\n",
         )
     print(f"{len(results)} bids written to {out.relative_to(ROOT)}")

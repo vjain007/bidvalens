@@ -1,0 +1,495 @@
+{
+ "bid": "B26",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Accounts and CA certificate disagree for FY 2024-25, 2025-26",
+   "score": 0.95,
+   "steps": [
+    "FY 2023-24: ₹4,38,00,000",
+    "FY 2024-25: ₹4,62,50,000",
+    "FY 2024-25: accounts say ₹4,62,50,000, CA certificate says ₹5,26,40,000",
+    "FY 2025-26: ₹4,85,50,000",
+    "FY 2025-26: accounts say ₹4,85,50,000, CA certificate says ₹5,41,60,000",
+    "Average: ₹4,62,00,000",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0002.pdf",
+     "page": 2,
+     "box": [
+      0.8493,
+      0.2087,
+      0.8941,
+      0.2163
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "438.00",
+     "english": null,
+     "value": 43800000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.3414,
+      0.2414,
+      0.4487,
+      0.2509
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 438.00 Lakh",
+     "english": null,
+     "value": 43800000,
+     "score": 0.962,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0003.pdf",
+     "page": 2,
+     "box": [
+      0.6589,
+      0.2087,
+      0.7037,
+      0.2163
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "462.50",
+     "english": null,
+     "value": 46250000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.342,
+      0.2648,
+      0.4489,
+      0.274
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "Rs. 526.40 Lakh",
+     "english": null,
+     "value": 52640000,
+     "score": 0.965,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 2,
+     "box": [
+      0.6589,
+      0.2087,
+      0.7037,
+      0.2163
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "485.50",
+     "english": null,
+     "value": 48550000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.3423,
+      0.2884,
+      0.4492,
+      0.298
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "Rs. 541.60 Lakh",
+     "english": null,
+     "value": 54160000,
+     "score": 0.959,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "high",
+   "can_clarify": true
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Order P020205322: 2,310 Nos., completed 26.10.2020",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.5719,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,310",
+     "english": null,
+     "value": 2310,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.1729,
+      0.2722,
+      0.4862,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.4006,
+      0.3016,
+      0.5284,
+      0.3101
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "26th October 2020",
+     "english": null,
+     "value": "2020-10-26",
+     "score": 0.956,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.4006,
+      0.2338,
+      0.7836,
+      0.2449
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.958,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.66,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Certificate found, but its validity date could not be read",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [
+    {
+     "file": "scan_0008.pdf",
+     "page": 1,
+     "box": [
+      0.5909,
+      0.2523,
+      0.6997,
+      0.2617
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.923,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 30.04.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0009.pdf",
+     "page": 1,
+     "box": [
+      0.3348,
+      0.3094,
+      0.4225,
+      0.3205
+     ],
+     "field": "emd_amount",
+     "period": null,
+     "raw": "19,20,000",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0009.pdf",
+     "page": 1,
+     "box": [
+      0.4319,
+      0.3094,
+      0.8439,
+      0.3211
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0009.pdf",
+     "page": 1,
+     "box": [
+      0.5529,
+      0.3698,
+      0.6438,
+      0.3789
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "30.04.2027",
+     "english": null,
+     "value": "2027-04-30",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: scan_0010.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0010.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2835,
+      0.42,
+      0.3774
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: scan_0011.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0011.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.293,
+      0.42,
+      0.3869
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.95,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0001.pdf",
+     "page": 1,
+     "box": [
+      0.3821,
+      0.4013,
+      0.4788,
+      0.4094
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 61, Foundry Cluster, Chandravan, Uttarvan State 000 015 (SAMPLE)",
+  "directors": "Ojasvin Dhanavat, Prathvik Nandolkar",
+  "phone": "+91 00000 00026",
+  "bank_account": "SAMPLE-AC-000026"
+ },
+ "local_content": 44,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "scan_0001.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0002.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0003.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0004.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0005.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.943
+  },
+  {
+   "file": "scan_0006.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0007.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.937
+  },
+  {
+   "file": "scan_0008.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.94
+  },
+  {
+   "file": "scan_0009.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0010.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0011.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "scan_0012.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.95
+  }
+ ]
+}

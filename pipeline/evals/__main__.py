@@ -77,6 +77,32 @@ def report(rows):
             )
 
 
+def extras(tender, reader, split):
+    """Warnings, clarification replies and prices, each against the labels."""
+    for label, result in pairs(tender, reader, split):
+        bid = label["bid"]
+        got = sorted({w["type"] for w in result["warnings"]})
+        if got != sorted(label["warnings"]):
+            print(f"  WRONG warning {bid}: wanted {label['warnings']}, got {got}")
+        elif got:
+            print(f"  right warning {bid}: {got}")
+        after = label["after_reply"]
+        if after:
+            change = bool(result.get("refused_replies"))
+            if change != after["material_change"]:
+                print(f"  WRONG material change {bid}: got {change}")
+            f = result["after_reply"][after["criterion"]]
+            print(
+                f"  reply {bid} {after['criterion']}: wanted {after['status']}, got {f['status']} ({f['reason']})"
+            )
+        price = ROOT / "data/results" / tender / "prices" / f"{bid}.json"
+        if reader == "ai" and price.exists():
+            read = json.loads(price.read_text(encoding="utf-8"))["unit_price"]
+            print(
+                f"  price {bid}: {'right' if read == label['unit_price'] else 'WRONG'}{'' if label['qualified'] else ' (bidder not qualified before clarification or committee decision)'}"
+            )
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tender", default="T1")
@@ -84,3 +110,4 @@ if __name__ == "__main__":
     parser.add_argument("--split", choices=["tuning", "reporting", "all"], default="tuning")
     args = parser.parse_args()
     report(mark(args.tender, args.reader, args.split))
+    extras(args.tender, args.reader, args.split)

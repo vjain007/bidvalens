@@ -256,6 +256,28 @@ def _match_order(number, orders):
     return number
 
 
+def screen_reply(original, reply):
+    """A reply may document orders already in the bid, never add new ones after opening."""
+    kinds = ("purchase_order", "completion_certificate")
+
+    def number(d):
+        return next((f["value"] for f in d["facts"] if f["field"] == "order_number"), None)
+
+    known = dict.fromkeys(n for d in original if d["type"] in kinds and (n := number(d)))
+    allowed, refused = [], []
+    for d in reply:
+        if d["type"] in kinds and (
+            number(d) is None or _match_order(number(d), known) not in known
+        ):
+            reason = (
+                "This order was not in the original bid, so accepting it would be a material change"
+            )
+            refused.append({"file": d["file"], "reason": reason})
+        else:
+            allowed.append(d)
+    return allowed, refused
+
+
 def quality_certificate(bid, p):
     f, standard = (
         bid.fact("iso_certificate", "valid_until"),

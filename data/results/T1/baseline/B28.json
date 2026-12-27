@@ -1,0 +1,952 @@
+{
+ "bid": "B28",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.97,
+   "steps": [
+    "FY 2023-24: ₹17,38,52,000",
+    "FY 2024-25: ₹19,56,93,000",
+    "FY 2025-26: ₹20,11,34,000",
+    "Average: ₹19,02,26,333",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 2,
+     "box": [
+      0.8102,
+      0.2146,
+      0.8941,
+      0.2244
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "17,38,52,000",
+     "english": null,
+     "value": 173852000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2499,
+      0.4503,
+      0.2593
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "₹ 1,738.52 Lakh",
+     "english": null,
+     "value": 173852000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 2,
+     "box": [
+      0.6241,
+      0.2137,
+      0.7093,
+      0.2276
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "19,56,93,000",
+     "english": null,
+     "value": 195693000,
+     "score": 0.923,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2723,
+      0.4503,
+      0.2818
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 1,956.93 Lakh",
+     "english": null,
+     "value": 195693000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-04.pdf",
+     "page": 2,
+     "box": [
+      0.619,
+      0.2146,
+      0.7036,
+      0.2244
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "20,11,34,000",
+     "english": null,
+     "value": 201134000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2948,
+      0.4503,
+      0.3042
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 2,011.34 Lakh",
+     "english": null,
+     "value": 201134000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Keyword match on 'Forged steel floating ball valves, threaded ends, Class 800'",
+   "score": 0.95,
+   "steps": [
+    "Order P020227995: 2,300 Nos., no completion certificate",
+    "Similar work? Keyword match on 'Forged steel floating ball valves, threaded'",
+    "Order ANNEXURE-07.PDF: 2,300 Nos., completed 18.08.2023",
+    "Similar work? Keyword match on 'Forged steel floating ball valves, threaded ends, Class 800'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.5719,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,300",
+     "english": null,
+     "value": 2300,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.1734,
+      0.2722,
+      0.4576,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Forged steel floating ball valves, threaded",
+     "english": null,
+     "value": "Forged steel floating ball valves, threaded",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4028,
+      0.2564,
+      0.44,
+      0.2657
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,300",
+     "english": null,
+     "value": 2300,
+     "score": 0.965,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4032,
+      0.3011,
+      0.5226,
+      0.3126
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "18th August 2023",
+     "english": null,
+     "value": "2023-08-18",
+     "score": 0.961,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4034,
+      0.2336,
+      0.7985,
+      0.2454
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Forged steel floating ball valves, threaded ends, Class 800",
+     "english": null,
+     "value": "Forged steel floating ball valves, threaded ends, Class 800",
+     "score": 0.96,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "high",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.95,
+   "steps": [
+    "Net worth, FY 2025-26: ₹5,85,31,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.4917,
+      0.3233,
+      0.6018,
+      0.332
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "₹ 585.31 Lakh",
+     "english": null,
+     "value": 58531000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Certificate found, but its validity date could not be read",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.5917,
+      0.2523,
+      0.7009,
+      0.2617
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.928,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 15.05.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.1934,
+      0.2958,
+      0.2922,
+      0.3054
+     ],
+     "field": "emd_amount",
+     "period": null,
+     "raw": "19,20,000",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.2998,
+      0.2954,
+      0.6835,
+      0.3067
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.5354,
+      0.3349,
+      0.6363,
+      0.3458
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "15-May -2027",
+     "english": null,
+     "value": "2027-05-15",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-10.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-10.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.295,
+      0.42,
+      0.3904
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-11.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3047,
+      0.42,
+      0.3996
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Could not tell whether the bidder is a manufacturer or a dealer",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  }
+ },
+ "after_reply": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.97,
+   "steps": [
+    "FY 2023-24: ₹17,38,52,000",
+    "FY 2024-25: ₹19,56,93,000",
+    "FY 2025-26: ₹20,11,34,000",
+    "Average: ₹19,02,26,333",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 2,
+     "box": [
+      0.8102,
+      0.2146,
+      0.8941,
+      0.2244
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "17,38,52,000",
+     "english": null,
+     "value": 173852000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2499,
+      0.4503,
+      0.2593
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "₹ 1,738.52 Lakh",
+     "english": null,
+     "value": 173852000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 2,
+     "box": [
+      0.6241,
+      0.2137,
+      0.7093,
+      0.2276
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "19,56,93,000",
+     "english": null,
+     "value": 195693000,
+     "score": 0.923,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2723,
+      0.4503,
+      0.2818
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 1,956.93 Lakh",
+     "english": null,
+     "value": 195693000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-04.pdf",
+     "page": 2,
+     "box": [
+      0.619,
+      0.2146,
+      0.7036,
+      0.2244
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "20,11,34,000",
+     "english": null,
+     "value": 201134000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3443,
+      0.2948,
+      0.4503,
+      0.3042
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 2,011.34 Lakh",
+     "english": null,
+     "value": 201134000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Keyword match on 'Forged steel floating ball valves, threaded ends, Class 800'",
+   "score": 0.95,
+   "steps": [
+    "Order P020227995: 2,300 Nos., no completion certificate",
+    "Similar work? Keyword match on 'Forged steel floating ball valves, threaded'",
+    "Order ANNEXURE-07.PDF: 2,300 Nos., completed 18.08.2023",
+    "Similar work? Keyword match on 'Forged steel floating ball valves, threaded ends, Class 800'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.5719,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,300",
+     "english": null,
+     "value": 2300,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.1734,
+      0.2722,
+      0.4576,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Forged steel floating ball valves, threaded",
+     "english": null,
+     "value": "Forged steel floating ball valves, threaded",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4028,
+      0.2564,
+      0.44,
+      0.2657
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,300",
+     "english": null,
+     "value": 2300,
+     "score": 0.965,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4032,
+      0.3011,
+      0.5226,
+      0.3126
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "18th August 2023",
+     "english": null,
+     "value": "2023-08-18",
+     "score": 0.961,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4034,
+      0.2336,
+      0.7985,
+      0.2454
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Forged steel floating ball valves, threaded ends, Class 800",
+     "english": null,
+     "value": "Forged steel floating ball valves, threaded ends, Class 800",
+     "score": 0.96,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "high",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.95,
+   "steps": [
+    "Net worth, FY 2025-26: ₹5,85,31,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.4917,
+      0.3233,
+      0.6018,
+      0.332
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "₹ 585.31 Lakh",
+     "english": null,
+     "value": 58531000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Certificate found, but its validity date could not be read",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.5917,
+      0.2523,
+      0.7009,
+      0.2617
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.928,
+     "alternatives": []
+    }
+   ],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 15.05.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.1934,
+      0.2958,
+      0.2922,
+      0.3054
+     ],
+     "field": "emd_amount",
+     "period": null,
+     "raw": "19,20,000",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.2998,
+      0.2954,
+      0.6835,
+      0.3067
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.5354,
+      0.3349,
+      0.6363,
+      0.3458
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "15-May -2027",
+     "english": null,
+     "value": "2027-05-15",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-10.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-10.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.295,
+      0.42,
+      0.3904
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-11.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3047,
+      0.42,
+      0.3996
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Could not tell whether the bidder is a manufacturer or a dealer",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  }
+ },
+ "refused_replies": [
+  {
+   "file": "reply/reply-01.pdf",
+   "reason": "This order was not in the original bid, so accepting it would be a material change"
+  },
+  {
+   "file": "reply/reply-02.pdf",
+   "reason": "This order was not in the original bid, so accepting it would be a material change"
+  }
+ ],
+ "warnings": [],
+ "details": {
+  "address": null,
+  "directors": "Kavyan Elkhorai, Vihanta Nandolkar",
+  "phone": "+91 00000 00028",
+  "bank_account": "SAMPLE-AC-000028"
+ },
+ "local_content": 55,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.836
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.866
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.954
+  },
+  {
+   "file": "Annexure-08.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.942
+  },
+  {
+   "file": "Annexure-09.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-10.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "Annexure-11.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.937
+  },
+  {
+   "file": "Annexure-12.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.933
+  },
+  {
+   "file": "reply/reply-01.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0
+  },
+  {
+   "file": "reply/reply-02.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 1.0
+  }
+ ]
+}
