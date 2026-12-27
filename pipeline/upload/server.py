@@ -123,7 +123,7 @@ def make(work: Work, port: int, site: Path = SITE) -> ThreadingHTTPServer:
             return {**project, "bidders": work.bidders(project), "cost": work.cost(project)}
 
         def _api(self, parts, query):
-            store, method = work.store, self.command
+            store, method = work.store, "GET" if self.command == "HEAD" else self.command
             match (method, *parts):
                 case ("GET", "status"):
                     s = adapter.settings()
