@@ -1,0 +1,21 @@
+[project]
+name = "bidlens-pipeline"
+version = "0.0.0"
+description = "Synthetic data, extraction, rules and evaluation for the BidLens concept prototype"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pre-commit", "pytest", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

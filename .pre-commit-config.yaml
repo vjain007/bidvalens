@@ -1,0 +1,49 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: no-commit-to-branch # main only changes through pull requests
+        args: [--branch, main]
+      - id: check-added-large-files
+        args: [--maxkb=2000]
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: check-json
+      - id: detect-private-key
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  # Versions come from pipeline/uv.lock and app/package-lock.json, so hooks and CI agree.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run --project pipeline ruff check --fix
+        language: system
+        types_or: [python, pyi]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --project pipeline ruff format
+        language: system
+        types_or: [python, pyi]
+      # These need matching npm scripts in app/package.json (Phase 4).
+      - id: app-lint
+        name: eslint
+        entry: npm --prefix app run lint
+        language: system
+        files: ^app/.*\.(ts|tsx|js|jsx|mjs)$
+        pass_filenames: false
+      - id: app-format
+        name: prettier
+        entry: npm --prefix app run format:check
+        language: system
+        files: ^app/
+        pass_filenames: false
+      - id: app-typecheck
+        name: typescript
+        entry: npm --prefix app run typecheck
+        language: system
+        files: ^app/.*\.(ts|tsx)$
+        pass_filenames: false
