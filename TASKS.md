@@ -29,16 +29,17 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] Bidder profiles with edge cases assigned, then golden labels derived from them
 - [x] Tender documents, bid documents, price bids; scan simulation; Hindi pages
 - [x] Tests: same seed gives same output; every edge case is present; price bids meet the four design conditions
-- [ ] **Gate:** five sample bidders and the label file
+- [x] **Gate:** five sample bidders and the label file
 
 ## Phase 3: Evaluation engine (`v0.3.0`)
 
-- [ ] Ingest, OCR with word boxes, document classifier
+- [x] Ingest, OCR with word boxes, document classifier
 - [ ] Model adapter (`replay`, `anthropic`, `openai_compatible`) and baseline extractor
-- [ ] Rules, confidence and status, safety checks
-- [ ] Ranking and preference engine with full unit tests
-- [ ] Guard test: the pipeline cannot read `data/labels/`
-- [ ] Real run, cached results, first accuracy report with error analysis
+- [x] Rules, confidence and status, safety checks
+- [x] Ranking and preference engine with full unit tests
+- [x] Guard test: the pipeline cannot read `data/labels/`
+- [ ] Read price bids of qualifying bidders only
+- [ ] Real run on the 24 reporting bids (12 tuning bids done), cached results, first accuracy report with error analysis
 - [ ] Precomputed results for clarification replies
 - [ ] **Gate**
 
@@ -78,7 +79,7 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 
 ### Needed before Phase 3
 
-5. **Model and budget.** Replay mode needs one real run. Which provider, and what spending limit? T1 alone could be a few thousand pages, more with two extraction passes.
+5. **Model and budget.** OpenAI chosen (D18). Spending approval for the 24 reporting bids is still needed.
 
 ### Can wait
 

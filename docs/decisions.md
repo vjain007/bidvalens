@@ -19,3 +19,6 @@
 | D15 | 2026-12-27 | Certificates stay one page, below the brief's 2–6 page target | Real ones are; padding would make them less realistic |
 | D16 | 2026-12-27 | T1 has a corrigendum that lowers the turnover limit from ₹5.76 crore to ₹4.80 crore | Realistic, and tests that the rules in force are used |
 | D17 | 2026-12-27 | Pillow alone simulates scans; OpenCV is not used | Smaller install, same effect |
+| D18 | 2026-12-27 | OpenAI `gpt-6-luna` reads the bids, through the `openai_compatible` adapter | The owner chose OpenAI. It is the cheapest current model on OpenAI's price page that accepts text and images, and measured about $0.008 per bid |
+| D19 | 2026-12-27 | Each document is read twice, from OCR text and from the page image, and a value counts only if it is found on the page | Two different routes rarely make the same mistake; disagreement sends the finding to a person |
+| D20 | 2026-12-27 | Review threshold frozen at 0.80 before the reporting run | On the 12 tuning bids, all 93 decided findings were right and 3 went to review. Those bids contain no clear FAIL, so false-fail behaviour is untested until the reporting run |

@@ -35,6 +35,8 @@ uv run --project pipeline ruff check pipeline                     # lint
 uv run --project pipeline pytest pipeline                         # all tests
 uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # single test
 (cd pipeline && uv run python -m generate)                        # regenerate all T1 data into data/
+(cd pipeline && uv run python -m evaluate --bids B03 --reader ai)  # read bids; --reader baseline uses no AI; --budget caps US dollars
+(cd pipeline && uv run python -m evals --split tuning)            # mark results against labels
 python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
 
@@ -51,6 +53,13 @@ python tools/docs_to_pdf.py                                       # refresh docs
 - `pipeline/generate/` is part of the answer key. Evaluation code must not import it, and needs its own number parsing and rules.
 - Git holds the tender documents, all labels and five sample bids (B02, B13, B19, B29, B31). The rest is ignored; regenerate it.
 - Quote or avoid bare `on`, `off`, `yes` and `no` in YAML: they are read as booleans.
+
+## Evaluation engine
+
+- `pipeline/evaluate/` turns bids into `data/results/`. It must never read the answer key or import `generate` or `evals`; a test enforces this. `pipeline/evals/` does the marking.
+- Models read, code decides: `readers.py` copies printed values, `facts.py` ties them to the page, `rules.py` sets the status.
+- Tune on the 12 tuning bids only. Never adjust prompts, rules or thresholds after looking at reporting-bid errors without recording it in `docs/decisions.md`.
+- Page reading and model answers are cached in `data/cache/` (not in Git). The first scan reading takes minutes. Needs Tesseract, with `eng` and `hin` best-quality data in `%LOCALAPPDATA%/bidvalens/tessdata`.
 
 ## Architecture
 
