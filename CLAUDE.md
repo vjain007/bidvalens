@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 0 (Plan) is done and waiting for the owner's go-ahead for Phase 1. No product code exists yet**, only repository tooling. `PROMPT.md` is the full brief for **BidLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers. Everything below describes the intended design. `TASKS.md` holds the task list and open questions; check whether a question has been answered before relying on its suggestion. Read the relevant part of `PROMPT.md` before working on a phase:
+**Phase 1 (Specs) is drafted on `docs/phase-1-specs` and waiting for the owner's review. No product code exists yet**, only specs and repository tooling. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+
+`docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
 | Phase | Output | Brief |
 | --- | --- | --- |
@@ -58,6 +60,16 @@ data/labels/ ─────────> pipeline/evals/ only ─> quality metr
 
 Planned stack: Next.js App Router, TypeScript, Tailwind, shadcn/ui, Recharts and react-pdf; Python 3.11+, pydantic, reportlab, Pillow, OpenCV and Tesseract (English and Hindi).
 
+## Domain rules that are easy to get wrong
+
+Sources and disagreements between them are in `docs/sources.md`.
+
+- MSE preference comes first (25% of the order, within L1 + 15%), then Class-I local suppliers get half of the **remainder** (within L1 + 20%). Allocations round up. The worked examples in the 2025 manual's Annexure 21 are the reference tests.
+- MSE benefits exclude medium enterprises **and traders or dealers**.
+- Make in India preference applies only when L1 is not Class-I.
+- A clarification may fetch a document that existed before bid opening, never new evidence of eligibility. EMD shortfalls and an unsigned Integrity Pact cannot be clarified.
+- A rejected bidder's price is unknown to everyone. Never show, load or describe it, including as "the cheapest".
+
 ## Invariants
 
 - **Label isolation:** only the evaluation harness may read `data/labels/`. The generator writes it; the evaluation pipeline must never read it or receive ground truth another way.
@@ -75,6 +87,7 @@ Planned stack: Next.js App Router, TypeScript, Tailwind, shadcn/ui, Recharts and
 
 ## Working agreements
 
+- The owner is new to both procurement and the technology. Explain both in plain words as work proceeds, and keep `docs/00-primer.md` current.
 - **Specs are the source of truth.** If one proves wrong, propose the change, record it in `docs/decisions.md`, update the spec, then change the code.
 - Mark assumptions in specs `[ASSUMPTION]`, and record the public source of every domain rule in `docs/sources.md`. Domain rules are configurable parameters, not hard-coded facts.
 - Ask rather than guess on anything that changes scope, the domain model or what the demo claims.

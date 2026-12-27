@@ -1,0 +1,140 @@
+# 4. User stories
+
+Each criterion below is numbered (for example `US-07.2`) and will map to at least one automated test.
+
+| ID | Story | Priority | Screen |
+| --- | --- | --- | --- |
+| US-01 | See all tenders and their progress | Must | 1 |
+| US-02 | Confirm the evaluation criteria | Must | 2 |
+| US-03 | See bid processing status | Must | 3 |
+| US-04 | Be warned of suspicious text and related bidders | Must | 3 |
+| US-05 | See the evaluation matrix | Must | 4 |
+| US-06 | See the evidence for a finding | Must | 5 |
+| US-07 | Accept or override with a reason | Must | 5 |
+| US-08 | Have uncertain findings routed to me | Must | 4, 5 |
+| US-09 | Draft a clarification request | Must | 6 |
+| US-10 | Track clarification deadlines | Should | 6 |
+| US-11 | Re-evaluate after a reply | Must | 6 |
+| US-12 | Approve the technical report | Must | 7 |
+| US-13 | Open prices for qualified bidders only | Must | 7 |
+| US-14 | Rank bids and apply preferences | Must | 7 |
+| US-15 | Export the comparative statement | Must | 7 |
+| US-16 | Export a bidder's defensibility record | Must | 8 |
+| US-17 | Read the audit log | Must | 8 |
+| US-18 | See measured model quality | Should | 10 |
+| US-19 | Estimate benefits and ROI | Must (simple), Should (full) | 9 |
+| US-20 | Reset the demo | Must | All |
+
+## Acceptance criteria
+
+### US-01 Tender list
+As a procurement head, I want each tender's progress so I can see what is stuck.
+1. **Given** a tender is in evaluation, **when** I open Tenders, **then** I see its stage, bids received, share of findings decided and days elapsed.
+
+### US-02 Confirm criteria
+As an officer, I want to confirm the criteria so evaluation follows the published tender.
+1. **Given** suggested criteria, **when** I open setup, **then** each shows its rule type, parameters and source clause, including any corrigendum change.
+2. **Given** unconfirmed criteria, **when** I open the matrix, **then** I am asked to confirm them first.
+3. **Given** price bids are open, **when** I try to edit a criterion, **then** it is locked.
+
+### US-03 Bid intake
+As an officer, I want processing status so I know which bids are ready.
+1. **Given** processed bids, **when** I open intake, **then** each bidder shows its documents, types and scan quality.
+2. **Given** a page below the scan-quality limit, **then** it is marked and linked.
+
+### US-04 Warnings
+As an officer, I want unusual signals raised so I can look into them.
+1. **Given** a document with text aimed at an AI, **when** it is processed, **then** the bid shows a warning quoting the text, and its findings match those produced without that text.
+2. **Given** two bidders share an address, director, phone or bank account, **then** both show "Possible related bidders" and no status changes.
+
+### US-05 Evaluation matrix
+As an officer, I want bidders against criteria so I can see the whole tender.
+1. **Given** results exist, **when** I open the matrix, **then** every bidder and criterion shows a status in words and a confidence level.
+2. **When** I filter by status or criterion, **then** only matching bidders remain.
+3. **When** I choose "Needs review first", **then** bidders with undecided review items come first.
+
+### US-06 Evidence
+As an officer, I want the source page so I can verify a finding myself.
+1. **Given** a finding with evidence, **when** I open it, **then** the PDF opens at the cited page with the text highlighted.
+2. **Given** a calculated rule, **then** I see each input, the formula, the limit and the result.
+3. **Given** Hindi evidence, **then** the original and the translation appear together.
+
+### US-07 Accept or override
+As an officer, I want to record my decision so the outcome is mine.
+1. **When** I accept, **then** my decision, role and time are recorded in one click.
+2. **When** I override without choosing a reason, **then** it is not saved.
+3. **Given** an override, **then** the original finding remains visible.
+4. **Given** the auditor role, **then** no decision controls are available.
+5. **Given** any finding, **then** no bidder is "not qualified" until an officer confirms it with a reason.
+
+### US-08 Confidence routing
+As an officer, I want uncertain items separated so I spend time where judgement is needed.
+1. **Given** confidence below the threshold, **then** the status is "Needs review", never Meets or Does not meet.
+2. **Given** a "similar work" case about a related product, **then** it is "Needs review" with the model's reason.
+3. **Given** conflicting documents, **then** both values and sources are shown.
+
+### US-09 Draft a clarification
+As an officer, I want requests drafted so I can send them quickly and fairly.
+1. **Given** gaps, **then** they are grouped as "missing" and "present but does not meet".
+2. **Given** a gap that the rules do not allow to be clarified, **then** it cannot be added and the rule is shown.
+3. **When** I create a request, **then** I can edit it before sending, and it asks for no change in price or substance.
+
+### US-10 Track clarifications
+As an officer, I want deadlines tracked so none are missed.
+1. **Given** a sent request, **then** I see the time left on the simulated clock.
+2. **When** the deadline passes without a reply, **then** the finding returns to me for a decision and is not failed automatically.
+
+### US-11 Re-evaluate a reply
+As an officer, I want a reply checked so I can close the gap.
+1. **When** I simulate a reply with the missing document, **then** the affected finding updates, needs a new decision, and keeps its earlier version.
+2. **Given** a reply with new evidence of eligibility, such as a new order, **then** a warning says it may materially change the bid, and the finding does not change.
+
+### US-12 Technical report
+As a chair, I want a complete report so I can approve it.
+1. **Given** undecided findings, **then** approval is blocked and they are listed.
+2. **When** I approve, **then** qualified and not-qualified bidders are listed with reasons and technical decisions lock.
+3. **Given** the officer role, **then** I cannot approve.
+
+### US-13 Open price bids
+As a chair, I want only qualified prices opened so the process is fair.
+1. **Given** no approval, **then** no price can be opened.
+2. **When** prices are opened, **then** bidders who are not qualified stay "Sealed", and their prices are neither shown nor loaded.
+
+### US-14 Rank and apply preferences
+As an officer, I want ranking and preferences calculated so the award follows the rules.
+1. **Given** opened prices, **then** L1 is the lowest evaluated bid among qualified bidders.
+2. **Given** eligible MSEs, **then** those within L1 + 15% are offered 25% at L1's price, and those outside are not.
+3. **Given** L1 is not Class-I, **then** Class-I suppliers within L1 + 20% are offered half the remainder, lowest first.
+4. **Given** a bidder declines to match, **then** the next eligible bidder is offered the share, or it returns to L1.
+5. **Given** the official worked examples, **then** the engine reproduces each published allocation.
+6. **Given** a medium enterprise or a trader, **then** no MSE preference applies.
+
+### US-15 Comparative statement
+As an officer, I want the comparison exported so it can go on file.
+1. **When** I export, **then** the PDF and CSV contain ranks, prices, each preference step and the final quantities.
+2. **Then** quantities add up to the tender quantity.
+
+### US-16 Defensibility record
+As an auditor, I want one record per bidder so I can check the decision.
+1. **When** I export, **then** it shows each criterion, evidence reference, AI finding, human decision, reason, reviewer and time.
+
+### US-17 Audit log
+As an auditor, I want every event so I can trace what happened.
+1. **When** a finding, decision, clarification, approval or opening occurs, **then** an entry is added.
+2. **Given** approval, **then** earlier entries cannot be changed or removed in the app.
+
+### US-18 Model quality
+As a product leader, I want measured quality so I can judge the system fairly.
+1. **Given** an evaluation run, **then** each criterion shows its metrics, generated from result files.
+2. **Then** the baseline and the model appear side by side.
+3. **When** I choose an error, **then** its document and explanation open.
+
+### US-19 ROI
+As a procurement head, I want to change the inputs so the estimate fits my organisation.
+1. **When** I change an input, **then** all outputs update and match the published formulas.
+2. **Then** every input is labelled "illustrative assumption".
+3. **When** I choose a preset, **then** its values load.
+
+### US-20 Reset
+As a presenter, I want a clean start so each demo is the same.
+1. **When** I confirm a reset, **then** decisions, clarifications, the log and the clock return to their starting state.
