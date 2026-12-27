@@ -34,6 +34,7 @@ uv run --project pipeline pre-commit run --all-files              # all checks; 
 uv run --project pipeline ruff check pipeline                     # lint
 uv run --project pipeline pytest pipeline/tests                   # all tests (none exist yet)
 uv run --project pipeline pytest pipeline/tests/test_x.py::test_y # single test
+python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
 
 `app/` does not exist yet. The pre-commit hooks expect it to define the npm scripts `lint`, `format:check` and `typecheck`. When generate, evaluate and run commands exist, record them here (the brief wants one command each).

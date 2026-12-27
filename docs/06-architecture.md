@@ -1,7 +1,7 @@
 # 6. Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     CFG[Tender rules<br/>YAML] --> GEN[Generator]
     GEN --> PDF[Synthetic PDFs]
     GEN --> GOLD[Golden labels]
