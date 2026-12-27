@@ -131,12 +131,12 @@
   },
   "C2": {
    "status": "NEEDS_REVIEW",
-   "reason": "Uncertain reading. Best estimate: an order that would qualify has no completion certificate",
-   "score": 0.4,
+   "reason": "Uncertain reading. Best estimate: completed similar orders meet the requirement",
+   "score": 0.6,
    "steps": [
     "Order P0I20209735: 2,180 Nos., no completion certificate",
     "Similar work? The supplied product is a cast-steel gate valve, matching the specified valve type and material.",
-    "Order P020209735: 2 Nos., completed 03.02.2021",
+    "Order P020209735: 2,180 Nos., completed 03.02.2021",
     "Similar work? The product is a cast-steel gate valve, one of the valve types named in the definition.",
     "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
    ],
@@ -186,13 +186,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "2.180 Nos.",
+     "raw": "2,180 Nos.",
      "english": null,
-     "value": 2,
-     "score": 0.4,
-     "alternatives": [
-      2180
-     ]
+     "value": 2180,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "scan_0007.pdf",
@@ -229,7 +227,7 @@
      "alternatives": []
     }
    ],
-   "suggested": "MISSING",
+   "suggested": "PASS",
    "confidence": "low",
    "can_clarify": true
   },
@@ -459,11 +457,11 @@
    "can_clarify": false
   },
   "C8": {
-   "status": "MISSING",
-   "reason": "The bidder is a dealer and no manufacturer's authorisation was found",
-   "score": 0.96,
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.98,
    "steps": [
-    "Bidding as: dealer"
+    "Bidding as: manufacturer"
    ],
    "evidence": [
     {
@@ -484,9 +482,9 @@
      "alternatives": []
     }
    ],
-   "suggested": "MISSING",
+   "suggested": "PASS",
    "confidence": "high",
-   "can_clarify": true
+   "can_clarify": false
   }
  },
  "after_reply": null,

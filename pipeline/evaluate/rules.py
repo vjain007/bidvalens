@@ -180,7 +180,8 @@ def experience(bid, p, judge):
         product = (po or {}).get("product") or source.get("product")
         q, when = source.get("quantity"), (done or {}).get("completion_date")
         both = [x["quantity"] for x in (po, done) if x and "quantity" in x]
-        if len(both) == 2 and both[0]["value"] == both[1]["value"]:
+        agree = len(both) == 2 and both[0]["value"] == both[1]["value"]
+        if agree and not any(x["alternatives"] for x in both):
             q = {**q, "score": 0.98}
         elif len(both) == 1:
             q = both[0]
@@ -421,7 +422,15 @@ def authorisation(bid):
         return finding(
             REVIEW, "Could not tell whether the bidder is a manufacturer or a dealer", 0.3
         )
-    if "manufacturer" in role["value"].lower() and "dealer" not in role["value"].lower():
+    kind = V.closest(role["value"], ("manufacturer", "dealer"))
+    if kind is None:
+        return finding(
+            REVIEW,
+            f"Could not tell whether '{role['value']}' means manufacturer or dealer",
+            0.3,
+            (role,),
+        )
+    if kind == "manufacturer":
         return finding(
             PASS,
             "Not applicable: the bidder is the manufacturer",

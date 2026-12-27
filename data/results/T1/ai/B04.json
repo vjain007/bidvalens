@@ -110,13 +110,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "2.260",
+     "raw": "2,260",
      "english": null,
-     "value": 2,
-     "score": 0.4,
-     "alternatives": [
-      2260
-     ]
+     "value": 2260,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "06_upload.pdf",

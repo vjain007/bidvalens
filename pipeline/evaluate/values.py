@@ -84,8 +84,17 @@ def money(raw: str, unit: str | None) -> int | None:
 
 
 def quantity(raw: str) -> int | None:
+    if re.search(r"\d\s*[.;:]\s*\d", raw):
+        return None  # quantities are whole numbers, so this is a misread comma
     match = re.search(r"\d[\d,]*", raw)
     return int(match.group().replace(",", "")) if match else None
+
+
+def closest(raw: str, options: tuple[str, ...]) -> str | None:
+    """The one option a possibly misread word stands for, or None if that is not clear."""
+    words = [plain(w) for w in raw.split()]
+    found = [o for o in options if any(SequenceMatcher(None, w, o).ratio() >= 0.75 for w in words)]
+    return found[0] if len(found) == 1 else None
 
 
 def percent(raw: str) -> int | None:

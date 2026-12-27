@@ -182,13 +182,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "1.250",
+     "raw": "1,250",
      "english": null,
-     "value": 1,
-     "score": 0.4,
-     "alternatives": [
-      1250
-     ]
+     "value": 1250,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "scan_0008.pdf",

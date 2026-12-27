@@ -124,13 +124,13 @@
    "can_clarify": false
   },
   "C2": {
-   "status": "NEEDS_REVIEW",
-   "reason": "Uncertain reading. Best estimate: completed similar orders are too few or too small",
-   "score": 0.4,
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.85,
    "steps": [
     "Order P020216213: 1,610 Nos., completed 15.08.2022",
     "Similar work? The product is a cast-steel gate valve, which is expressly included in the definition.",
-    "Order P020224808: 1 Nos., completed 08.01.2023",
+    "Order P020224808: 1,440 Nos., completed 08.01.2023",
     "Similar work? The product is a cast-steel gate valve, which is expressly included in the definition.",
     "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
    ],
@@ -265,13 +265,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "1.440 Nos.",
+     "raw": "1,440 Nos.",
      "english": null,
-     "value": 1,
-     "score": 0.4,
-     "alternatives": [
-      1440
-     ]
+     "value": 1440,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "Annexure-09.pdf",
@@ -308,9 +306,9 @@
      "alternatives": []
     }
    ],
-   "suggested": "FAIL",
-   "confidence": "low",
-   "can_clarify": true
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
   },
   "C3": {
    "status": "FAIL",

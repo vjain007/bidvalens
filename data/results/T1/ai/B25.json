@@ -449,11 +449,11 @@
    "can_clarify": false
   },
   "C8": {
-   "status": "MISSING",
-   "reason": "The bidder is a dealer and no manufacturer's authorisation was found",
-   "score": 0.96,
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.98,
    "steps": [
-    "Bidding as: dealer"
+    "Bidding as: manufacturer"
    ],
    "evidence": [
     {
@@ -474,9 +474,9 @@
      "alternatives": []
     }
    ],
-   "suggested": "MISSING",
+   "suggested": "PASS",
    "confidence": "high",
-   "can_clarify": true
+   "can_clarify": false
   }
  },
  "after_reply": null,

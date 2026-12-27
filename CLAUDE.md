@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 2 (Synthetic data) is built on `feat/synthetic-data`, stacked on `docs/phase-1-specs`, and waiting for the owner's review.** The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phase 3 (Evaluation engine) is built on `feat/evaluation-engine`, stacked on `feat/synthetic-data` and `docs/phase-1-specs`, and waiting for the owner's review.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
@@ -36,6 +36,7 @@ uv run --project pipeline pytest pipeline                         # all tests
 uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # single test
 (cd pipeline && uv run python -m generate)                        # regenerate all T1 data into data/
 (cd pipeline && uv run python -m evaluate --bids B03 --reader ai)  # read bids; --reader baseline uses no AI; --budget caps US dollars
+(cd pipeline && uv run python -m evaluate.prices)                 # read prices of bidders who can still qualify
 (cd pipeline && uv run python -m evals --split tuning)            # mark results against labels
 python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```

@@ -219,10 +219,10 @@
   },
   "C8": {
    "status": "NEEDS_REVIEW",
-   "reason": "Uncertain reading. Best estimate: the bidder is a dealer and no manufacturer's authorisation was found",
+   "reason": "Uncertain reading. Best estimate: not applicable: the bidder is the manufacturer",
    "score": 0.78,
    "steps": [
-    "Bidding as: dealer"
+    "Bidding as: manufacturer"
    ],
    "evidence": [
     {
@@ -243,7 +243,7 @@
      "alternatives": []
     }
    ],
-   "suggested": "MISSING",
+   "suggested": "PASS",
    "confidence": "low",
    "can_clarify": true
   }

@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from evals.award import awards
 from evaluate import safety
 from evaluate import values as V
 from evaluate.prices import may_open
@@ -205,3 +206,27 @@ def test_reply_cannot_add_a_new_order():
         [order("a", "p020231111")], [order("same", "p020231111"), order("new", "p020259999")]
     )
     assert [d["file"] for d in allowed] == ["same"] and [r["file"] for r in refused] == ["new"]
+
+
+def test_misread_comma_is_not_a_quantity():
+    assert V.quantity("2.120 Nos") is None
+    assert V.quantity("2,120 Nos.") == 2120
+
+
+@pytest.mark.parametrize(
+    ("raw", "want"),
+    [
+        ("Manufactwrer", "manufacturer"),
+        ("Manufactures", "manufacturer"),
+        ("Authorised dealer", "dealer"),
+        ("Dea1er", "dealer"),
+        ("M?n#", None),
+    ],
+)
+def test_misread_role(raw, want):
+    assert V.closest(raw, ("manufacturer", "dealer")) == want
+
+
+def test_saved_results_give_the_right_award():
+    want, got = awards()
+    assert got["ranking"] == want["ranking"] and got["allocation"] == want["allocation"]

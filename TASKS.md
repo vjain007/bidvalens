@@ -34,13 +34,14 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 ## Phase 3: Evaluation engine (`v0.3.0`)
 
 - [x] Ingest, OCR with word boxes, document classifier
-- [ ] Model adapter (`replay`, `anthropic`, `openai_compatible`) and baseline extractor
+- [x] Model adapter (`replay`, `openai_compatible`) and baseline extractor
+- [ ] Anthropic adapter (not needed for the demo)
 - [x] Rules, confidence and status, safety checks
 - [x] Ranking and preference engine with full unit tests
 - [x] Guard test: the pipeline cannot read `data/labels/`
-- [ ] Read price bids of qualifying bidders only
-- [ ] Real run on the 24 reporting bids (12 tuning bids done), cached results, first accuracy report with error analysis
-- [ ] Precomputed results for clarification replies
+- [x] Read price bids of qualifying bidders only
+- [x] Real run on the 24 reporting bids, cached results, first accuracy report with error analysis
+- [x] Precomputed results for clarification replies
 - [ ] **Gate**
 
 ## Phase 4: Core app (`v0.4.0`)
@@ -79,7 +80,7 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 
 ### Needed before Phase 3
 
-5. **Model and budget.** OpenAI chosen (D18). Spending approval for the 24 reporting bids is still needed.
+5. **Model and budget.** Done: OpenAI, about $0.32 spent.
 
 ### Can wait
 

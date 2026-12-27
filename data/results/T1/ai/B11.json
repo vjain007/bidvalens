@@ -126,11 +126,11 @@
    "can_clarify": true
   },
   "C2": {
-   "status": "FAIL",
-   "reason": "Completed similar orders are too few or too small",
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
    "score": 0.85,
    "steps": [
-    "Order P020218954: 2 Nos., completed 23.10.2021",
+    "Order P020218954: 2,120 Nos., completed 23.10.2021",
     "Similar work? The product is a cast-steel gate valve, matching the specified valve type and material.",
     "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
    ],
@@ -146,13 +146,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "2.120",
+     "raw": "2,120",
      "english": null,
-     "value": 2,
-     "score": 0.4,
-     "alternatives": [
-      2120
-     ]
+     "value": 2120,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "Annexure-06.pdf",
@@ -182,13 +180,11 @@
      ],
      "field": "quantity",
      "period": null,
-     "raw": "2.120 Nos",
+     "raw": "2,120 Nos.",
      "english": null,
-     "value": 2,
-     "score": 0.4,
-     "alternatives": [
-      2120
-     ]
+     "value": 2120,
+     "score": 0.6,
+     "alternatives": []
     },
     {
      "file": "Annexure-07.pdf",
@@ -225,7 +221,7 @@
      "alternatives": []
     }
    ],
-   "suggested": "FAIL",
+   "suggested": "PASS",
    "confidence": "medium",
    "can_clarify": false
   },
