@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 1 (Specs) is drafted on `docs/phase-1-specs` and waiting for the owner's review. No product code exists yet**, only specs and repository tooling. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phase 2 (Synthetic data) is built on `feat/synthetic-data`, stacked on `docs/phase-1-specs`, and waiting for the owner's review.** The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
@@ -32,17 +32,25 @@ uv sync --project pipeline                                        # install
 uv run --project pipeline pre-commit install                      # enable Git hooks (once per clone)
 uv run --project pipeline pre-commit run --all-files              # all checks; the main-branch hook fails on main by design
 uv run --project pipeline ruff check pipeline                     # lint
-uv run --project pipeline pytest pipeline/tests                   # all tests (none exist yet)
-uv run --project pipeline pytest pipeline/tests/test_x.py::test_y # single test
+uv run --project pipeline pytest pipeline                         # all tests
+uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # single test
+(cd pipeline && uv run python -m generate)                        # regenerate all T1 data into data/
 python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
 
-`app/` does not exist yet. The pre-commit hooks expect it to define the npm scripts `lint`, `format:check` and `typecheck`. When generate, evaluate and run commands exist, record them here (the brief wants one command each).
+`app/` does not exist yet. The pre-commit hooks expect it to define the npm scripts `lint`, `format:check` and `typecheck`. When evaluate and run commands exist, record them here (the brief wants one command each).
 
 ## Publishing
 
 - The repository is local only and will become public. Ask before creating the GitHub repository, before the first push, and before making it public.
 - The owner keeps private notes outside this repository. Never copy names of real people, employers or customers from them into files or commits.
+
+## Synthetic data
+
+- `pipeline/generate/scenarios.py` holds one fact sheet per bidder. Documents and golden labels are both derived from it, so change facts there, never in the output.
+- `pipeline/generate/` is part of the answer key. Evaluation code must not import it, and needs its own number parsing and rules.
+- Git holds the tender documents, all labels and five sample bids (B02, B13, B19, B29, B31). The rest is ignored; regenerate it.
+- Quote or avoid bare `on`, `off`, `yes` and `no` in YAML: they are read as booleans.
 
 ## Architecture
 

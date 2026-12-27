@@ -88,7 +88,10 @@ def convert(source: Path, browser: str) -> str:
         )
         if not made.exists():
             raise RuntimeError(f"No PDF was produced for {source.name}")
-        shutil.copyfile(made, target)
+        try:
+            shutil.copyfile(made, target)
+        except PermissionError:
+            return f"{target.name}  SKIPPED: it is open in another program. Close it and run again."
     return f"{target.name}  {target.stat().st_size // 1024} KB"
 
 

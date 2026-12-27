@@ -67,6 +67,7 @@ All `[ASSUMPTION]`, chosen within the ranges in `sources.md`.
 | C5 amount | ₹19,20,000 | 2% of estimate |
 | C5 validity | To 30 April 2027 or later | Bid validity plus 45 days |
 | MSE relaxation of C1 and C2 | None, stated in the tender | Permitted for safety-related items |
+| Corrigendum | Lowered C1 from ₹5,76,00,000 (60%) and moved the due date from 2 November | Tests that amended rules are used |
 | Order | Divisible | So preferences can split it |
 
 ## Which gaps can be clarified

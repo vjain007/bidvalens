@@ -18,17 +18,17 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] Evaluation plan, ROI model, risks (07–09)
 - [x] Pilot, roadmap, demo script placeholder (10–12)
 - [x] Consistency pass: story IDs, statuses and metric names match across documents
-- [ ] **Gate:** owner reviews `docs/`
+- [x] **Gate:** approved 27 December 2026, T1 only
 - [ ] After approval: GitHub repository, labels, milestones, one issue per story, first CI workflow
 
 ## Phase 2: Synthetic data (`v0.2.0`)
 
-- [ ] `05b-synthetic-data-spec.md`
-- [ ] `T1.yaml`: criteria and preference rules
-- [ ] Fictional buyer and bidder names, checked against real entities
-- [ ] Bidder profiles with edge cases assigned, then golden labels derived from them
-- [ ] Tender documents, bid documents, price bids; scan simulation; Hindi pages
-- [ ] Tests: same seed gives same output; every edge case is present; price bids meet the four design conditions
+- [x] `05b-synthetic-data-spec.md`
+- [x] `T1.yaml`: criteria and preference rules
+- [x] Fictional buyer and bidder names, checked against real entities
+- [x] Bidder profiles with edge cases assigned, then golden labels derived from them
+- [x] Tender documents, bid documents, price bids; scan simulation; Hindi pages
+- [x] Tests: same seed gives same output; every edge case is present; price bids meet the four design conditions
 - [ ] **Gate:** five sample bidders and the label file
 
 ## Phase 3: Evaluation engine (`v0.3.0`)
@@ -68,14 +68,13 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 
 ## Questions for the owner
 
-### Phase 1 review
+### Answered
 
-1. **T1 values** in `docs/05-domain-model.md`: do the quantity, estimate and thresholds look sensible to you?
-2. **Extra edge case (D10):** may I add a dealer who wrongly claims the small-enterprise exemption?
-3. **Preference rule for several small enterprises:** equal shares (newest manual) is the default. Agreed?
-4. **Officer observations:** anything first-hand that can replace an `[ASSUMPTION]`?
+Product name, scoring of review cases, L1's category, preference order, T1 values, dealer edge case, equal shares among small firms, T2 deferred. See `docs/decisions.md`.
 
-Answered: product name, scoring of review cases, L1's category, order of preferences (D3 to D6).
+### Still open
+
+- First-hand officer observations that could replace an `[ASSUMPTION]`.
 
 ### Needed before Phase 3
 

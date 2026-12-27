@@ -1,0 +1,101 @@
+# T1: tender rules read by the generator, the pipeline and the app.
+# Values are the rules in force after Corrigendum 1. `as_issued` keeps the originals.
+id: T1
+number: TRCL/PROC/2026-27/VLV/0117
+title: Supply of cast-steel gate valves for refinery units
+type: goods
+system: two_bid
+buyer:
+  name: Tejovan Refining Corporation Limited
+  short: TRCL
+  address: Procurement Department, Refinery Township, Meruvanam, Uttarvan State 000 012 (SAMPLE)
+quantity: 2400
+unit: Nos.
+estimated_value: 96000000
+currency: INR
+divisible: true
+dates:
+  published: 2026-09-28
+  pre_bid: 2026-10-12
+  corrigendum: 2026-10-20
+  due: 2026-11-16
+  bid_valid_until: 2027-03-16
+as_issued:
+  due: 2026-11-02
+  c1_threshold: 57600000
+  clause_c1: BEC 1.1
+criteria:
+  - id: C1
+    name: Average annual turnover
+    rule: average_threshold
+    clause: BEC 1.1, amended by Corrigendum 1
+    params: {years: [2023-24, 2024-25, 2025-26], threshold: 48000000}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C2
+    name: Similar work experience
+    rule: experience
+    clause: BEC 1.2
+    params:
+      options: [{orders: 1, quantity: 1920}, {orders: 2, quantity: 1200}, {orders: 3, quantity: 960}]
+      completed_from: 2019-11-17
+      completed_to: 2026-11-16
+      similar_work: >-
+        Supply of industrial cast-steel gate, globe or check valves. Other valves may be accepted
+        only if the committee finds them comparable in material, construction and pressure class.
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C3
+    name: Net worth
+    rule: positive
+    clause: BEC 1.3
+    params: {year: 2025-26}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C4
+    name: ISO 9001 certificate
+    rule: valid_on_date
+    clause: BEC 2.1
+    params: {standard: ISO 9001, valid_on: 2026-11-16}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+  - id: C5
+    name: Earnest Money Deposit
+    rule: amount_and_validity_or_exemption
+    clause: BEC 2.2
+    params:
+      amount: 1920000
+      valid_until: 2027-04-30
+      exempt_categories: [micro, small]
+      exempt_activities: [manufacturing]
+    clarify: {MISSING: false, FAIL: false, NEEDS_REVIEW: true}
+  - id: C6
+    name: Integrity Pact
+    rule: signed_document
+    clause: BEC 2.3
+    params: {}
+    clarify: {MISSING: false, FAIL: false, NEEDS_REVIEW: true}
+  - id: C7
+    name: Declaration of not being debarred
+    rule: signed_document
+    clause: BEC 2.4
+    params: {}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+  - id: C8
+    name: Manufacturer's authorisation
+    rule: required_if_dealer
+    clause: BEC 2.5
+    params: {}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+preferences:
+  order: [mse, local_content]
+  rounding: up
+  mse:
+    margin_percent: 15
+    share_percent: 25
+    share_of: tender_quantity
+    distribution: equal   # or lowest_only
+    categories: [micro, small]
+    activities: [manufacturing]
+  local_content:
+    margin_percent: 20
+    share_percent: 50
+    share_of: remaining_quantity
+    class_1_min_percent: 50
+    class_2_min_percent: 20

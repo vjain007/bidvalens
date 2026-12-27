@@ -3,7 +3,14 @@ name = "bidvalens-pipeline"
 version = "0.0.0"
 description = "Synthetic data, extraction, rules and evaluation for the BidVaLens concept prototype"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pypdfium2>=5.16.1",
+    "pyyaml>=6.0.5",
+    "reportlab>=5.2.0",
+    "uharfbuzz>=0.57.0",
+]
 
 [dependency-groups]
 dev = ["pre-commit", "pytest", "ruff"]
@@ -16,6 +23,8 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+ignore = ["E501"] # the formatter handles code; long document text is left whole
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

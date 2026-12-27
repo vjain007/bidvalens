@@ -11,7 +11,11 @@
 | D7 | 2026-12-27 | Rejected bidders' prices are never shown or described, including "the cheapest bidder was rejected" | A sealed price is unknown to everyone. Only the demo script may explain how the test data was designed |
 | D8 | 2026-12-27 | Each gap is marked "can be clarified" or "cannot", by rule | The manual allows missing historical documents but not new evidence of eligibility |
 | D9 | 2026-12-27 | T1's estimated value is ₹9.60 crore | Below ₹10 crore a local-content self-certificate is enough, matching the document set in the brief |
-| D10 | 2026-12-27 | Proposed extra edge case: a dealer with a Small Udyam certificate claims EMD exemption | Traders are excluded from MSE benefits. It is an easy rule to miss |
+| D10 | 2026-12-27 | Extra edge case: a dealer with a Small Udyam certificate claims EMD exemption | Traders are excluded from MSE benefits. It is an easy rule to miss |
 | D11 | 2026-12-27 | Confidence thresholds are set on 12 bidders and accuracy is reported on the rest | Tuning and marking on the same bids would flatter the result |
 | D12 | 2026-12-27 | T2 is built after Phase 4 | T1 alone gives a complete demo |
 | D13 | 2026-12-27 | Pain points and officer needs are marked `[ASSUMPTION]` | No first-hand research has been supplied yet |
+| D14 | 2026-12-27 | 21 of 36 bidders carry an edge case, not about a third | Each case must appear in the 24 reported bidders, and tuning needs some too |
+| D15 | 2026-12-27 | Certificates stay one page, below the brief's 2–6 page target | Real ones are; padding would make them less realistic |
+| D16 | 2026-12-27 | T1 has a corrigendum that lowers the turnover limit from ₹5.76 crore to ₹4.80 crore | Realistic, and tests that the rules in force are used |
+| D17 | 2026-12-27 | Pillow alone simulates scans; OpenCV is not used | Smaller install, same effect |
