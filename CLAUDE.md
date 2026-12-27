@@ -62,6 +62,9 @@ python tools/docs_to_pdf.py                                       # refresh docs
 - Tune on the 12 tuning bids only. Never adjust prompts, rules or thresholds after looking at reporting-bid errors without recording it in `docs/decisions.md`.
 - Page reading and model answers are cached in `data/cache/` (not in Git). The first scan reading takes minutes. Needs Tesseract, with `eng` and `hin` best-quality data in `%LOCALAPPDATA%/bidvalens/tessdata`.
 
+- `python -m evals.external FOLDER` runs the outside test on real reports. Its folder, caches and results must stay outside this repository.
+- Node 24 is a separate copy at `%LOCALAPPDATA%/bidvalens/node24`; put it first on `PATH` for app work. The system Node is 23.3 and ESLint 10 rejects it.
+
 ## Architecture
 
 Two halves joined by JSON files, with no database:

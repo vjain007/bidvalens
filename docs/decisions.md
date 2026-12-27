@@ -24,3 +24,4 @@
 | D20 | 2026-12-27 | Review threshold frozen at 0.80 before the reporting run | On the 12 tuning bids, all 93 decided findings were right and 3 went to review. Those bids contain no clear FAIL, so false-fail behaviour is untested until the reporting run |
 | D21 | 2026-12-27 | Quote the first blind result (98.3%), not the score after fixes | Two code faults were fixed after seeing the reporting bids, so the later score is no longer a fair test |
 | D22 | 2026-12-27 | A reply may only document orders already named in the bid | A new order after opening is new evidence of eligibility, a material change |
+| D23 | 2026-12-27 | Real public documents may be used for private testing, outside the repository | The owner approved it for 30 charity reports, knowing the licence is unconfirmed. Only scores are recorded. Everything in the repository stays synthetic |

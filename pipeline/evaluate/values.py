@@ -156,6 +156,21 @@ def locate(page: dict, raw: str) -> dict | None:
     return None
 
 
+def locate_near(pages: dict[int, dict], cited: int, raw: str) -> tuple[int, dict] | None:
+    """Find the text on the cited page, else on the only other page that has it exactly.
+
+    Models sometimes cite the number printed on the page instead of the page's place in the file.
+    """
+    if cited in pages and (place := locate(pages[cited], raw)):
+        return cited, place
+    if len(plain(raw)) < 5:
+        return None  # too short to be sure it is the same item
+    exact = [
+        (n, place) for n, page in pages.items() if (place := locate(page, raw)) and place["exact"]
+    ]
+    return exact[0] if len(exact) == 1 else None
+
+
 def _box(words, exact):
     return {
         "exact": exact,

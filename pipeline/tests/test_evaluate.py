@@ -6,10 +6,12 @@ from pathlib import Path
 
 import pytest
 import yaml
+from PIL import Image
 
 from evals.award import awards
 from evaluate import safety
 from evaluate import values as V
+from evaluate.pages import _visible
 from evaluate.prices import may_open
 from evaluate.ranking import Offer, allocate
 from evaluate.rules import screen_reply
@@ -230,3 +232,20 @@ def test_misread_role(raw, want):
 def test_saved_results_give_the_right_award():
     want, got = awards()
     assert got["ranking"] == want["ranking"] and got["allocation"] == want["allocation"]
+
+
+def test_text_outside_the_page_is_hidden_not_a_crash():
+    picture = Image.new("L", (100, 100), 0)
+    assert not _visible(picture, {"x0": 80, "x1": 90, "y0": 10, "y1": 20}, 2)
+    assert not _visible(picture, {"x0": -30, "x1": -20, "y0": 10, "y1": 20}, 2)
+
+
+def test_printed_page_number_is_corrected_only_when_clear():
+    def page(*words):
+        return {"words": [{"t": w, "x0": 0, "y0": 0, "x1": 1, "y1": 1, "c": 1.0} for w in words]}
+
+    assert V.locate_near({1: page("Cover"), 3: page("33,021")}, 1, "33,021")[0] == 3
+    assert (
+        V.locate_near({1: page("Cover"), 2: page("33,021"), 3: page("33,021")}, 1, "33,021") is None
+    )
+    assert V.locate_near({1: page("Cover")}, 9, "33,021") is None

@@ -39,13 +39,14 @@ def check(document: dict, readings: dict) -> dict:
     groups: dict[tuple, dict] = {}
     for reader, reading in readings.items():
         for fact in reading["facts"]:
-            if fact["page"] not in pages or not fact["raw"].strip():
+            if not fact["raw"].strip():
                 continue
             period = V.year(fact["period"]) if fact["field"] in ("turnover", "net_worth") else None
             value = convert(fact)
-            place = V.locate(pages[fact["page"]], fact["raw"])
-            if value is None or place is None:
+            found_at = V.locate_near(pages, fact["page"], fact["raw"])
+            if value is None or found_at is None:
                 continue  # nothing on the page supports it, so it is treated as not found
+            fact, place = {**fact, "page": found_at[0]}, found_at[1]
             groups.setdefault((fact["field"], period), {}).setdefault(
                 reader, {**fact, "period": period, "value": value, **place}
             )

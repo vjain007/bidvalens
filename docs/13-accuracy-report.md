@@ -46,6 +46,29 @@ The same bids then gave 179 of 179 correct, 13 sent to a person, and no wrong pa
 
 The rule that refuses new orders in a reply was added while the first run was in progress, before any scores existed. It does not affect the main score.
 
+## Outside test: 30 real reports
+
+Our bids are ones we designed, so we also tried real documents: 30 annual reports from UK charities, picked at random from the public Kleister Charity dataset. The task was to find total income for the year, much like C1's turnover. The AI model, page reading and evidence check were the same; the instruction and number format were specific to this test. No tender rules were involved.
+
+| First run | Result |
+| --- | --- |
+| Decided | 23 of 30 |
+| Decided and equal to the dataset's answer | 21 of 23 |
+| Decided and equal to the figure printed in the report | 23 of 23 |
+| Sent to a person | 7 of 30 (23%) |
+| Text reading alone, equal to the dataset | 24 of 30 |
+| Image reading alone, equal to the dataset | 27 of 30 |
+
+In the two differences, the report prints the AI's figure as "Total income" and the dataset's figure does not appear on those pages. The other 21 were compared with the dataset only.
+
+**What it taught us**
+
+- Real files broke things ours did not. One had text placed outside the visible page and stopped the first attempt before any AI call. This is fixed.
+- The AI sometimes cites the page number printed on the page, not its place in the file, so a correct figure looked unsupported. The engine now also looks on other pages, and accepts the figure only if exactly one has it. With this fix, 26 of 30 are decided, again with only the same two differences; this is not a blind result.
+- More goes to a person on real documents: 23%, against 7% on our bids.
+
+**Limits:** 30 reports, one fact, British and in English. The dataset states no licence, so the reports stay outside this repository and only scores are recorded. Cost: $0.07.
+
 ## Limits
 
 - The reporting group has only 9 to 12 real failures, so one mistake moves the wrong-fail rate by about 11 points.

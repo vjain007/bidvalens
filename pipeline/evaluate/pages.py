@@ -55,14 +55,26 @@ def image_of(path: Path, number: int, dpi: int = 110) -> Image.Image:
 
 
 def read_page(page, number: int) -> dict:
-    layer = page.get_textpage()
+    layer, hidden = page.get_textpage(), ""
     if layer.count_chars() > 40:
         words, hidden = _from_layer(page, layer)
-        return {"page": number, "source": "text", "quality": 1.0, "words": words, "hidden": hidden}
-    words = _from_ocr(page)
+        # If most of the layer does not match the picture, the layer is unreliable: read the picture instead.
+        if len(words) >= len(hidden.split()):
+            return {
+                "page": number,
+                "source": "text",
+                "quality": 1.0,
+                "words": words,
+                "hidden": hidden,
+            }
+    words, seen = _from_ocr(page), hidden.split()
+    if seen:  # keep the hidden layer for the safety check unless the scan shows the same words
+        printed = {w["t"].lower() for w in words}
+        if sum(t.lower() in printed for t in seen) >= len(seen) / 2:
+            hidden = ""
     long = [w["c"] for w in words if len(w["t"]) > 2]
     quality = round(sum(long) / len(long), 3) if long else 0.0
-    return {"page": number, "source": "ocr", "quality": quality, "words": words, "hidden": ""}
+    return {"page": number, "source": "ocr", "quality": quality, "words": words, "hidden": hidden}
 
 
 def _from_layer(page, layer):
@@ -98,18 +110,24 @@ def _from_layer(page, layer):
         current["y1"] = max(current["y1"], height - bottom)
     seen = []
     for w in words:
-        box = [
-            max(0, int(w["x0"] * scale) - 1),
-            max(0, int(w["y0"] * scale) - 1),
-            int(w["x1"] * scale) + 2,
-            int(w["y1"] * scale) + 2,
-        ]
-        low, high = picture.crop(box).getextrema()
-        (seen if high - low > 40 else hidden).append(w)
+        (seen if _visible(picture, w, scale) else hidden).append(w)
     _number_lines(seen)
     for w in seen:
         _to_fraction(w, width, height)
     return seen, " ".join(w["t"] for w in hidden)
+
+
+def _visible(picture, w, scale):
+    """True if something is drawn where the text layer says the word is. Off-page text is not visible."""
+    left, top = max(0, int(w["x0"] * scale) - 1), max(0, int(w["y0"] * scale) - 1)
+    right, bottom = (
+        min(picture.width, int(w["x1"] * scale) + 2),
+        min(picture.height, int(w["y1"] * scale) + 2),
+    )
+    if right <= left or bottom <= top:
+        return False
+    low, high = picture.crop((left, top, right, bottom)).getextrema()
+    return high - low > 40
 
 
 def _from_ocr(page):
