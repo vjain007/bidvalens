@@ -64,7 +64,7 @@ In the two differences, the report prints the AI's figure as "Total income" and 
 **What it taught us**
 
 - Real files broke things ours did not. One had text placed outside the visible page and stopped the first attempt before any AI call. This is fixed.
-- The AI sometimes cites the page number printed on the page, not its place in the file, so a correct figure looked unsupported. The engine now also looks on other pages, and accepts the figure only if exactly one has it. With this fix, 26 of 30 are decided, again with only the same two differences; this is not a blind result.
+- The AI sometimes cites the page number printed on the page, not its place in the file, so a correct figure looked unsupported. The engine now also looks on other pages, and accepts the figure only if exactly one has it. This did not change the score: in two of the reports sent to a person, the figure is on several pages, so the engine still asks. We kept the strict rule instead of loosening it to fit these 30.
 - More goes to a person on real documents: 23%, against 7% on our bids.
 
 **Limits:** 30 reports, one fact, British and in English. The dataset states no licence, so the reports stay outside this repository and only scores are recorded. Cost: $0.07.
