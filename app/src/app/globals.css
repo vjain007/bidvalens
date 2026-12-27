@@ -50,6 +50,9 @@ summary {
   .field {
     @apply rounded border border-line bg-white px-2 py-1.5;
   }
+  input[type="file"]::file-selector-button {
+    @apply mr-3 cursor-pointer rounded border border-line bg-white px-3 py-1.5 font-semibold;
+  }
   .grid-table {
     @apply w-full border-collapse text-left;
   }

@@ -1,0 +1,212 @@
+"""A web server for this computer only. It serves the built app and the upload functions.
+
+It listens on 127.0.0.1, so other computers cannot reach it. Two checks stop other websites open in the same
+browser from using it: the Host name must be this computer, and every change needs a header that a browser
+will not send across sites without permission, which is never given.
+"""
+
+import json
+import re
+from http import HTTPStatus
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+from evaluate import adapter, pages
+
+from . import files
+from .work import Work
+
+SITE = Path(__file__).resolve().parents[2] / "app/out"
+MAX_UPLOAD = 300 * 2**20
+TYPES = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".css": "text/css",
+    ".json": "application/json",
+    ".pdf": "application/pdf",
+    ".ttf": "font/ttf",
+    ".woff2": "font/woff2",
+    ".svg": "image/svg+xml",
+    ".txt": "text/plain; charset=utf-8",
+}
+
+
+def make(work: Work, port: int, site: Path = SITE) -> ThreadingHTTPServer:
+    class Handler(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        server_version, sys_version = "BidVaLens", ""
+
+        def log_message(self, *_):
+            pass  # file and bidder names must not end up in a console log
+
+        def _reply(self, status, body=b"", kind="application/json", extra=()):
+            if not isinstance(body, bytes):
+                body = json.dumps(body, ensure_ascii=False).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for name, value in extra:
+                self.send_header(name, value)
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(body)
+
+        def _refuse(self, status, message):
+            self.close_connection = True  # an unread upload must not be taken for the next request
+            self._reply(status, {"error": message}, extra=[("Connection", "close")])
+
+        def _run(self, changing):
+            port_now = self.server.server_address[1]
+            if self.headers.get("Host") not in (f"localhost:{port_now}", f"127.0.0.1:{port_now}"):
+                return self._refuse(
+                    HTTPStatus.FORBIDDEN, "Open this page on the computer it runs on"
+                )
+            if changing and self.headers.get("X-BidVaLens") != "1":
+                return self._refuse(HTTPStatus.FORBIDDEN, "This request did not come from the app")
+            url = urlsplit(self.path)
+            path = unquote(url.path)
+            try:
+                if path.startswith("/api/"):
+                    query = {k: v[0] for k, v in parse_qs(url.query).items()}
+                    return self._api(path[5:].strip("/").split("/"), query)
+                if changing:
+                    return self._refuse(HTTPStatus.METHOD_NOT_ALLOWED, "Not allowed")
+                return self._static(path)
+            except KeyError:
+                return self._refuse(HTTPStatus.NOT_FOUND, "Not found")
+            except (ValueError, TypeError) as e:
+                return self._refuse(HTTPStatus.BAD_REQUEST, str(e)[:300])
+
+        def do_GET(self):
+            self._run(False)
+
+        do_HEAD = do_GET
+
+        def do_POST(self):
+            self._run(True)
+
+        do_PUT = do_DELETE = do_POST
+
+        def _body(self, limit):
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 <= length <= limit:
+                raise files.Refused(f"The file is larger than {limit // 2**20} MB")
+            return self.rfile.read(length)
+
+        def _json(self):
+            value = json.loads(self._body(8 * 2**20) or b"{}")
+            if not isinstance(value, dict):
+                raise ValueError("Unexpected request")
+            return value
+
+        def _static(self, path):
+            target = (site / path.lstrip("/")).resolve()
+            if not target.is_relative_to(site.resolve()):
+                return self._refuse(HTTPStatus.FORBIDDEN, "Not allowed")
+            if target.is_dir():
+                target = target / "index.html"
+            status = HTTPStatus.OK
+            if not target.is_file():
+                status, target = HTTPStatus.NOT_FOUND, site / "404.html"
+                if not target.exists():
+                    return self._refuse(status, "Build the app first: npm run build")
+            self._reply(
+                status, target.read_bytes(), TYPES.get(target.suffix, "application/octet-stream")
+            )
+
+        def _view(self, pid):
+            project = work.store.get(pid)
+            return {**project, "bidders": work.bidders(project), "cost": work.cost(project)}
+
+        def _api(self, parts, query):
+            store, method = work.store, self.command
+            match (method, *parts):
+                case ("GET", "status"):
+                    s = adapter.settings()
+                    live = s.get("MODEL_PROVIDER") == "openai_compatible" and bool(
+                        s.get("OPENAI_COMPATIBLE_API_KEY")
+                    )
+                    return self._reply(200, {"local": True, "ai": live})
+                case ("GET", "projects"):
+                    return self._reply(
+                        200,
+                        [
+                            {
+                                "id": p["id"],
+                                "name": p["name"],
+                                "created": p["created"],
+                                "bidders": len(work.bidders(p)),
+                                "files": len(p["files"]),
+                            }
+                            for p in store.all()
+                        ],
+                    )
+                case ("POST", "projects"):
+                    name = str(self._json().get("name") or "").strip()[:200]
+                    if not name:
+                        raise ValueError("Give the tender a name")
+                    return self._reply(200, {"id": store.create(name)["id"]})
+                case ("GET", "projects", pid):
+                    return self._reply(200, self._view(pid))
+                case ("DELETE", "projects", pid):
+                    store.delete(pid)
+                    return self._reply(200, {})
+                case ("PUT", "projects", pid, "files"):
+                    store.folder(pid)
+                    bidder = (
+                        None if query.get("part") == "tender" else query.get("bidder", "").strip()
+                    )
+                    if bidder == "" and not query["name"].lower().endswith(".zip"):
+                        raise ValueError("Say which bidder this file is from")
+                    store.add(pid, query["name"], self._body(MAX_UPLOAD), bidder)
+                case ("POST", "projects", pid, "files", fid):
+                    work.set_role(pid, fid, self._json().get("role"))
+                case ("POST", "projects", pid, "prepare"):
+                    work.prepare(pid)
+                case ("POST", "projects", pid, "suggest" | "check" as step):
+                    limit = float(self._json()["limit"])
+                    if not 0 < limit <= 5:
+                        raise ValueError("The spending limit must be between $0 and $5")
+                    (work.suggest if step == "suggest" else work.check)(pid, limit)
+                case ("POST", "projects", pid, "criteria"):
+                    body = self._json()
+                    work.edit_criteria(pid, body["criteria"], body["scoring"], body.get("confirm"))
+                case ("POST", "projects", pid, "decide"):
+                    work.decide(pid, self._json())
+                case ("GET", "projects", pid, "files", fid, "original" | "text" as form):
+                    return self._file(pid, fid, form, query)
+                case _:
+                    raise KeyError
+            return self._reply(200, self._view(pid))
+
+        def _file(self, pid, fid, form, query):
+            project = work.store.get(pid)
+            file = next((f for f in project["files"] if f["id"] == fid), None)
+            if file is None or not re.fullmatch(r"F\d{3,}", fid):
+                raise KeyError
+            if file["role"] == "price" and file["bidder"] not in project["qualified"]:
+                return self._refuse(
+                    HTTPStatus.FORBIDDEN, "Prices open only for bidders who qualify"
+                )
+            if form == "original":
+                if not file["name"].lower().endswith(".pdf"):
+                    raise ValueError("Only PDF files can be shown")
+                return self._reply(
+                    200,
+                    work.store.path(pid, file).read_bytes(),
+                    "application/pdf",
+                    [("Cache-Control", "no-store")],
+                )
+            if file["role"] == "skip" or Path(file["name"]).suffix.lower() not in files.READABLE:
+                raise ValueError("This file is left out")
+            found = work.pages(pid, file)
+            number = min(max(int(query.get("page", 1)), 1), len(found))
+            return self._reply(
+                200, {"pages": len(found), "page": number, "text": pages.text(found[number - 1])}
+            )
+
+    return ThreadingHTTPServer(("127.0.0.1", port), Handler)

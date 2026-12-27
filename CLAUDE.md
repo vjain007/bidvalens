@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 4 (Core app) is built on `feat/core-app`, stacked on `feat/evaluation-engine`, and waiting for the owner's review.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phase 4 (Core app) is on `feat/core-app`. Phase 4b (upload your own tender, local only) is on `feat/local-upload`, stacked on it, and waiting for its first run on real tenders.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
@@ -40,8 +40,6 @@ uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # 
 (cd pipeline && uv run python -m evals --split tuning)            # mark results against labels
 python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
-
-`app/` does not exist yet. The pre-commit hooks expect it to define the npm scripts `lint`, `format:check` and `typecheck`. When evaluate and run commands exist, record them here (the brief wants one command each).
 
 ## Publishing
 
@@ -79,6 +77,17 @@ npm run lint && npm run typecheck && npm run format:check
 - `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
 - `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
 - A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
+
+## Upload (local only)
+
+```bash
+(cd pipeline && uv run python -m upload)   # http://localhost:4180/upload/ ; needs app/out, so build the app first
+```
+
+- Uploads are real and confidential. They live in `%LOCALAPPDATA%/bidvalens/uploads`, never here. Do not copy their text, names or results into this repository; record only scores.
+- `tests/stand_in.py` replaces the AI, so tests are free. AI steps cost money: only the user starts them, or approves each run.
+- Prices: never sent to the AI, and served only for bidders a person marked as qualified.
+- Prompts are in `upload/reader.py`. Do not tune them on tenders used for reporting without recording it.
 
 ## Architecture
 

@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { Document, Page, pdfjs } from "react-pdf";
 import type { Evidence } from "@/lib/types";
 
+type Mark = Pick<Evidence, "page" | "box">;
+
 pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
 
 export default function PdfView({
@@ -11,11 +13,13 @@ export default function PdfView({
   page,
   marks,
   selected,
+  title,
 }: {
   url: string;
   page: number;
-  marks: Evidence[];
-  selected: Evidence | null;
+  marks: Mark[];
+  selected: Mark | null;
+  title?: string;
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -34,12 +38,18 @@ export default function PdfView({
     return () => watch.disconnect();
   }, []);
 
-  const bring = (el: HTMLDivElement | null) => el?.scrollIntoView({ block: "center", inline: "nearest" });
+  // The page has no height until it is drawn, so bring the quote into view after drawing as well.
+  const mark = useRef<HTMLDivElement | null>(null);
+  const bring = () => mark.current?.scrollIntoView({ block: "center", inline: "nearest" });
+  const hold = (el: HTMLDivElement | null) => {
+    mark.current = el;
+    bring();
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
-        <strong className="mr-auto break-all">{url.split("/").slice(5).join("/")}</strong>
+        <strong className="mr-auto break-all">{title ?? url.split("/").slice(5).join("/")}</strong>
         <button className="btn px-2 py-0.5" disabled={at <= 1} onClick={() => turn(at - 1)} aria-label="Previous page">
           ‹
         </button>
@@ -74,11 +84,17 @@ export default function PdfView({
           file={url}
           onLoadSuccess={(d) => setPages(d.numPages)}
           loading={<p className="text-muted">Opening the document…</p>}
-          error={<p>This document could not be opened. Regenerate the PDFs, then rebuild the site.</p>}
+          error={<p>This document could not be opened.</p>}
         >
           {width > 0 && (
             <div className="relative w-fit shadow" data-testid="pdf-page">
-              <Page pageNumber={at} width={width * zoom} renderTextLayer={false} renderAnnotationLayer={false} />
+              <Page
+                pageNumber={at}
+                width={width * zoom}
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+                onRenderSuccess={bring}
+              />
               {marks
                 .filter((m) => m.page === at && m.box)
                 .map((m, i) => {
@@ -87,7 +103,7 @@ export default function PdfView({
                   return (
                     <div
                       key={i}
-                      ref={chosen ? bring : undefined}
+                      ref={chosen ? hold : undefined}
                       data-testid={chosen ? "highlight" : undefined}
                       aria-hidden
                       className={`absolute rounded-sm mix-blend-multiply ${chosen ? "bg-yellow-300 outline-2 outline-review" : "bg-yellow-200/70"}`}

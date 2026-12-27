@@ -29,12 +29,13 @@ def settings() -> dict:
 class Model:
     """`replay` answers only from saved responses; `openai_compatible` calls an endpoint and saves them."""
 
-    def __init__(self, provider=None, name=None, budget=2.0):
+    def __init__(self, provider=None, name=None, budget=2.0, cache=None, timeout=120):
         s = settings()
         self.provider = provider or s.get("MODEL_PROVIDER", "replay")
         self.name = name or s.get("OPENAI_COMPATIBLE_MODEL") or "gpt-6-luna"
         self.url = s.get("OPENAI_COMPATIBLE_BASE_URL", "").rstrip("/") + "/chat/completions"
         self._key = s.get("OPENAI_COMPATIBLE_API_KEY", "")
+        self.cache, self.timeout = cache, timeout
         self.budget, self.spent, self.calls = budget, 0.0, 0
         self.tokens = [0, 0, 0]
         self._lock = threading.Lock()
@@ -55,7 +56,7 @@ class Model:
             "reasoning_effort": effort,
         }
         data = json.dumps(body, sort_keys=True).encode()
-        cached = CACHE / f"{hashlib.sha256(data).hexdigest()[:32]}.json"
+        cached = (self.cache or CACHE) / f"{hashlib.sha256(data).hexdigest()[:32]}.json"
         if cached.exists():
             return json.loads(cached.read_text(encoding="utf-8"))
         if self.provider == "replay":
@@ -75,7 +76,7 @@ class Model:
                 {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
             )
             try:
-                with urllib.request.urlopen(request, timeout=120) as response:
+                with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     reply = json.load(response)
                 self._count(reply["usage"])
                 return json.loads(reply["choices"][0]["message"]["content"])

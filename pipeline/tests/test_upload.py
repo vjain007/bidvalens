@@ -1,0 +1,245 @@
+"""Uploading your own tender: intake, quote checks, decisions, sealed prices and who may call the server."""
+
+import http.client
+import io
+import json
+import threading
+import zipfile
+
+import pytest
+from stand_in import StandIn, bids_zip
+
+from evaluate import adapter
+from upload import files, reader, server
+from upload.store import REPO, Store
+from upload.work import Work
+
+
+def zipped(entries) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        for name, content in entries.items():
+            z.writestr(name, content)
+    return out.getvalue()
+
+
+def words(text, page=1, quality=1.0):
+    found = [
+        {"t": t, "l": n, "gap": False, "c": 1.0, "x0": 0.1, "x1": 0.2, "y0": n / 100, "y1": n / 100}
+        for n, line in enumerate(text.split("\n"), 1)
+        for t in line.split()
+    ]
+    return {"page": page, "source": "text", "quality": quality, "words": found, "hidden": ""}
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory):
+    """The whole flow once, up to checked bids."""
+    models = []
+
+    def model(pid, limit):
+        models.append(StandIn())
+        return models[-1]
+
+    work = Work(Store(tmp_path_factory.mktemp("uploads")), model, processes=1)
+    pid = work.store.create("Test")["id"]
+    work.store.add(pid, "bids.zip", bids_zip(), "")
+    work.prepare(pid).join(60)
+    work.suggest(pid, 1).join(60)
+    project = work.store.get(pid)
+    assert project["job"]["error"] is None, project["job"]
+    work.edit_criteria(pid, project["criteria"], project["scoring"], True)
+    work.check(pid, 1).join(60)
+    project = work.store.get(pid)
+    assert project["job"]["error"] is None, project["job"]
+    return work, pid, models
+
+
+def test_a_zip_is_sorted_by_bidder_and_sensitive_files_are_held_back(run):
+    work, pid, _ = run
+    project = work.store.get(pid)
+    assert work.bidders(project) == ["Alder Works", "Birch Works"]
+    roles = {(f["bidder"], f["name"]): f["role"] for f in project["files"]}
+    assert roles["Alder Works", "Response.pdf"] == "read"
+    assert roles["Alder Works", "Schedule B Pricing.pdf"] == "price"
+    assert roles["Alder Works", "Medical letter.pdf"] == "skip"
+    assert not any("Thumbs" in name for _, name in roles)
+
+
+def test_criteria_come_from_the_form_the_bids_share_without_their_answers(run):
+    work, pid, models = run
+    project = work.store.get(pid)
+    assert project["tender_source"] == "shared"
+    assert [c["title"] for c in project["criteria"]] == [
+        "Number of years in business",
+        "State your annual sales",
+        "Attach a sample project plan",
+    ]
+    assert all(c["checked"] and c["box"] for c in project["criteria"])
+    assert not any(
+        a in body for body in models[0].sent for a in ("12 years", "7 years", "5,40,000")
+    )
+
+
+def test_price_and_private_files_are_never_sent_to_the_ai(run):
+    _, _, models = run
+    sent = "".join(b for m in models for b in m.sent)
+    assert sent.count("shared clause number 3 ") > 0
+    names = {f'file="F{n:03d}"' for n in range(1, 10) if f'file="F{n:03d}"' in sent}
+    assert len(names) == 2  # only the two Response files
+
+
+def test_a_quote_that_is_not_in_the_bid_never_counts(run):
+    work, pid, _ = run
+    found = work.store.get(pid)["findings"]
+    assert found["Alder Works"]["R01"]["status"] == "FOUND"
+    invented = found["Birch Works"]["R02"]
+    assert (invented["status"], invented["evidence"], invented["lost_quotes"]) == ("CHECK", [], 1)
+    assert found["Birch Works"]["R03"]["status"] == "NOT_FOUND"
+
+
+@pytest.mark.parametrize(
+    ("quote", "hit"),
+    [
+        ("annual sales were 9,600 last year", True),
+        ("annual sales were 9,700 last year", False),  # a wrong figure must not pass
+        ("annual turnover grew strongly in every region", False),
+    ],
+)
+def test_find_quote(quote, hit):
+    pages = {
+        1: words("Intro page only"),
+        2: words("Our annual sales were 9,600\nlast year as audited"),
+    }
+    place = files.find_quote(pages, 1, quote)
+    assert (place is not None) == hit
+    if hit:
+        assert place["page"] == 2
+
+
+def test_a_faint_page_goes_to_a_person():
+    finding = {
+        "result": "answered",
+        "answer": "Yes",
+        "gap": "",
+        "evidence": [{"file": "F1", "page": 1, "quote": "we agree to all of the terms"}],
+    }
+    text = "we agree to all of the terms"
+    assert reader.verify(finding, {"F1": [words(text)]})["status"] == "FOUND"
+    assert reader.verify(finding, {"F1": [words(text, quality=0.5)]})["status"] == "CHECK"
+
+
+def test_a_file_about_another_tender_is_flagged():
+    page = [words("Response to RFP 250000001863")]
+    assert "250000001863" in reader.warnings("a.pdf", page, "250000002560")[0]
+    assert reader.warnings("a.pdf", [words("RFP 250000002560")], "250000002560") == []
+
+
+def test_unsafe_zips_are_refused_or_made_harmless(tmp_path, monkeypatch):
+    store = Store(tmp_path / "in")
+    pid = store.create("x")["id"]
+    store.add(pid, "z.zip", zipped({"../../../evil.pdf": b"1", "A/ok.pdf": b"2"}), "")
+    inside = {p.name for p in (tmp_path / "in" / pid / "files").iterdir()}
+    assert inside == {"F001.pdf", "F002.pdf"}
+    assert not list(tmp_path.glob("*.pdf"))
+    with pytest.raises(files.Refused):
+        files.unpack(b"not a zip")
+    monkeypatch.setattr(files, "MAX_FILES", 1)
+    with pytest.raises(files.Refused):
+        files.unpack(zipped({"a": b"1", "b": b"2"}))
+
+
+def test_uploads_cannot_be_kept_inside_the_repository():
+    with pytest.raises(ValueError):
+        Store(REPO / "data/uploads")
+
+
+def test_the_spending_limit_stops_the_ai(tmp_path):
+    model = adapter.Model("openai_compatible", budget=0.5, cache=tmp_path)
+    model.spent = 0.5
+    with pytest.raises(RuntimeError, match="Spending limit"):
+        model.ask("s", "c", {})
+
+
+def test_word_and_excel_files_are_read(tmp_path):
+    ns = 'xmlns:w="x"'
+    doc = f"<w:document {ns}><w:body><w:p><w:r><w:t>Hello bidder</w:t></w:r></w:p></w:body></w:document>"
+    (tmp_path / "a.docx").write_bytes(zipped({"word/document.xml": doc}))
+    sheet = '<worksheet><sheetData><row><c t="s"><v>0</v></c><c><v>42</v></c></row></sheetData></worksheet>'
+    book = {
+        "xl/sharedStrings.xml": "<sst><si><t>Rate</t></si></sst>",
+        "xl/worksheets/sheet1.xml": sheet,
+    }
+    (tmp_path / "a.xlsx").write_bytes(zipped(book))
+    assert "Hello bidder" in reader.as_text("F", files.load(tmp_path / "a.docx", tmp_path))
+    assert "Rate | 42" in reader.as_text("F", files.load(tmp_path / "a.xlsx", tmp_path))
+    (tmp_path / "b.docx").write_bytes(zipped({"word/document.xml": "<!DOCTYPE x>" + doc}))
+    with pytest.raises(files.Refused):
+        files.load(tmp_path / "b.docx", tmp_path)
+
+
+# Runs last: it finishes the technical check of the shared run
+
+
+def test_server_decisions_and_sealed_prices(run):
+    work, pid, _ = run
+    web = server.make(work, 0)
+    port = web.server_address[1]
+    threading.Thread(target=web.serve_forever, daemon=True).start()
+
+    def ask(method, path, body=None, **headers):
+        link = http.client.HTTPConnection("127.0.0.1", port, timeout=20)
+        send = {"Host": f"localhost:{port}", "X-BidVaLens": "1"} | {
+            k.replace("_", "-"): v for k, v in headers.items()
+        }
+        send = {k: v for k, v in send.items() if v}
+        link.request(method, path, None if body is None else json.dumps(body), send)
+        reply = link.getresponse()
+        data = reply.read()
+        link.close()
+        return reply.status, data
+
+    base = f"/api/projects/{pid}"
+    try:
+        assert ask("HEAD", "/api/status") == (200, b"")
+        # Other websites and other computers are kept out
+        assert ask("GET", base, Host="evil.example")[0] == 403
+        assert ask("POST", f"{base}/prepare", X_BidVaLens="")[0] == 403
+        assert ask("DELETE", base, X_BidVaLens="")[0] == 403
+        assert ask("GET", "/..%2f..%2f.env")[0] in (403, 404)
+        assert ask("GET", "/api/projects/..%2f..")[0] == 404
+
+        # Changing the AI's result needs a reason; points stay within their part
+        change = {"type": "finding", "bidder": "Birch Works", "criterion": "R02", "status": "GAP"}
+        assert ask("POST", f"{base}/decide", change)[0] == 400
+        assert ask("POST", f"{base}/decide", {**change, "reason": "No figure"})[0] == 200
+        points = {"type": "points", "bidder": "Alder Works", "group": 1}
+        assert ask("POST", f"{base}/decide", {**points, "points": 61})[0] == 400
+
+        # Every price is sealed until the end, and a rejected bidder's price for good
+        project = work.store.get(pid)
+        price = {f["bidder"]: f["id"] for f in project["files"] if f["role"] == "price"}
+        opened = {b: f"{base}/files/{i}" for b, i in price.items()}
+        assert ask("GET", f"{opened['Alder Works']}/original")[0] == 403
+        assert ask("POST", opened["Alder Works"], {"role": "read"})[0] == 400  # no relabelling
+        for bidder, given in (("Alder Works", (55, 35)), ("Birch Works", (30, 5))):
+            for group, value in enumerate(given, 1):
+                body = {"type": "points", "bidder": bidder, "group": group, "points": value}
+                assert ask("POST", f"{base}/decide", body)[0] == 200
+        done = {"type": "technical_done", "results": {"Alder Works": {"qualifies": True}}}
+        assert ask("POST", f"{base}/decide", done)[0] == 400  # no reason for the other bidder
+        done["results"]["Birch Works"] = {"qualifies": True}
+        assert ask("POST", f"{base}/decide", done)[0] == 400  # below the points needed
+        done["results"]["Birch Works"] = {"qualifies": False, "reason": "35 points; 80 needed"}
+        assert ask("POST", f"{base}/decide", done)[0] == 200
+        assert ask("GET", f"{opened['Alder Works']}/original")[1].startswith(b"%PDF")
+        for form in ("original", "text"):
+            assert ask("GET", f"{opened['Birch Works']}/{form}")[0] == 403
+        assert ask("POST", f"{base}/decide", {**points, "points": 1})[0] == 400
+
+        # Deleting removes everything from the disk
+        assert ask("DELETE", base)[0] == 200
+        assert not (work.store.root / pid).exists()
+    finally:
+        web.shutdown()
+        web.server_close()

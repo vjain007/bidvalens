@@ -24,6 +24,11 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-18 | See measured model quality | Should | 10 |
 | US-19 | Estimate benefits and ROI | Must (simple), Should (full) | 9 |
 | US-20 | Reset the demo | Must | All |
+| US-21 | Upload a tender and its bids | Local only | Upload: Files |
+| US-22 | Confirm criteria the AI suggests for any tender | Local only | Upload: Criteria |
+| US-23 | See each bidder's answer with its page | Local only | Upload: Results |
+| US-24 | Give points and say who qualifies | Local only | Upload: Points |
+| US-25 | Keep private and price files closed | Local only | Upload: all |
 
 ## Acceptance criteria
 
@@ -138,3 +143,27 @@ As a procurement head, I want to change the inputs so the estimate fits my organ
 ### US-20 Reset
 As a presenter, I want a clean start so each demo is the same.
 1. **When** I confirm a reset, **then** decisions, clarifications, the log and the clock return to their starting state.
+
+### US-21 Upload
+As a tester, I want to use my own documents so I can judge the product on work I know.
+1. **When** I add a zip with a folder or zip per bidder, **then** the files are sorted by bidder.
+2. **Given** I have no tender document, **when** at least two bids filled in the same form, **then** the form is recovered without the bidders' answers.
+3. **Then** no AI step starts until I have seen its expected cost and spending limit and pressed its button.
+4. **When** I delete a tender, **then** all its files, results and decisions are removed from the computer.
+
+### US-22 Criteria for any tender
+1. **Then** each suggested criterion shows its clause on the tender page, and one whose quote is not printed there is marked.
+2. **When** I confirm, **then** only the criteria I kept are checked. Changing them clears the results.
+
+### US-23 Results
+1. **Then** each result is Answered, Gap, Not found or Check, with quotes highlighted on the page.
+2. **Given** the AI's quote is not printed in the bid, or the page is hard to read, **then** the result is Check.
+3. **When** I change the AI's result, **then** I must give a reason, and both are logged.
+
+### US-24 Points
+1. **Then** only people give points. The program adds them up and compares the total with the pass mark.
+2. **When** I finish, **then** every bidder who does not qualify has a reason.
+
+### US-25 Private and price files
+1. **Then** files whose names suggest medical, identity or confidential content are left out unless I choose otherwise.
+2. **Then** price files are never sent to the AI, and open only for bidders who qualify.

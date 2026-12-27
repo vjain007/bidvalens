@@ -18,6 +18,31 @@ const NAV = [
   ["/records/", "Records and log"],
 ] as const;
 
+/** For documents the user brings: no demo clock, no roles, and no claim that the data is invented. */
+function UploadShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <header className="bg-ink text-white print:hidden">
+        <div className="mx-auto flex max-w-[1400px] items-center gap-5 px-5 py-2.5">
+          <Link href="/upload/" className="text-lg font-bold">
+            BidVaLens
+          </Link>
+          <span className="text-sm text-white/75">Your own tenders, kept on this computer</span>
+          <Link href="/" className="ml-auto text-sm underline">
+            Sample tender
+          </Link>
+        </div>
+      </header>
+      <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
+        {children}
+      </main>
+      <footer className="border-t border-line px-5 py-3 text-center text-xs text-muted">
+        Concept prototype. These are documents you added, not sample data. The AI reads and suggests; people decide.
+      </footer>
+    </div>
+  );
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const { bundle, state, role, setRole, act, reset, run, log } = useStore();
   const path = usePathname();
@@ -27,6 +52,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const active = (href: string) =>
     (href === "/" ? path === "/" : path.startsWith(href.slice(0, -1))) ||
     (href === "/matrix/" && path.startsWith("/review"));
+
+  if (path.startsWith("/upload")) return <UploadShell>{children}</UploadShell>;
 
   async function skip() {
     setBusy(true);

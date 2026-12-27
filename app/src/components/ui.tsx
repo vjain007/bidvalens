@@ -79,14 +79,14 @@ export function Notice({ tone = "info", children }: { tone?: "info" | "warn" | "
   return <div className={`rounded-md border px-4 py-3 ${look}`}>{children}</div>;
 }
 
-export function Bar({ value, total }: { value: number; total: number }) {
+export function Bar({ value, total, label = "Findings decided" }: { value: number; total: number; label?: string }) {
   return (
     <div
       role="progressbar"
       aria-valuenow={value}
       aria-valuemin={0}
       aria-valuemax={total}
-      aria-label="Findings decided"
+      aria-label={label}
       className="h-2 w-full overflow-hidden rounded-full bg-line"
     >
       <div className="h-full bg-brand" style={{ width: `${(100 * value) / total}%` }} />

@@ -17,7 +17,7 @@
 | --- | --- | --- | --- |
 | T1 from setup to comparative statement | T2, a services tender | Reverse auction placeholder | Live portal or GeM connection |
 | Evidence view, override, clarifications | Guided tour | Hindi interface | Real logins |
-| Defensibility record and audit log | Sensitivity and break-even charts | Startup relaxations | Real bid documents |
+| Defensibility record and audit log | Sensitivity and break-even charts | Startup relaxations | Real bid documents in the public demo (local testing only, D29) |
 | Quality page and simple ROI page | Error browser | | Tender drafting |
 
 ## Functional requirements

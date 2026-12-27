@@ -68,3 +68,17 @@ It serves files prepared in advance and has no server-side logic, so nobody can 
 ## Logged
 
 Provider, model, configuration version, date, input file fingerprints, each finding and each human action. No keys and no document text in application logs.
+
+## Uploading your own tender (local only)
+
+`pipeline/upload/` is a separate program that runs on one computer. It serves the same built app and adds the upload functions.
+
+| Part | Job |
+| --- | --- |
+| `files.py` | Unpacks zips safely, sorts files by bidder, reads PDF, Word and Excel, recovers a shared form, finds quotes on the page |
+| `reader.py` | The three questions to the AI (scoring, criteria, findings) and the checks on its answers |
+| `work.py` | Background steps, costs, decisions and the rules on who may see prices |
+| `store.py` | One private folder per tender in `%LOCALAPPDATA%/bidvalens/uploads`; refuses a folder inside the repository |
+| `server.py` | Web server on 127.0.0.1. Rejects other host names, and changes not made by the app |
+
+Limits: price information inside a main proposal is not detected, private files are recognised by name only, and prices of uploaded tenders are not compared.

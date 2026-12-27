@@ -33,9 +33,9 @@ TESSDATA = Path(
 )
 
 
-def load(path: Path) -> list[dict]:
+def load(path: Path, cache: Path | None = None) -> list[dict]:
     data = path.read_bytes()
-    cached = CACHE / f"{hashlib.sha256(VERSION.encode() + data).hexdigest()[:24]}.json"
+    cached = (cache or CACHE) / f"{hashlib.sha256(VERSION.encode() + data).hexdigest()[:24]}.json"
     if cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
     pages = [read_page(page, i) for i, page in enumerate(pdfium.PdfDocument(data), 1)]

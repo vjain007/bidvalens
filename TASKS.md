@@ -52,6 +52,12 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] Screens 6–8: clarifications, report and price bids, defensibility record and audit log
 - [ ] **Gate:** T1 end to end. A usable demo exists here.
 
+## Phase 4b: Upload your own tender (local only)
+
+- [x] Intake, private storage, local server, screens, tests with a stand-in AI
+- [ ] First run on two real public tenders, marked against their official results
+- [ ] **Gate**
+
 ## Phase 5: ROI dashboard (`v0.5.0`)
 
 - [ ] Formulas with unit tests, inputs, three presets, four charts
@@ -76,7 +82,6 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 
 ### Still open
 
-- **Uploads:** should testers be able to upload their own tender and bids? This needs a server and criteria read from any tender, which the static app does not have.
 - First-hand officer observations that could replace an `[ASSUMPTION]`.
 
 ### Needed before Phase 3

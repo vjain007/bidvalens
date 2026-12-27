@@ -16,7 +16,15 @@ export default function Tenders() {
   const at = stage(bundle, state);
   const elapsed = Math.floor((Date.parse(state.now) - Date.parse(t.dates.due)) / 86_400_000);
   return (
-    <Page title="Tenders" intro="Progress of each tender from bid opening to the comparative statement.">
+    <Page
+      title="Tenders"
+      intro="Progress of each tender from bid opening to the comparative statement."
+      actions={
+        <Link href="/upload/" className="btn">
+          Test your own tender
+        </Link>
+      }
+    >
       <section className="card p-5" aria-labelledby="t1">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>

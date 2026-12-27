@@ -30,3 +30,8 @@
 | D26 | 2026-12-27 | Exports use the browser's print-to-PDF; screens use small own components, not shadcn/ui | Correct rupee signs and Hindi without a PDF library, and fewer dependencies |
 | D27 | 2026-12-27 | Only the C1 limit can be corrected in the app | It can be recalculated exactly from saved values. Other changes need the bids read again |
 | D28 | 2026-12-27 | Price readings are saved for bidders who might still qualify and loaded only after opening | If an officer qualifies another bidder, the app says the ranking is not final instead of leaving them out quietly |
+| D29 | 2026-12-27 | Testers may upload real tenders, but only in a version that runs on the owner's computer | The owner asked for it. Real bids are confidential, so they stay in a private folder outside the repository, and only text goes to OpenAI. The public site stays static with synthetic data |
+| D30 | 2026-12-27 | For uploaded tenders the AI suggests the criteria and a person confirms them | The valve tender's rules were written by hand; other tenders ask for other things |
+| D31 | 2026-12-27 | Uploaded bids get Answered, Gap, Not found or Check, not PASS or FAIL. People give all points | The program does not know an unfamiliar tender's rules well enough to say a bidder passes, and quality is a human judgement |
+| D32 | 2026-12-27 | Uploaded bids are read once, not twice | Whole bids are long. The guard is that each quote must be printed in the bid. Expect more mistakes than on the valve tender, and measure them |
+| D33 | 2026-12-27 | The upload prompts are committed before the first run on real tenders, and that first score is reported unchanged | The developer has seen the official results of those tenders, so prompts must not be shaped by them |

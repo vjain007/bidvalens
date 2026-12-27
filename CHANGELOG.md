@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
+- Local program to upload and check your own tender and bids (`start-upload.cmd`).
 - App for T1: criteria, bids, evaluation, evidence review, clarifications, report, price comparison, records and audit log (Phase 4).
 - Evaluation engine: scan reading, two AI readings compared, no-AI baseline, rules, safety checks, preference allocation and a marking program, and a first accuracy report (Phase 3).
 - Synthetic data for T1: tender documents, 36 bids, price bids, clarification replies and golden labels (Phase 2).
