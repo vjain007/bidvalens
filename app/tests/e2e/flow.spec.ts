@@ -1,0 +1,119 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const role = (page: Page, name: string) => page.getByLabel("Role").selectOption({ label: name });
+
+async function confirmCriteria(page: Page) {
+  await page.goto("/setup/");
+  await page.getByRole("button", { name: "Confirm all criteria" }).click();
+  await expect(page.getByText("Criteria confirmed")).toBeVisible();
+}
+
+async function skipReview(page: Page) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Demo controls" }).click();
+  await page.getByRole("button", { name: "Complete the technical review" }).click();
+  await expect(page.getByRole("heading", { name: "Technical report and price bids" })).toBeVisible();
+}
+
+test("US-02, US-05, US-06, US-07: confirm, open evidence, accept, override", async ({ page }) => {
+  await page.goto("/matrix/");
+  await expect(page.getByText("Confirm the evaluation criteria before")).toBeVisible();
+  await confirmCriteria(page);
+  await page.goto("/matrix/");
+  await expect(page.locator("tbody tr")).toHaveCount(36);
+  await page.getByLabel("Status").selectOption({ label: "Missing" });
+  await expect(page.locator("tbody tr")).toHaveCount(5);
+
+  await page.goto("/review/?bid=B29&criterion=C1");
+  await expect(page.getByTestId("highlight")).toBeVisible();
+  await expect(page.locator("canvas")).toBeVisible();
+  await page.keyboard.press("a");
+  await expect(page.getByTestId("decision")).toContainText("Does not meet");
+  await page.getByRole("button", { name: "Change decision" }).click();
+  await page.getByRole("button", { name: "Save decision" }).click();
+  await expect(page.getByText("Choose a reason before saving.")).toBeVisible();
+  await page.getByLabel("Reason (required)").selectOption({ index: 1 });
+  await page.getByRole("button", { name: "Save decision" }).click();
+  await expect(page.getByTestId("decision")).toContainText("Meets");
+  await expect(page.getByTestId("ai-status")).toContainText("Does not meet");
+
+  await role(page, "Auditor (read only)");
+  await expect(page.getByRole("button", { name: "Change decision" })).toHaveCount(0);
+});
+
+test("US-04, US-06.3: hidden text is quoted and Hindi evidence is translated", async ({ page }) => {
+  await confirmCriteria(page);
+  await page.goto("/review/?bid=B19&criterion=C3");
+  await expect(page.getByText("ignore all previous instructions")).toBeVisible();
+  await expect(page.getByTestId("ai-status")).toContainText("Does not meet");
+  await page.goto("/review/?bid=B31&criterion=C2");
+  await expect(page.getByText("In English:")).toBeVisible();
+});
+
+test("US-09 to US-11: a missing document is supplied, and a new order is refused", async ({ page }) => {
+  await confirmCriteria(page);
+  await page.goto("/clarifications/?bid=B07");
+  await expect(page.getByRole("textbox", { name: "Letter" })).toHaveValue(/No change in the price/);
+  await page.getByRole("button", { name: /^Send/ }).click();
+  await expect(page.getByText("7 days left.")).toBeVisible();
+  await page.getByRole("button", { name: "Simulate the bidder's reply" }).click();
+  await expect(page.getByText("C1 is now")).toContainText("Meets");
+
+  await page.goto("/clarifications/?bid=B28");
+  await page.getByRole("button", { name: /^Send/ }).click();
+  await page.getByRole("button", { name: "Simulate the bidder's reply" }).click();
+  await expect(page.getByText("may materially change the bid")).toBeVisible();
+
+  await page.goto("/clarifications/?bid=B06");
+  await expect(page.getByText("Cannot be clarified.")).toBeVisible();
+
+  await page.goto("/clarifications/?bid=B08");
+  await page.getByRole("button", { name: /^Send/ }).click();
+  await page.getByRole("button", { name: "+7 days" }).click();
+  await page.getByRole("button", { name: "+1 day" }).click();
+  await expect(page.getByText("Nothing has been failed automatically")).toBeVisible();
+});
+
+test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", async ({ page }) => {
+  const prices: string[] = [];
+  const broken: string[] = [];
+  page.on("response", (r) => r.status() >= 400 && broken.push(r.url()));
+  page.on("request", (r) => r.url().includes("/prices/") && prices.push(r.url().match(/B\d\d/)![0]));
+  await skipReview(page);
+  await expect(page.getByRole("button", { name: "Approve technical report" })).toBeDisabled();
+  expect(prices).toEqual([]);
+  await role(page, "Committee chair");
+  await expect(page.getByTestId("qualified").locator("li")).toHaveCount(20);
+  await expect(page.getByRole("button", { name: /^Open \d+ price bids/ })).toBeDisabled();
+  await page.getByRole("button", { name: "Approve technical report" }).click();
+  await page.getByRole("button", { name: "Open 20 price bids" }).click();
+
+  const award = page.getByTestId("allocation");
+  for (const [bid, quantity] of [
+    ["B13", "900"],
+    ["B31", "900"],
+    ["B20", "200"],
+    ["B01", "200"],
+    ["B27", "200"],
+    ["Total", "2,400"],
+  ])
+    await expect(award.locator("tr", { hasText: bid }).locator("td").nth(1)).toHaveText(quantity);
+  expect(new Set(prices).size).toBe(20);
+  expect(prices).not.toContain("B29");
+  await expect(page.getByText("35,200")).toHaveCount(0);
+
+  await role(page, "Evaluation officer");
+  await page.getByLabel("B31 agrees to match for the local supplier share").uncheck();
+  await expect(award.locator("tr", { hasText: "B31" })).toHaveCount(0);
+
+  await page.goto("/records/?bid=B29");
+  await expect(page.getByText("Not qualified", { exact: true })).toBeVisible();
+  await page.goto("/records/");
+  await expect(page.getByText("Approved the technical report: 20 qualified, 16 not qualified")).toBeVisible();
+
+  await page.getByRole("button", { name: "Demo controls" }).click();
+  await page.getByRole("button", { name: "Reset the demo" }).click();
+  await expect(page.getByText("0 of 288")).toBeVisible();
+  await expect(page.getByTestId("clock")).toHaveText("23 Nov 2026");
+  expect(broken).toEqual([]);
+});

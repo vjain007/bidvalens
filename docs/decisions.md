@@ -25,3 +25,8 @@
 | D21 | 2026-12-27 | Quote the first blind result (98.3%), not the score after fixes | Two code faults were fixed after seeing the reporting bids, so the later score is no longer a fair test |
 | D22 | 2026-12-27 | A reply may only document orders already named in the bid | A new order after opening is new evidence of eligibility, a material change |
 | D23 | 2026-12-27 | Real public documents may be used for private testing, outside the repository | The owner approved it for 30 charity reports, knowing the licence is unconfirmed. Only scores are recorded. Everything in the repository stays synthetic |
+| D24 | 2026-12-27 | The app stores an append-only list of actions and works out everything else from it | One source for the log, the locks and the current position, and replaying it gives the same result |
+| D25 | 2026-12-27 | Ranking is written twice, in Python and TypeScript, and both are tested with the same official examples | The app has no server to call. Shared examples stop the two drifting apart |
+| D26 | 2026-12-27 | Exports use the browser's print-to-PDF; screens use small own components, not shadcn/ui | Correct rupee signs and Hindi without a PDF library, and fewer dependencies |
+| D27 | 2026-12-27 | Only the C1 limit can be corrected in the app | It can be recalculated exactly from saved values. Other changes need the bids read again |
+| D28 | 2026-12-27 | Price readings are saved for bidders who might still qualify and loaded only after opening | If an officer qualifies another bidder, the app says the ranking is not final instead of leaving them out quietly |

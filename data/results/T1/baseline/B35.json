@@ -678,73 +678,97 @@
    "file": "Doc01.pdf",
    "type": "cover_letter",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Doc02.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.938
+   "quality": 0.938,
+   "worst_page": 2,
+   "page_count": 5
   },
   {
    "file": "Doc03.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.927
+   "quality": 0.927,
+   "worst_page": 2,
+   "page_count": 5
   },
   {
    "file": "Doc04.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 5
   },
   {
    "file": "Doc05.pdf",
    "type": "ca_certificate",
    "type_agreed": true,
-   "quality": 0.941
+   "quality": 0.941,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc06.pdf",
    "type": "other",
    "type_agreed": true,
-   "quality": 0.892
+   "quality": 0.892,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Doc07.pdf",
    "type": "iso_certificate",
    "type_agreed": true,
-   "quality": 0.945
+   "quality": 0.945,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc08.pdf",
    "type": "emd_guarantee",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc09.pdf",
    "type": "integrity_pact",
    "type_agreed": true,
-   "quality": 0.955
+   "quality": 0.955,
+   "worst_page": 3,
+   "page_count": 3
   },
   {
    "file": "Doc10.pdf",
    "type": "non_debarment_declaration",
    "type_agreed": true,
-   "quality": 0.951
+   "quality": 0.951,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc11.pdf",
    "type": "local_content_certificate",
    "type_agreed": true,
-   "quality": 0.952
+   "quality": 0.952,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "reply/reply-01.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   }
  ]
 }

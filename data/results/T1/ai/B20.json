@@ -569,91 +569,121 @@
    "file": "scan_0001.pdf",
    "type": "cover_letter",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "scan_0002.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
   },
   {
    "file": "scan_0003.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
   },
   {
    "file": "scan_0004.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
   },
   {
    "file": "scan_0005.pdf",
    "type": "ca_certificate",
    "type_agreed": true,
-   "quality": 0.939
+   "quality": 0.939,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0006.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "scan_0007.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 0.943
+   "quality": 0.943,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0008.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 0.905
+   "quality": 0.905,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "scan_0009.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 0.947
+   "quality": 0.947,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0010.pdf",
    "type": "iso_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0011.pdf",
    "type": "udyam_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0012.pdf",
    "type": "bid_securing_declaration",
    "type_agreed": true,
-   "quality": 0.945
+   "quality": 0.945,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0013.pdf",
    "type": "integrity_pact",
    "type_agreed": true,
-   "quality": 0.949
+   "quality": 0.949,
+   "worst_page": 3,
+   "page_count": 3
   },
   {
    "file": "scan_0014.pdf",
    "type": "non_debarment_declaration",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0015.pdf",
    "type": "local_content_certificate",
    "type_agreed": true,
-   "quality": 0.947
+   "quality": 0.947,
+   "worst_page": 1,
+   "page_count": 1
   }
  ]
 }

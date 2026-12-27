@@ -506,73 +506,97 @@
    "file": "scan_0001.pdf",
    "type": "cover_letter",
    "type_agreed": true,
-   "quality": 0.495
+   "quality": 0.495,
+   "worst_page": 2,
+   "page_count": 2
   },
   {
    "file": "scan_0002.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.6
+   "quality": 0.6,
+   "worst_page": 2,
+   "page_count": 5
   },
   {
    "file": "scan_0003.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.564
+   "quality": 0.564,
+   "worst_page": 2,
+   "page_count": 5
   },
   {
    "file": "scan_0004.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.594
+   "quality": 0.594,
+   "worst_page": 2,
+   "page_count": 5
   },
   {
    "file": "scan_0005.pdf",
    "type": "ca_certificate",
    "type_agreed": true,
-   "quality": 0.638
+   "quality": 0.638,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0006.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 0.662
+   "quality": 0.662,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "scan_0007.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 0.789
+   "quality": 0.789,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0008.pdf",
    "type": "iso_certificate",
    "type_agreed": true,
-   "quality": 0.728
+   "quality": 0.728,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0009.pdf",
    "type": "emd_guarantee",
    "type_agreed": true,
-   "quality": 0.798
+   "quality": 0.798,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0010.pdf",
    "type": "integrity_pact",
    "type_agreed": true,
-   "quality": 0.725
+   "quality": 0.725,
+   "worst_page": 3,
+   "page_count": 3
   },
   {
    "file": "scan_0011.pdf",
    "type": "non_debarment_declaration",
    "type_agreed": true,
-   "quality": 0.697
+   "quality": 0.697,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "scan_0012.pdf",
    "type": "local_content_certificate",
    "type_agreed": true,
-   "quality": 0.683
+   "quality": 0.683,
+   "worst_page": 1,
+   "page_count": 1
   }
  ]
 }

@@ -1,6 +1,7 @@
 """Exact parts of the evaluation engine: numbers, dates, preferences, safety and the label guard."""
 
 import ast
+import json
 from datetime import date
 from pathlib import Path
 
@@ -153,39 +154,21 @@ def test_evaluation_never_touches_labels_or_the_generator():
             assert not any(n.split(".")[0] in ("generate", "evals") for n in names), path
 
 
-# Worked examples from Annexure 21 of the 2025 manual: price, small enterprise, Class-I local supplier.
-ANNEXURE = {
-    "A": (100, 0, 0),
-    "B": (110, 0, 1),
-    "C": (112, 1, 0),
-    "D": (115, 1, 1),
-    "E": (118, 0, 1),
-    "F": (120, 1, 1),
-    "G": (120, 1, 0),
-}
-
-
-@pytest.mark.parametrize(
-    ("small_accept", "local_accept", "want"),
-    [
-        ("CD", "B", {"A": 37, "B": 37, "C": 13, "D": 13}),
-        ("C", "B", {"A": 37, "B": 38, "C": 25}),
-        ("D", "D", {"A": 37, "D": 63}),
-        ("CD", "D", {"A": 37, "C": 13, "D": 50}),
-        ("C", "F", {"A": 37, "C": 25, "F": 38}),
-        ("", "B", {"A": 50, "B": 50}),
-        ("C", "", {"A": 75, "C": 25}),
-    ],
+EXAMPLES = json.loads(
+    (PIPELINE.parent / "data/config/preference-examples.json").read_text(encoding="utf-8")
 )
-def test_official_examples(small_accept, local_accept, want):
+
+
+@pytest.mark.parametrize("example", EXAMPLES["examples"])
+def test_official_examples(example):
+    bidders = EXAMPLES["bidders"]
     offers = [
         offer(k, price, "small" if small else "large", lc=60 if local else 30)
-        for k, (price, small, local) in ANNEXURE.items()
+        for k, (price, small, local) in bidders.items()
     ]
-    declines = {(k, "mse") for k in ANNEXURE if k not in small_accept} | {
-        (k, "local_content") for k in ANNEXURE if k not in local_accept
-    }
-    assert allocate(offers, 100, RULES, declines)["allocation"] == want
+    declines = {(k, "mse") for k in bidders if k not in example["small_accept"]}
+    declines |= {(k, "local_content") for k in bidders if k not in example["local_accept"]}
+    assert allocate(offers, example["quantity"], RULES, declines)["allocation"] == example["award"]
 
 
 def test_price_stays_sealed_after_a_failure():

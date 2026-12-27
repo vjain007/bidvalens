@@ -42,14 +42,14 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] Read price bids of qualifying bidders only
 - [x] Real run on the 24 reporting bids, cached results, first accuracy report with error analysis
 - [x] Precomputed results for clarification replies
-- [ ] **Gate**
+- [x] **Gate**
 
 ## Phase 4: Core app (`v0.4.0`)
 
-- [ ] App shell: roles, simulated clock, footer, local storage, reset
-- [ ] Screens 1–4: tenders, setup, intake, matrix
-- [ ] Screen 5: finding review with highlighted evidence
-- [ ] Screens 6–8: clarifications, report and price bids, defensibility record and audit log
+- [x] App shell: roles, simulated clock, footer, local storage, reset
+- [x] Screens 1–4: tenders, setup, intake, matrix
+- [x] Screen 5: finding review with highlighted evidence
+- [x] Screens 6–8: clarifications, report and price bids, defensibility record and audit log
 - [ ] **Gate:** T1 end to end. A usable demo exists here.
 
 ## Phase 5: ROI dashboard (`v0.5.0`)
@@ -76,6 +76,7 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 
 ### Still open
 
+- **Uploads:** should testers be able to upload their own tender and bids? This needs a server and criteria read from any tender, which the static app does not have.
 - First-hand officer observations that could replace an `[ASSUMPTION]`.
 
 ### Needed before Phase 3

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 3 (Evaluation engine) is built on `feat/evaluation-engine`, stacked on `feat/synthetic-data` and `docs/phase-1-specs`, and waiting for the owner's review.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phase 4 (Core app) is built on `feat/core-app`, stacked on `feat/evaluation-engine`, and waiting for the owner's review.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
@@ -64,6 +64,21 @@ python tools/docs_to_pdf.py                                       # refresh docs
 
 - `python -m evals.external FOLDER` runs the outside test on real reports. Its folder, caches and results must stay outside this repository.
 - Node 24 is a separate copy at `%LOCALAPPDATA%/bidvalens/node24`; put it first on `PATH` for app work. The system Node is 23.3 and ESLint 10 rejects it.
+
+## App
+
+```bash
+cd app                    # Node 24 first on PATH
+npm run build && npm start      # http://localhost:4173, the built site
+npm run dev                     # live development
+npm test                        # unit tests
+npx playwright test             # browser journeys, against the built site, in installed Chrome
+npm run lint && npm run typecheck && npm run format:check
+```
+
+- `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
+- `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
+- A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
 
 ## Architecture
 

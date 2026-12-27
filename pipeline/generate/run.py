@@ -57,6 +57,11 @@ def generate(out: Path, keys: set[str] | None = None, workers: int | None = None
     for name, data in build_tender(load_config()).items():
         _write(out / "generated/T1/tender" / name, data)
     jobs = [(n, i, b, out) for n, i, b in numbered() if keys is None or b.key in keys]
+    register = [
+        {"bid": i, "name": b.name} for _, i, b, _ in jobs
+    ]  # what the tender portal would know
+    text = json.dumps(register, indent=1, ensure_ascii=False) + "\n"
+    _write(out / "generated/T1/register.json", text.encode())
     with ProcessPoolExecutor(max_workers=workers or max(2, (os.cpu_count() or 4) - 2)) as pool:
         return dict(pool.map(write_bid, jobs))
 

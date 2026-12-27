@@ -42,7 +42,9 @@ def read_document(path: Path, name: str, reader: str, model) -> dict:
     seen = readings["image"]["signed"] if "image" in readings else None
     checked["signature"] = signature(readers.signature_ink(path, document["pages"]), seen)
     checked["warnings"] = safety.instruction_warnings(document)
-    checked["quality"] = min(p["quality"] for p in document["pages"])
+    worst = min(document["pages"], key=lambda p: p["quality"])
+    checked["quality"], checked["worst_page"] = worst["quality"], worst["page"]
+    checked["page_count"] = len(document["pages"])
     return checked
 
 
@@ -110,7 +112,10 @@ def run(tender: str, bids: list[str], reader: str, model=None) -> dict[str, dict
                 for k in ("category", "activity")
             },
             "documents": [
-                {k: d[k] for k in ("file", "type", "type_agreed", "quality")}
+                {
+                    k: d[k]
+                    for k in ("file", "type", "type_agreed", "quality", "worst_page", "page_count")
+                }
                 for d in original + reply
             ],
         }

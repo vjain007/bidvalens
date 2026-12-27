@@ -498,73 +498,97 @@
    "file": "Annexure-01.pdf",
    "type": "cover_letter",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Annexure-02.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.928
+   "quality": 0.928,
+   "worst_page": 2,
+   "page_count": 3
   },
   {
    "file": "Annexure-03.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
   },
   {
    "file": "Annexure-04.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 0.92
+   "quality": 0.92,
+   "worst_page": 2,
+   "page_count": 3
   },
   {
    "file": "Annexure-05.pdf",
    "type": "ca_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Annexure-06.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 0.915
+   "quality": 0.915,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Annexure-07.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 0.952
+   "quality": 0.952,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Annexure-08.pdf",
    "type": "iso_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Annexure-09.pdf",
    "type": "emd_guarantee",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Annexure-10.pdf",
    "type": "integrity_pact",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
   },
   {
    "file": "Annexure-11.pdf",
    "type": "non_debarment_declaration",
    "type_agreed": true,
-   "quality": 0.944
+   "quality": 0.944,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Annexure-12.pdf",
    "type": "local_content_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   }
  ]
 }

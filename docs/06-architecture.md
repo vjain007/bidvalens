@@ -51,7 +51,7 @@ One interface: given page text and a schema, return typed values with quotes. Se
 
 ## What the hosted app can and cannot do
 
-It serves files and has no server-side logic. Three consequences:
+It serves files prepared in advance and has no server-side logic, so nobody can upload a document to it. Three consequences:
 
 1. **Replies to clarifications** are evaluated in advance by the real pipeline and stored as a second version of the result.
 2. **Sealed prices** sit in one file per bidder, loaded only when opened. In a demo this shows the behaviour but is not security: someone could request the file directly. A real product would keep prices encrypted on the server.

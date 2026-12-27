@@ -528,85 +528,113 @@
    "file": "Doc01.pdf",
    "type": "cover_letter",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Doc02.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
   },
   {
    "file": "Doc03.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
   },
   {
    "file": "Doc04.pdf",
    "type": "financial_statement",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
   },
   {
    "file": "Doc05.pdf",
    "type": "ca_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc06.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Doc07.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc08.pdf",
    "type": "purchase_order",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
   },
   {
    "file": "Doc09.pdf",
    "type": "completion_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc10.pdf",
    "type": "iso_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc11.pdf",
    "type": "emd_guarantee",
    "type_agreed": true,
-   "quality": 0.947
+   "quality": 0.947,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc12.pdf",
    "type": "integrity_pact",
    "type_agreed": true,
-   "quality": 0.933
+   "quality": 0.933,
+   "worst_page": 3,
+   "page_count": 3
   },
   {
    "file": "Doc13.pdf",
    "type": "non_debarment_declaration",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   },
   {
    "file": "Doc14.pdf",
    "type": "local_content_certificate",
    "type_agreed": true,
-   "quality": 1.0
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
   }
  ]
 }
