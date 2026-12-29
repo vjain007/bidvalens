@@ -56,7 +56,8 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 
 - [x] Intake, private storage, local server, screens, tests with a stand-in AI
 - [x] First run on a real public tender, marked against its official result (`docs/upload-first-run.md`)
-- [ ] Second real tender (7 bids)
+- [x] Three fixes, and a second real tender with 7 bids (24 of 49 weaknesses before the fixes, 20 after)
+- [ ] Limit the ticked-agreement rule to terms, recognise more headings, flag "no experience"
 - [ ] **Gate**
 
 ## Phase 5: ROI dashboard (`v0.5.0`)

@@ -36,3 +36,26 @@ One flagged result held two of the listed weaknesses, so 8 weaknesses sit in 7 r
 - Two bids and 8 weaknesses are too few to give an accuracy rate.
 - The other 104 "Answered" results were not all read against the bids.
 - The developer had seen the buyer's evaluation before the prompts were written.
+
+# Second round: three fixes, two tenders
+
+29 December 2026. The fixes (D34, D35) used only the news-service results and were committed before this round. The energy tender has 7 bids; the buyer listed 49 weaknesses in the 6 it scored. Its "before" run used the original prompts. Criteria were accepted unedited in every run.
+
+| Measure | News before | News after | Energy before | Energy after |
+|---|---|---|---|---|
+| Listed weaknesses found, for the same reason | 8 of 8 | 8 of 8 | **24 of 49** | **20 of 49** |
+| Question flagged, but for another reason | 0 | 0 | 7 | 4 |
+| Not flagged | 0 | 0 | 18 | 25 |
+| Gaps flagged that the buyer did not list | 17 | 13 | not counted | not counted |
+| Results sent to a person as "Check" | 10 | 3 | 37 | 33 |
+| Cost | $0.073 | $0.071 | $0.464 | $0.454 |
+
+"Check" counts for energy leave out the bidder the buyer did not score.
+
+- **Better:** the insurance question was added in both tenders, and the insurance refusal in the news tender is now a Gap. Fewer quotes are rejected.
+- **Worse:** energy fell from 24 to 20. The likely cause is the ticked-agreement rule: four experience questions for the weakest bidder and one for another changed from Gap to Answered. The rule suits terms to agree to, not questions that ask for experience.
+- **Still missing:** tasks 1.1.2, 1.1.8, 1.2.2 and 1.2.4 had no criterion. The program does not recognise headings that end in a full stop or read as sentences.
+- **"No" counted as answered:** a bidder who says it has no experience gets Answered, so a clear shortfall is not flagged.
+- **Judgements of quality:** many of the missed weaknesses are opinions, such as "not sufficiently described". The program leaves those to people (D31).
+
+Limits: Claude marked these by reading each result against the buyer's report, and which reasons count as the same is a judgement. One run each, and answers vary between runs, so small differences may be chance. The energy results have now been seen, so later scores on this tender will be practice scores.
