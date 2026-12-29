@@ -55,7 +55,8 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 ## Phase 4b: Upload your own tender (local only)
 
 - [x] Intake, private storage, local server, screens, tests with a stand-in AI
-- [ ] First run on two real public tenders, marked against their official results
+- [x] First run on a real public tender, marked against its official result (`docs/upload-first-run.md`)
+- [ ] Second real tender (7 bids)
 - [ ] **Gate**
 
 ## Phase 5: ROI dashboard (`v0.5.0`)
