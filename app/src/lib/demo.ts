@@ -1,17 +1,21 @@
-import { changedBy, draftLetter, key, NOT_ACCEPTED, REPLY_DAYS } from "./logic";
-import type { Action, Bundle, CriterionId, Finding, Reply, Role } from "./types";
+import { changedBy, draftLetter, key, limitOf, NOT_ACCEPTED, REPLY_DAYS, startOf } from "./logic";
+import type { Action, Bundle, CriterionId, Finding, Marks, Reply, Role } from "./types";
 
 /** A presenter's shortcut: the decisions a careful officer would make, so later screens can be shown quickly. */
-const ASK: [string, CriterionId][] = [
-  ["B01", "C1"],
-  ["B07", "C1"],
-  ["B08", "C7"],
-  ["B12", "C8"],
-  ["B22", "C4"],
-  ["B28", "C2"],
-  ["B35", "C2"],
-];
+const ASK: Record<string, [string, CriterionId][]> = {
+  T1: [
+    ["B01", "C1"],
+    ["B07", "C1"],
+    ["B08", "C7"],
+    ["B12", "C8"],
+    ["B22", "C4"],
+    ["B28", "C2"],
+    ["B35", "C2"],
+  ],
+  T2: [["B06", "C1"]],
+};
 const JUDGEMENT = NOT_ACCEPTED;
+/** T1 only: T2 has no findings that need judgement. */
 const NOT_MET: Record<string, string> = {
   "B10/C2": "Cast iron valves are not comparable in material",
   "B17/C2": "Butterfly valves are not comparable in construction",
@@ -21,19 +25,29 @@ const NOT_MET: Record<string, string> = {
   "B34/C2": "The quantities supplied are below the requirement",
 };
 
+/** The committee's invented marks, for the bids still in the running. */
+export function sampleMarks(b: Bundle, include: (bid: string) => boolean): Record<string, Marks> {
+  return Object.fromEntries(
+    Object.entries(b.committee ?? {})
+      .filter(([bid]) => include(bid))
+      .map(([bid, items]) => [bid, Object.fromEntries(Object.entries(items).map(([id, x]) => [id, x.mark]))]),
+  );
+}
+
 export async function finishReview(b: Bundle, loadReply: (bid: string) => Promise<Reply | null>) {
   const steps: [Role, Action][] = [];
   const officer = (a: Action) => steps.push(["officer", a]);
-  const limit = Number(b.tender.criteria.find((c) => c.id === "C1")!.params.threshold);
-  officer({ type: "confirm_criteria", c1Limit: limit });
+  const asks = ASK[b.tender.id];
+  const average = limitOf(b.tender);
+  officer({ type: "confirm_criteria", c1Limit: Number(average.params.threshold), criterion: average.id });
   const replaced: Record<string, Finding> = {};
-  for (const [bid, criterion] of ASK) {
+  for (const [bid, criterion] of asks) {
     const who = b.bids.find((x) => x.bid === bid)!;
     const finding = who.findings[criterion];
-    const letter = draftLetter(b.tender, who, [{ id: criterion, finding }], "2026-11-23T10:00:00Z");
+    const letter = draftLetter(b.tender, who, [{ id: criterion, finding }], startOf(b.tender));
     officer({ type: "send_clarification", bid, items: [criterion], letter, days: REPLY_DAYS });
   }
-  for (const [bid, criterion] of ASK) {
+  for (const [bid, criterion] of asks) {
     const reply = await loadReply(bid);
     if (!reply) continue;
     const before = b.bids.find((x) => x.bid === bid)!.findings;
@@ -58,5 +72,9 @@ export async function finishReview(b: Bundle, loadReply: (bid: string) => Promis
       else officer({ ...base, kind: "accept", outcome: f.status === "PASS" ? "MEETS" : "NOT_MET", reason: f.reason });
     }
   officer({ type: "bulk_accept", items: together });
+  if (b.committee) {
+    const failed = new Set(steps.flatMap(([, a]) => (a.type === "decide" && a.outcome === "NOT_MET" ? [a.bid] : [])));
+    officer({ type: "confirm_marks", marks: sampleMarks(b, (bid) => !failed.has(bid)) });
+  }
   return steps;
 }

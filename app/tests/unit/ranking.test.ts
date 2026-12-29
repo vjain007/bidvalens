@@ -5,7 +5,7 @@ import { allocate, type Offer } from "@/lib/ranking";
 import type { Tender } from "@/lib/types";
 
 const tender = parse(readFileSync("../data/config/T1.yaml", "utf8")) as Tender;
-const rules = tender.preferences;
+const rules = tender.preferences!;
 interface Examples {
   bidders: Record<string, [number, boolean, boolean]>;
   examples: { quantity: number; small_accept: string; local_accept: string; award: Record<string, number> }[];

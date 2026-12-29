@@ -24,6 +24,10 @@ as_issued:
   due: 2026-11-02
   c1_threshold: 57600000
   clause_c1: BEC 1.1
+about:
+  short: Valves
+  needs: The refinery needs 2,400 valves. Every valve must meet the same specification.
+  winner: The lowest price wins, among bidders who pass every check.
 award:
   method: L1
 files:

@@ -4,20 +4,21 @@ import Link from "next/link";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { count, csv, download, moment, rupees } from "@/lib/format";
-import { key, resultOf } from "@/lib/logic";
+import { checksOf, key, resultOf, totalMarks } from "@/lib/logic";
 import { allocate, type Award, type Offer, type Preference, type PreferenceStep } from "@/lib/ranking";
 import { useStore } from "@/lib/store";
 import type { Bid } from "@/lib/types";
+import { QualityResult } from "./combined";
 
 export default function Report() {
   const { bundle, state, act, can, nameOf } = useStore();
-  const { criteria } = bundle.tender;
+  const { criteria, award } = bundle.tender;
   const [message, setMessage] = useState<string | null>(null);
   const undecided = bundle.bids.flatMap((b) =>
     criteria.filter((c) => !state.decisions[key(b.bid, c.id)]).map((c) => ({ b, c })),
   );
-  const qualified = bundle.bids.filter((b) => resultOf(state, b) === "qualified");
-  const rejected = bundle.bids.filter((b) => resultOf(state, b) === "not_qualified");
+  const qualified = bundle.bids.filter((b) => resultOf(state, b, bundle.tender) === "qualified");
+  const rejected = bundle.bids.filter((b) => resultOf(state, b, bundle.tender) === "not_qualified");
   const waiting = Object.values(state.clarifications).filter((c) => c.status === "waiting").length;
   const approve = {
     type: "approve_report",
@@ -30,7 +31,12 @@ export default function Report() {
       .filter((w) => w.type === "related_bidders" && b.bid < w.bid! && qualified.some((x) => x.bid === w.bid))
       .map((w) => [b.bid, w.bid!]),
   );
-  const noApprove = undecided.length ? "Decide every finding first." : can(approve);
+  const unmarked = !undecided.length && qualified.length + rejected.length < bundle.bids.length;
+  const noApprove = undecided.length
+    ? "Decide every finding first."
+    : unmarked
+      ? "Confirm the quality marks first."
+      : can(approve);
 
   return (
     <Page
@@ -47,7 +53,12 @@ export default function Report() {
           ) : (
             <span className="flex items-center gap-3 print:hidden">
               {noApprove && <span className="text-muted">{noApprove}</span>}
-              <button className="btn-main" disabled={!!noApprove} onClick={() => setMessage(act(approve))}>
+              <button
+                className="btn-main"
+                data-guide="approve"
+                disabled={!!noApprove}
+                onClick={() => setMessage(act(approve))}
+              >
                 Approve technical report
               </button>
             </span>
@@ -123,7 +134,12 @@ export default function Report() {
           {!state.opened && (
             <span className="flex items-center gap-3 print:hidden">
               {can(open) && <span className="text-muted">{can(open)}</span>}
-              <button className="btn-main" disabled={!!can(open)} onClick={() => setMessage(act(open))}>
+              <button
+                className="btn-main"
+                data-guide="open"
+                disabled={!!can(open)}
+                onClick={() => setMessage(act(open))}
+              >
                 Open {qualified.length} price bids
               </button>
             </span>
@@ -131,7 +147,7 @@ export default function Report() {
         </div>
         <Prices />
       </section>
-      {state.opened && <Comparative />}
+      {state.opened && (award.method === "QCBS" ? <QualityResult rules={award} /> : <Comparative />)}
     </Page>
   );
 }
@@ -148,6 +164,11 @@ function Reasons({ bid }: { bid: Bid }) {
             {c.id} {c.name}: {d.note || d.reason}
           </span>
         ))}
+      {bundle.tender.award.method === "QCBS" && checksOf(state, bid) === "qualified" && (
+        <span className="block text-muted">
+          Quality marks: {totalMarks(state.marks![bid.bid])}, below the minimum of {bundle.tender.award.minimum_marks}
+        </span>
+      )}
     </>
   );
 }
@@ -161,7 +182,7 @@ function Prices() {
       </p>
     );
   const sealed = bundle.bids.filter((b) => !state.opened!.includes(b.bid));
-  const unread = state.opened.filter((b) => prices[b] === null || prices[b]?.unit_price === null);
+  const unread = state.opened.filter((b) => prices[b] === null || prices[b]?.price === null);
   return (
     <div className="mt-2 space-y-3">
       <p>
@@ -194,20 +215,21 @@ function Comparative() {
   const loading = state.opened!.some((b) => prices[b] === undefined);
   if (loading) return <p className="text-muted">Opening price bids…</p>;
   const offers: Offer[] = bundle.bids
-    .filter((b) => prices[b.bid]?.unit_price && state.opened!.includes(b.bid))
+    .filter((b) => prices[b.bid]?.price && state.opened!.includes(b.bid))
     .map((b) => ({
       bid: b.bid,
-      price: prices[b.bid]!.unit_price!,
+      price: prices[b.bid]!.price!,
       category: b.category ?? "large",
       activity: b.activity?.startsWith("manufact") ? "manufacturing" : "trading",
       localContent: b.localContent ?? 0,
     }));
   const declined = (bid: string, p: Preference) => !!state.declines[key(bid, p)];
-  const award = allocate(offers, tender.quantity, tender.preferences, declined);
+  const quantity = tender.quantity!;
+  const award = allocate(offers, quantity, tender.preferences!, declined);
   if (!award) return <Notice tone="warn">No bidder qualified, so there is nothing to compare.</Notice>;
-  const final = Object.values(prices).every((p) => p === undefined || p?.unit_price);
+  const final = Object.values(prices).every((p) => p === undefined || p?.price);
   const of = (bid: string) => offers.find((o) => o.bid === bid)!;
-  const { mse, local_content: lc } = tender.preferences;
+  const { mse, local_content: lc } = tender.preferences!;
   const total = Object.values(award.allocation).reduce((a, b) => a + b, 0);
 
   const step = (title: string, rule: string, s: PreferenceStep | null, p: Preference, none: string) => (
@@ -263,7 +285,7 @@ function Comparative() {
   );
 
   return (
-    <section className="card p-4" aria-labelledby="comparative">
+    <section className="card p-4" aria-labelledby="comparative" data-guide="statement">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="comparative" className="text-base font-bold">
           3. Comparative statement
@@ -272,7 +294,7 @@ function Comparative() {
           <button
             className="btn"
             onClick={() =>
-              download("T1-comparative-statement.csv", statement(award, offers, tender.quantity, nameOf, final))
+              download(`${tender.id}-comparative-statement.csv`, statement(award, offers, quantity, nameOf, final))
             }
           >
             Download CSV
@@ -283,7 +305,7 @@ function Comparative() {
         </span>
       </div>
       <p className="mt-1 text-muted">
-        {tender.number}. {count(tender.quantity)} valves. Prices are per valve, before tax.
+        {tender.number}. {count(quantity)} valves. Prices are per valve, before tax.
       </p>
       <ol className="mt-4 space-y-5">
         <li>

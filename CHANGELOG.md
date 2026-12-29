@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
+- Energy audit tender (T2), decided on quality and price (QCBS), with tender fee, bid validity and low-price checks. One button switches tenders.
+- Step-by-step guidance on every screen, and `start-demo.cmd`.
 - First score of the upload version on a real public tender (`docs/upload-first-run.md`).
 - Local program to upload and check your own tender and bids (`start-upload.cmd`).
 - App for T1: criteria, bids, evaluation, evidence review, clarifications, report, price comparison, records and audit log (Phase 4).

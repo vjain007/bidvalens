@@ -79,3 +79,15 @@ summary {
     border: 0;
   }
 }
+
+/* "Show me where" in the guide */
+.guide-flash {
+  animation: guide-flash 0.7s ease-in-out 4;
+  border-radius: 4px;
+}
+@keyframes guide-flash {
+  50% {
+    outline: 4px solid var(--color-review);
+    outline-offset: 4px;
+  }
+}

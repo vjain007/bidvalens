@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { Suspense, useRef, useState } from "react";
+import { Guide } from "@/components/guide";
 import { finishReview } from "@/lib/demo";
 import { day, ROLE_LABEL } from "@/lib/format";
-import { loadReply, useStore } from "@/lib/store";
+import { useStore, type TenderId } from "@/lib/store";
 import type { Role } from "@/lib/types";
 
 const NAV = [
@@ -14,6 +15,7 @@ const NAV = [
   ["/intake/", "Bids received"],
   ["/matrix/", "Evaluation"],
   ["/clarifications/", "Clarifications"],
+  ["/marks/", "Quality marks"],
   ["/report/", "Report and prices"],
   ["/records/", "Records and log"],
 ] as const;
@@ -29,7 +31,7 @@ function UploadShell({ children }: { children: React.ReactNode }) {
           </Link>
           <span className="text-sm text-white/75">Your own tenders, kept on this computer</span>
           <Link href="/" className="ml-auto text-sm underline">
-            Sample tender
+            Sample tenders
           </Link>
         </div>
       </header>
@@ -44,7 +46,7 @@ function UploadShell({ children }: { children: React.ReactNode }) {
 }
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { bundle, state, role, setRole, act, reset, run, log } = useStore();
+  const { id, choose, tenders, bundle, state, role, setRole, act, reset, run, log, loadReply } = useStore();
   const path = usePathname();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -52,6 +54,16 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const active = (href: string) =>
     (href === "/" ? path === "/" : path.startsWith(href.slice(0, -1))) ||
     (href === "/matrix/" && path.startsWith("/review"));
+
+  const nav = NAV.filter(([href]) => href !== "/marks/" || bundle.tender.award.method === "QCBS");
+
+  /** Stay on the same screen where both tenders have it, without the bidder that was open. */
+  function change(next: TenderId) {
+    if (next === id) return;
+    choose(next);
+    const shared = !["/review", "/marks"].some((p) => path.startsWith(p));
+    router.push(shared ? path : "/matrix/");
+  }
 
   if (path.startsWith("/upload")) return <UploadShell>{children}</UploadShell>;
 
@@ -78,10 +90,26 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="text-lg font-bold">
             BidVaLens
           </Link>
-          <span className="hidden text-sm text-white/75 lg:inline">
-            {bundle.tender.buyer.short}, tender {bundle.tender.number}
-          </span>
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+          <div
+            role="group"
+            aria-label="Choose a tender"
+            className="flex overflow-hidden rounded border border-white/40"
+          >
+            {tenders.map((t) => (
+              <button
+                key={t.id}
+                aria-pressed={t.id === id}
+                onClick={() => change(t.id)}
+                className={`px-3 py-1 text-left text-sm ${t.id === id ? "bg-white text-ink" : "hover:bg-white/15"}`}
+              >
+                <span className="block font-semibold">{t.bundle.tender.about.short}</span>
+                <span className="block text-xs">
+                  {t.bundle.tender.award.method === "QCBS" ? "Best quality and price" : "Lowest price"}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm" data-guide="clock">
             <span title="The demo runs on its own clock">
               Demo date: <strong data-testid="clock">{day(state.now)}</strong>
             </span>
@@ -119,7 +147,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </header>
       <nav aria-label="Main" className="border-b border-line bg-white print:hidden">
         <ul className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4">
-          {NAV.map(([href, label]) => (
+          {nav.map(([href, label]) => (
             <li key={href}>
               <Link
                 href={href}
@@ -133,6 +161,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
       <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
+        <Suspense>
+          <Guide onFinishForMe={skip} busy={busy} />
+        </Suspense>
         {children}
       </main>
       <footer className="border-t border-line px-5 py-3 text-center text-xs text-muted">
@@ -154,8 +185,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
               Complete the technical review
             </button>
             <p className="mt-1 text-xs text-muted">
-              Starts over, then fills in a careful officer&apos;s decisions, so you can go straight to approval and
-              prices.
+              Starts this tender over, then fills in a careful officer&apos;s decisions, so you can go straight to
+              approval and prices.
             </p>
           </div>
           <div>
@@ -167,7 +198,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 router.push("/");
               }}
             >
-              Reset the demo
+              Reset this tender
             </button>
             <p className="mt-1 text-xs text-muted">
               Clears {log.length} recorded actions and returns the clock to the start.

@@ -102,6 +102,8 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
   expect(prices).not.toContain("B29");
   await expect(page.getByText("35,200")).toHaveCount(0);
 
+  await expect(page.getByTestId("guide-now")).toContainText("Finished");
+
   await role(page, "Evaluation officer");
   await page.getByLabel("B31 agrees to match for the local supplier share").uncheck();
   await expect(award.locator("tr", { hasText: "B31" })).toHaveCount(0);
@@ -112,7 +114,7 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
   await expect(page.getByText("Approved the technical report: 20 qualified, 16 not qualified")).toBeVisible();
 
   await page.getByRole("button", { name: "Demo controls" }).click();
-  await page.getByRole("button", { name: "Reset the demo" }).click();
+  await page.getByRole("button", { name: "Reset this tender" }).click();
   await expect(page.getByText("0 of 288")).toBeVisible();
   await expect(page.getByTestId("clock")).toHaveText("23 Nov 2026");
   expect(broken).toEqual([]);

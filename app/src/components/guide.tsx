@@ -1,0 +1,142 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { ROLE_LABEL } from "@/lib/format";
+import { ABOUT, advise, stepsOf } from "@/lib/guide";
+import { useStore } from "@/lib/store";
+
+const bare = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
+
+/** Bring the control into view and outline it for a moment. */
+function pointTo(target: string) {
+  const found = document.querySelector<HTMLElement>(`[data-guide="${target}"]`);
+  if (!found) return;
+  found.scrollIntoView({ block: "center", behavior: "smooth" });
+  found.classList.remove("guide-flash");
+  requestAnimationFrame(() => found.classList.add("guide-flash"));
+}
+
+/** Shown at the top of every screen: the steps, what to do now, and what this screen is. */
+export function Guide({ onFinishForMe, busy }: { onFinishForMe: () => void; busy: boolean }) {
+  const { id, choose, tenders, bundle, state, role, setRole, finding, prices } = useStore();
+  const path = bare(usePathname());
+  const query = useSearchParams().toString();
+  const [open, setOpen] = useState(true);
+  const steps = stepsOf(bundle);
+  const { at, now } = advise(bundle, state, finding, prices);
+  const [wantPath, wantQuery = ""] = now.href.split("?");
+  const here = bare(wantPath) === path && (!wantQuery || wantQuery === query);
+  const about = ABOUT[path];
+  const other = tenders.find((t) => t.id !== id)!;
+  const wrongRole = !now.done && role !== now.role;
+
+  if (path === "/") return null; // the list of tenders carries its own introduction
+  return (
+    <section aria-label="Guide" className="mb-5 rounded-md border border-brand/30 bg-white print:hidden">
+      <ol className="flex flex-wrap gap-x-1 gap-y-2 border-b border-line px-4 pb-2 pt-3">
+        {steps.map((s, i) => {
+          const done = i < at || now.done;
+          return (
+            <li key={s.title} className="min-w-28 flex-1" aria-current={i === at ? "step" : undefined}>
+              <Link
+                href={s.href}
+                className={`block border-t-4 pt-1 text-xs hover:underline ${done ? "border-meets" : i === at ? "border-brand font-bold" : "border-line text-muted"}`}
+              >
+                {done ? <span aria-hidden>✓</span> : `${i + 1}.`} {s.title}
+                {done && <span className="sr-only"> (done)</span>}
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+      <div className="px-4 py-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="max-w-3xl">
+            <p className="text-xs font-semibold text-brand">
+              {now.done ? "All steps done" : `Step ${at + 1} of ${steps.length}. What to do now`}
+            </p>
+            <h2 className="text-base font-bold" data-testid="guide-now">
+              {now.title}
+            </h2>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {wrongRole ? (
+              <button className="btn-main" onClick={() => setRole(now.role)}>
+                Act as the {ROLE_LABEL[now.role].toLowerCase()}
+              </button>
+            ) : here ? (
+              now.target && (
+                <button className="btn" onClick={() => pointTo(now.target!)}>
+                  Show me where
+                </button>
+              )
+            ) : (
+              <Link className="btn-main" href={now.href}>
+                Take me there
+              </Link>
+            )}
+            {now.done && (
+              <>
+                <Link className="btn" href="/records/">
+                  See the records and log
+                </Link>
+                <Link className="btn" href="/" onClick={() => choose(other.id)}>
+                  Try the other tender: {other.bundle.tender.about.short}
+                </Link>
+              </>
+            )}
+            <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? "Show less" : "Show more"}
+            </button>
+          </div>
+        </div>
+        {open && (
+          <div className="mt-1 grid gap-x-8 gap-y-3 lg:grid-cols-2">
+            <div className="space-y-1">
+              <p>{now.text}</p>
+              {wrongRole && (
+                <p className="font-semibold text-review">
+                  This step belongs to the {ROLE_LABEL[now.role].toLowerCase()}. You are now the{" "}
+                  {ROLE_LABEL[role].toLowerCase()}.
+                </p>
+              )}
+              <p className="text-muted">
+                <strong>Why:</strong> {now.why}
+              </p>
+              {state.confirmed && at < steps.findIndex((s) => s.title === "Approve the report") && (
+                <p>
+                  In a hurry?{" "}
+                  <button className="font-semibold text-brand underline" disabled={busy} onClick={onFinishForMe}>
+                    Do the checking for me
+                  </button>{" "}
+                  <span className="text-muted">
+                    and go straight to the approval. This replaces your decisions so far.
+                  </span>
+                </p>
+              )}
+            </div>
+            {about && (
+              <div className="lg:border-l lg:border-line lg:pl-8">
+                <p>
+                  <strong>This screen:</strong> {about.what}
+                </p>
+                <details className="mt-1">
+                  <summary className="font-semibold text-brand">What do the words mean?</summary>
+                  <dl className="mt-1 space-y-0.5">
+                    {about.words.map(([word, meaning]) => (
+                      <div key={word}>
+                        <dt className="inline font-semibold">{word}:</dt> <dd className="inline">{meaning}.</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </details>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

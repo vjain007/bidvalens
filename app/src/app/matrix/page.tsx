@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Bar, Confidence, Notice, OutcomeChip, Page, StatusChip } from "@/components/ui";
 import { STATUS_LABEL } from "@/lib/format";
-import { key, progress, resultOf } from "@/lib/logic";
+import { checksOf, easyItems, key, progress, resultOf } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 import type { Bid, Status } from "@/lib/types";
 
@@ -38,24 +38,18 @@ export default function Matrix() {
   };
   const rows = bundle.bids.filter(match);
   if (first) rows.sort((a, b) => waiting(b) - waiting(a));
-  const easy = bundle.bids.flatMap((b) =>
-    criteria
-      .filter((c) => {
-        const f = finding(b, c.id);
-        return f.status === "PASS" && f.confidence === "high" && !state.decisions[key(b.bid, c.id)];
-      })
-      .map((c) => ({ bid: b.bid, criterion: c.id })),
-  );
+  const easy = easyItems(bundle, state, finding);
   const blocked = can({ type: "bulk_accept", items: easy });
 
   return (
     <Page
       title="Evaluation"
-      intro="Light labels are the AI's suggestions. Solid labels are an officer's decisions. Select a cell to see the evidence."
+      intro="Light labels are suggestions from reading the documents. Solid labels are an officer's decisions. Select a cell to see the evidence."
       actions={
         easy.length > 0 && (
           <button
             className="btn"
+            data-guide="bulk"
             disabled={!!blocked}
             title={blocked ?? undefined}
             onClick={() => {
@@ -121,6 +115,7 @@ export default function Matrix() {
                 <th key={c.id} className={criterion === c.id ? "bg-brand-soft" : ""}>
                   {c.id}
                   <span className="block font-normal">{c.name}</span>
+                  {c.group && <span className="block font-normal italic">{c.group}</span>}
                 </th>
               ))}
               <th>Result</th>
@@ -128,7 +123,7 @@ export default function Matrix() {
           </thead>
           <tbody>
             {rows.map((b) => {
-              const result = resultOf(state, b);
+              const result = resultOf(state, b, bundle.tender);
               return (
                 <tr key={b.bid} data-testid={`row-${b.bid}`}>
                   <td className="min-w-52">
@@ -163,7 +158,7 @@ export default function Matrix() {
                   <td
                     className={`font-semibold ${result === "qualified" ? "text-meets" : result === "not_qualified" ? "text-fails" : "text-muted"}`}
                   >
-                    {RESULT[result]}
+                    {result === "open" && checksOf(state, b) === "qualified" ? "Awaiting marks" : RESULT[result]}
                   </td>
                 </tr>
               );

@@ -1,11 +1,14 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { derive, findingOf, refusal, type State } from "./logic";
-import type { Action, Bid, Bundle, CriterionId, Entry, Finding, Price, Reply, Role } from "./types";
+import { derive, findingOf, refusal, startOf, type State } from "./logic";
+import type { Action, Bid, Bundle, CriterionId, Entry, Explanation, Finding, Price, Reply, Role } from "./types";
 
-const DATA = "/data/T1";
-const SAVED = "bidvalens:T1:v1";
+export const TENDERS = ["T1", "T2"] as const;
+export type TenderId = (typeof TENDERS)[number];
+
+const CHOSEN = "bidvalens:tender";
+const saved = (id: TenderId) => `bidvalens:${id}:v1`;
 
 interface Saved {
   role: Role;
@@ -14,32 +17,40 @@ interface Saved {
 
 const EMPTY: Saved = { role: "officer", log: [] };
 const listeners = new Set<() => void>();
-let current: Saved | null = null;
+/** What was last read from the browser's storage, so that unchanged values keep their identity. */
+const current = new Map<string, unknown>();
 
-function read(): Saved {
-  if (current) return current;
-  try {
-    current = { ...EMPTY, ...JSON.parse(localStorage.getItem(SAVED) ?? "{}") };
-  } catch {
-    current = EMPTY;
+function recall<T>(name: string, start: T, parse: (text: string) => T): T {
+  if (!current.has(name)) {
+    let value = start;
+    try {
+      const text = localStorage.getItem(name);
+      if (text) value = parse(text);
+    } catch {
+      // Storage is blocked or damaged: begin again.
+    }
+    current.set(name, value);
   }
-  return current!;
+  return current.get(name) as T;
 }
 
-function write(next: Saved) {
-  current = next;
+function keep(name: string, value: unknown) {
+  current.set(name, value);
   try {
-    localStorage.setItem(SAVED, JSON.stringify(next));
+    localStorage.setItem(name, typeof value === "string" ? value : JSON.stringify(value));
   } catch {
     // Storage is blocked or full: the demo still works until the tab closes.
   }
   listeners.forEach((l) => l());
 }
 
+const read = (id: TenderId) => recall(saved(id), EMPTY, (text) => ({ ...EMPTY, ...JSON.parse(text) }) as Saved);
+const readChosen = () => recall<TenderId>(CHOSEN, "T1", (text) => TENDERS.find((t) => t === text) ?? "T1");
+
 function subscribe(listener: () => void) {
   const other = (e: StorageEvent) => {
-    if (e.key !== SAVED) return;
-    current = null;
+    if (!e.key?.startsWith("bidvalens:")) return;
+    current.delete(e.key);
     listener();
   };
   listeners.add(listener);
@@ -50,18 +61,19 @@ function subscribe(listener: () => void) {
   };
 }
 
-function append(log: Entry[], action: Action, by: Entry["by"]): Entry[] {
-  const at = new Date(Date.parse(derive(log).now) + 60_000).toISOString();
+function append(log: Entry[], action: Action, by: Entry["by"], start: string): Entry[] {
+  const at = new Date(Date.parse(derive(log, start).now) + 60_000).toISOString();
   return [...log, { ...action, id: log.length + 1, at, by }];
 }
 
 /** Add an action, and close any clarification whose deadline it passed. */
-function step(log: Entry[], action: Action, role: Role): Entry[] {
-  let next = append(log, action, action.type === "advance_clock" || action.type === "no_reply" ? "system" : role);
+function step(log: Entry[], action: Action, role: Role, start: string): Entry[] {
+  const auto = action.type === "advance_clock" || action.type === "no_reply";
+  let next = append(log, action, auto ? "system" : role, start);
   if (action.type === "advance_clock") {
-    const s = derive(next);
+    const s = derive(next, start);
     for (const [bid, c] of Object.entries(s.clarifications))
-      if (c.status === "waiting" && c.dueAt < s.now) next = append(next, { type: "no_reply", bid }, "system");
+      if (c.status === "waiting" && c.dueAt < s.now) next = append(next, { type: "no_reply", bid }, "system", start);
   }
   return next;
 }
@@ -69,7 +81,7 @@ function step(log: Entry[], action: Action, role: Role): Entry[] {
 const cache = new Map<string, Promise<unknown>>();
 function load<T>(path: string): Promise<T> {
   if (!cache.has(path)) {
-    const request = fetch(DATA + path).then((r) => {
+    const request = fetch(`/data/${path}`).then((r) => {
       if (!r.ok) throw new Error(`${path}: ${r.status}`);
       return r.json();
     });
@@ -79,14 +91,13 @@ function load<T>(path: string): Promise<T> {
   return cache.get(path) as Promise<T>;
 }
 
-/** The bidder's reply, or null if this bidder never replies. */
-export async function loadReply(bid: string): Promise<Reply | null> {
-  const { replies } = await load<Bundle>("/bundle.json");
-  return replies.includes(bid) ? load<Reply>(`/replies/${bid}.json`) : null;
-}
-export const fileUrl = (bid: string, file: string) => `${DATA}/bids/${bid}/${file}`;
+type Bundles = Record<TenderId, Bundle>;
 
 interface Store {
+  id: TenderId;
+  choose: (id: TenderId) => void;
+  /** Every tender with its own position, for the list and the tender buttons. */
+  tenders: { id: TenderId; bundle: Bundle; state: State; started: boolean }[];
   bundle: Bundle;
   state: State;
   log: Entry[];
@@ -99,21 +110,63 @@ interface Store {
   reset: () => void;
   finding: (bid: Bid, criterion: CriterionId) => Finding;
   nameOf: (bid: string) => string;
+  /** The bidder's reply, or null if this bidder never replies. */
+  loadReply: (bid: string) => Promise<Reply | null>;
+  loadExplanation: (bid: string) => Promise<Explanation>;
+  fileUrl: (bid: string, file: string) => string;
+  dataUrl: (path: string) => string;
 }
 
 const Context = createContext<Store | null>(null);
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const saved = useSyncExternalStore(subscribe, read, () => EMPTY);
-  const [bundle, setBundle] = useState<Bundle | null>(null);
+  const id = useSyncExternalStore(subscribe, readChosen, () => "T1" as const);
+  const [bundles, setBundles] = useState<Bundles | null>(null);
   const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    Promise.all(TENDERS.map((t) => load<Bundle>(`${t}/bundle.json`))).then(
+      ([T1, T2]) => setBundles({ T1, T2 }),
+      () => setFailed(true),
+    );
+  }, []);
+  if (failed) return <p className="p-10">The demo data could not be loaded. Reload the page to try again.</p>;
+  if (!bundles) return <p className="p-10 text-muted">Loading the tenders…</p>;
+  return (
+    <OneTender key={id} id={id} bundles={bundles}>
+      {children}
+    </OneTender>
+  );
+}
+
+function useSaved(id: TenderId) {
+  return useSyncExternalStore(
+    subscribe,
+    () => read(id),
+    () => EMPTY,
+  );
+}
+
+function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; children: React.ReactNode }) {
+  const [first, second] = [useSaved("T1"), useSaved("T2")];
+  const states = useMemo(
+    () => ({
+      T1: derive(first.log, startOf(bundles.T1.tender)),
+      T2: derive(second.log, startOf(bundles.T2.tender)),
+    }),
+    [first.log, second.log, bundles],
+  );
+  const logs = { T1: first.log, T2: second.log };
+  const { role, log } = id === "T1" ? first : second;
+  const bundle = bundles[id];
+  const state = states[id];
+  const start = startOf(bundle.tender);
   const [replies, setReplies] = useState<Record<string, Reply>>({});
   const [prices, setPrices] = useState<Record<string, Price | null>>({});
-  const state = useMemo(() => derive(saved.log), [saved.log]);
 
-  useEffect(() => {
-    load<Bundle>("/bundle.json").then(setBundle, () => setFailed(true));
-  }, []);
+  const loadReply = useCallback(
+    async (bid: string) => (bundle.replies.includes(bid) ? load<Reply>(`${id}/replies/${bid}.json`) : null),
+    [bundle, id],
+  );
 
   const replied = Object.keys(state.updated)
     .map((k) => k.split("/")[0])
@@ -121,45 +174,55 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     for (const bid of new Set(replied.split(",").filter(Boolean)))
       loadReply(bid).then((r) => r && setReplies((old) => ({ ...old, [bid]: r })));
-  }, [replied]);
+  }, [replied, loadReply]);
 
   // Prices are requested only here, only after opening, and only for the bids that were opened.
   const opened = state.opened?.join() ?? "";
   useEffect(() => {
     for (const bid of opened.split(",").filter(Boolean))
-      load<Price>(`/prices/${bid}.json`)
+      load<Price>(`${id}/prices/${bid}.json`)
         .catch(() => null)
         .then((p) => setPrices((old) => ({ ...old, [bid]: p })));
-  }, [opened]);
+  }, [opened, id]);
 
-  const can = useCallback((a: Action) => refusal(state, saved.role, a), [state, saved.role]);
-  const act = useCallback((a: Action) => {
-    const now = read();
-    const no = refusal(derive(now.log), now.role, a);
-    if (!no) write({ ...now, log: step(now.log, a, now.role) });
-    return no;
-  }, []);
+  const can = useCallback((a: Action) => refusal(state, role, a), [state, role]);
+  const act = useCallback(
+    (a: Action) => {
+      const now = read(id);
+      const no = refusal(derive(now.log, start), now.role, a);
+      if (!no) keep(saved(id), { ...now, log: step(now.log, a, now.role, start) });
+      return no;
+    },
+    [id, start],
+  );
 
-  if (failed) return <p className="p-10">The demo data could not be loaded. Reload the page to try again.</p>;
-  const ready = bundle && replied.split(",").every((b) => !b || replies[b]);
+  const ready = replied.split(",").every((b) => !b || replies[b]);
   if (!ready) return <p className="p-10 text-muted">Loading the tender…</p>;
 
   const store: Store = {
+    id,
+    choose: (next) => keep(CHOSEN, next),
+    tenders: TENDERS.map((t) => ({ id: t, bundle: bundles[t], state: states[t], started: logs[t].length > 0 })),
     bundle,
     state,
-    log: saved.log,
-    role: saved.role,
+    log,
+    role,
     prices,
-    setRole: (role) => write({ ...read(), role }),
+    setRole: (next) => keep(saved(id), { ...read(id), role: next }),
     act,
     can,
-    run: (steps) => write({ ...read(), log: steps.reduce((log, [role, a]) => step(log, a, role), read().log) }),
+    run: (steps) =>
+      keep(saved(id), { ...read(id), log: steps.reduce((l, [r, a]) => step(l, a, r, start), read(id).log) }),
     reset: () => {
       setPrices({});
-      write(EMPTY);
+      keep(saved(id), EMPTY);
     },
     finding: (bid, criterion) => findingOf(bundle, state, bid, criterion, replies),
     nameOf: (bid) => bundle.bids.find((b) => b.bid === bid)?.name ?? bid,
+    loadReply,
+    loadExplanation: (bid) => load<Explanation>(`${id}/explanations/${bid}.json`),
+    fileUrl: (bid, file) => `/data/${id}/bids/${bid}/${file}`,
+    dataUrl: (path) => `/data/${id}/${path}`,
   };
   return <Context value={store}>{children}</Context>;
 }

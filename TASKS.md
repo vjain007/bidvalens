@@ -64,11 +64,11 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 ## Phase 4c: Energy audit tender (QCBS) and guidance
 
 - [x] Specification, trimmed to one journey: `docs/14-indian-evaluation-steps.md`
-- [ ] T2 tender, 6 bids and labels
-- [ ] Fee and validity checks, QCBS ranking, low-price flag
-- [ ] App: tender button, quality marks, combined ranking, low-price decision
-- [ ] App: guidance on every screen, both tenders
-- [ ] AI reading of the 6 bids (needs approval of the cost)
+- [x] T2 tender, 6 bids and labels
+- [x] Fee and validity checks, QCBS ranking, low-price flag
+- [x] App: tender button, quality marks, combined ranking, low-price decision
+- [x] App: guidance on every screen, both tenders
+- [ ] AI reading of the 6 bids (needs approval of the cost). Until then the no-AI reader's results are shown and labelled
 - [ ] **Gate**
 
 Parked: private test on a real Indian tender.

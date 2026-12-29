@@ -8,7 +8,7 @@ import { WarningText } from "@/app/intake/page";
 import { Confidence, Notice, OutcomeChip, StatusChip } from "@/components/ui";
 import { DOCUMENT_LABEL, fieldLabel, moment, OUTCOME_LABEL, ROLE_LABEL } from "@/lib/format";
 import { key, NOT_ACCEPTED, OVERRIDE_REASONS } from "@/lib/logic";
-import { fileUrl, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import type { Bid, CriterionId, Outcome } from "@/lib/types";
 
 const PdfView = dynamic(() => import("@/components/pdf"), { ssr: false });
@@ -25,7 +25,7 @@ function Pick() {
   const { bundle, state } = useStore();
   const q = useSearchParams();
   const bid = bundle.bids.find((b) => b.bid === q.get("bid")) ?? bundle.bids[0];
-  const criterion = bundle.tender.criteria.find((c) => c.id === q.get("criterion"))?.id ?? "C1";
+  const criterion = bundle.tender.criteria.find((c) => c.id === q.get("criterion"))?.id ?? bundle.tender.criteria[0].id;
   if (!state.confirmed)
     return (
       <Notice tone="warn">
@@ -39,7 +39,7 @@ function Pick() {
 }
 
 function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
-  const { bundle, state, finding, act, can } = useStore();
+  const { bundle, state, finding, act, can, fileUrl } = useStore();
   const router = useRouter();
   const { criteria } = bundle.tender;
   const f = finding(bid, criterion);
@@ -156,7 +156,8 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
           </div>
           <p className="mt-2">{f.reason}</p>
           <p className="mt-1 text-xs text-muted">
-            {state.updated[k] ? "AI suggestion after the bidder's reply" : "AI suggestion"}. Confidence: {f.confidence}
+            Suggested by: {bundle.source}
+            {state.updated[k] && ", after the bidder's reply"}. Confidence: {f.confidence}
           </p>
           {f.steps.length > 0 && (
             <>
@@ -215,7 +216,7 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
             </ul>
           )}
         </section>
-        <section className="card space-y-3 p-4" aria-label="Decision">
+        <section className="card space-y-3 p-4" aria-label="Decision" data-guide="decide">
           <h2 className="font-bold">Officer&apos;s decision</h2>
           {decision && (
             <p data-testid="decision">
@@ -340,7 +341,7 @@ function Decide({
       }}
     >
       <fieldset>
-        <legend className="mb-1">{review ? "The AI is not sure. What do you decide?" : "Your decision"}</legend>
+        <legend className="mb-1">{review ? "The reading is not certain. What do you decide?" : "Your decision"}</legend>
         <div className="flex gap-4">
           {(["MEETS", "NOT_MET"] as const).map((o) => (
             <label key={o} className="flex items-center gap-1.5">

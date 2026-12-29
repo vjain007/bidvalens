@@ -15,6 +15,10 @@ dates:
   pre_bid: 2026-11-24
   due: 2026-12-14
   bid_valid_until: 2027-04-13
+about:
+  short: Energy audit
+  needs: The refinery wants experts to find out where it wastes energy and how to stop it.
+  winner: Quality counts for 70% and price for 30%, because the quality of advice varies.
 award:
   method: QCBS
   clause: RfP 4.1

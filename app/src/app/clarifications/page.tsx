@@ -6,16 +6,27 @@ import { Suspense, useState } from "react";
 import { Notice, Page, StatusChip } from "@/components/ui";
 import { day } from "@/lib/format";
 import { changedBy, draftLetter, key, REPLY_DAYS } from "@/lib/logic";
-import { fileUrl, loadReply, useStore } from "@/lib/store";
-import type { Bid, CriterionId } from "@/lib/types";
+import { useStore } from "@/lib/store";
+import type { Bid, Criterion, CriterionId } from "@/lib/types";
 
-const WHY_NOT: Record<CriterionId, string> = {
-  C1: "Nothing is missing. The figures are clear and below the limit.",
-  C2: "A new order would be new evidence of eligibility.",
-  C3: "Nothing is missing. The figures are clear.",
-  C5: "The deposit is a basic condition of the bid and cannot be corrected later.",
-  C6: "The rules require rejection if the Integrity Pact is not signed.",
-};
+function whyNot(c: Criterion): string {
+  switch (c.rule) {
+    case "average_threshold":
+      return "Nothing is missing. The figures are clear and below the limit.";
+    case "experience":
+      return "A new order would be new evidence of eligibility.";
+    case "positive":
+      return "Nothing is missing. The figures are clear.";
+    case "amount_and_validity_or_exemption":
+      return "The deposit is a basic condition of the bid and cannot be corrected later.";
+    case "fee_or_exemption":
+      return "The fee had to be paid in full by the bid due date.";
+    case "offer_validity":
+      return "Making the offer last longer now would change the bid.";
+    default:
+      return "The rules require rejection if the Integrity Pact is not signed.";
+  }
+}
 
 export default function ClarificationsPage() {
   return (
@@ -85,7 +96,7 @@ function daysLeft(now: string, due: string) {
 }
 
 function OneBid({ bid }: { bid: Bid }) {
-  const { bundle, state, finding, act, can } = useStore();
+  const { bundle, state, finding, act, can, fileUrl, loadReply } = useStore();
   const sent = state.clarifications[bid.bid];
   const gaps = bundle.tender.criteria.map((c) => ({ c, f: finding(bid, c.id) })).filter((g) => g.f.status !== "PASS");
   const groups = [
@@ -150,7 +161,7 @@ function OneBid({ bid }: { bid: Bid }) {
                     <p>{f.reason}</p>
                     {!f.can_clarify && (
                       <p className="text-fails">
-                        Cannot be clarified. {WHY_NOT[c.id]} ({c.clause})
+                        Cannot be clarified. {whyNot(c)} ({c.clause})
                       </p>
                     )}
                   </div>
@@ -171,6 +182,7 @@ function OneBid({ bid }: { bid: Bid }) {
               </p>
               <button
                 className="btn-main"
+                data-guide="reply"
                 disabled={!!can({ type: "reply_received", bid: bid.bid, updated: [], refused: [] })}
                 onClick={reply}
               >
@@ -237,6 +249,7 @@ function OneBid({ bid }: { bid: Bid }) {
               />
               <button
                 className="btn-main"
+                data-guide="send"
                 disabled={!!blocked}
                 onClick={() =>
                   setMessage(act({ type: "send_clarification", bid: bid.bid, items, letter, days: REPLY_DAYS }))

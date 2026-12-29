@@ -3,10 +3,11 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Notice, OutcomeChip, Page, StatusChip } from "@/components/ui";
-import { csv, day, download, moment, ROLE_LABEL, STATUS_LABEL } from "@/lib/format";
-import { describe, key, resultOf } from "@/lib/logic";
+import { csv, day, download, moment, ROLE_LABEL, rupees, STATUS_LABEL } from "@/lib/format";
+import { describe, key, resultOf, totalMarks } from "@/lib/logic";
 import { useStore } from "@/lib/store";
-import type { Bid } from "@/lib/types";
+import type { Bid, QualityRules } from "@/lib/types";
+import { lowSum, useOffers } from "@/app/report/combined";
 
 export default function RecordsPage() {
   return (
@@ -59,7 +60,7 @@ function Record({ bid }: { bid: Bid }) {
   const { tender } = bundle;
   const asked = state.clarifications[bid.bid];
   const result = { open: "Evaluation in progress", qualified: "Qualified", not_qualified: "Not qualified" }[
-    resultOf(state, bid)
+    resultOf(state, bid, tender)
   ];
   return (
     <article className="card p-5">
@@ -88,7 +89,7 @@ function Record({ bid }: { bid: Bid }) {
           <thead>
             <tr>
               <th>Criterion and clause</th>
-              <th>AI finding</th>
+              <th>Suggested finding</th>
               <th>Evidence</th>
               <th>Officer&apos;s decision</th>
             </tr>
@@ -148,6 +149,7 @@ function Record({ bid }: { bid: Bid }) {
           </tbody>
         </table>
       )}
+      {tender.award.method === "QCBS" && state.marks?.[bid.bid] && <QualityRecord bid={bid} rules={tender.award} />}
       <div className="mt-3 space-y-1">
         {asked && (
           <p>
@@ -174,11 +176,51 @@ function Record({ bid }: { bid: Bid }) {
           </p>
         ))}
         <p className="text-muted">
-          Findings by {bundle.model}, with decisions calculated in code. Reviews are required below{" "}
+          Findings by {bundle.source}, with decisions calculated in code. Reviews are required below{" "}
           {bundle.threshold * 100}% confidence. Concept prototype with synthetic data.
         </p>
       </div>
     </article>
+  );
+}
+
+function QualityRecord({ bid, rules }: { bid: Bid; rules: QualityRules }) {
+  const { bundle, state } = useStore();
+  const { offers, ranking, pending } = useOffers(rules);
+  const marks = state.marks![bid.bid];
+  const offer = offers.find((o) => o.bid === bid.bid);
+  const at = ranking.findIndex((r) => r.bid === bid.bid);
+  const low = state.lowPrice[bid.bid];
+  return (
+    <div className="mt-3 space-y-1">
+      <p>
+        <strong>Quality marks:</strong> {rules.marks.map((m) => `${m.name} ${marks[m.id]} of ${m.max}`).join(", ")}.
+        Total {totalMarks(marks)}, minimum {rules.minimum_marks}.
+      </p>
+      <p>
+        <strong>Price:</strong> {offer ? `${rupees(offer.price)} before tax` : "sealed"}.
+      </p>
+      {low && offer && (
+        <p>
+          <strong>Low price check:</strong>{" "}
+          {lowSum(offer.price, bundle.tender.estimated_value, rules.low_price.below_estimate_percent)} Explanation asked
+          for on {day(low.askedAt)}.{" "}
+          {[...low.earlier, ...(low.decision ? [low.decision] : [])].map((d, i) => (
+            <span key={i}>
+              {d.accept ? "Accepted" : "Rejected"} by the {ROLE_LABEL[d.by].toLowerCase()}, {moment(d.at)}: {d.reason}
+              {d.note && `. ${d.note}`}.{" "}
+            </span>
+          ))}
+        </p>
+      )}
+      {at >= 0 && (
+        <p>
+          <strong>Combined score:</strong> {ranking[at].technical.toFixed(2)} × {rules.technical_weight}% +{" "}
+          {ranking[at].cost.toFixed(2)} × {rules.price_weight}% = {ranking[at].combined.toFixed(2)}. Rank H-{at + 1}
+          {pending.length ? ", provisional" : ""}.
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -204,7 +246,7 @@ function Log() {
       at: e.at,
       who: ROLE_LABEL[e.by],
       bid: "bid" in e ? e.bid : "",
-      criterion: "criterion" in e ? e.criterion : "",
+      criterion: e.type === "decide" ? e.criterion : "",
       text: describe(e, nameOf),
       ai: false,
     });
@@ -216,7 +258,7 @@ function Log() {
           rows.push({
             id: `${e.id}.${b.bid}.${c.id}`,
             at: e.at,
-            who: `AI (${bundle.model})`,
+            who: bundle.source,
             bid: b.bid,
             criterion: c.id,
             text: `Suggested ${STATUS_LABEL[f.status]}: ${f.reason}`,
@@ -233,7 +275,7 @@ function Log() {
           Entries by
           <select className="field" value={who} onChange={(e) => setWho(e.target.value)}>
             <option value="people">People and system</option>
-            <option value="ai">AI</option>
+            <option value="ai">Document reading</option>
             <option value="all">Everyone</option>
           </select>
         </label>
@@ -246,7 +288,7 @@ function Log() {
           disabled={!rows.length}
           onClick={() =>
             download(
-              "T1-audit-log.csv",
+              `${bundle.tender.id}-audit-log.csv`,
               csv([
                 ["Entry", "Demo time", "By", "Bid", "Criterion", "Event"],
                 ...rows.map((r) => [r.id, moment(r.at), r.who, r.bid, r.criterion, r.text]),

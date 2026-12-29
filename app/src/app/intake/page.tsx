@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { DOCUMENT_LABEL } from "@/lib/format";
-import { fileUrl, useStore } from "@/lib/store";
+import { useStore } from "@/lib/store";
 import type { Warning } from "@/lib/types";
 
 const POOR = 0.8;
@@ -27,7 +27,7 @@ export function WarningText({ warning: w }: { warning: Warning }) {
 }
 
 export default function Intake() {
-  const { bundle } = useStore();
+  const { bundle, fileUrl } = useStore();
   const [open, setOpen] = useState<string | null>(null);
   const [only, setOnly] = useState(false);
   const flagged = bundle.bids.filter((b) => b.warnings.length);

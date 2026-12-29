@@ -67,6 +67,7 @@ export interface Criterion {
   name: string;
   rule: string;
   clause: string;
+  group?: string;
   params: Record<string, unknown>;
   clarify: Record<"MISSING" | "FAIL" | "NEEDS_REVIEW", boolean>;
 }
@@ -82,31 +83,62 @@ export interface PreferenceRules {
   local_content: { margin_percent: number; share_percent: number; class_1_min_percent: number };
 }
 
+export interface MarkItem {
+  id: string;
+  name: string;
+  max: number;
+}
+
+export interface QualityRules {
+  method: "QCBS";
+  clause: string;
+  technical_weight: number;
+  price_weight: number;
+  minimum_marks: number;
+  marks: MarkItem[];
+  low_price: { below_estimate_percent: number; reply_days: number };
+  preferences: { name: string; note: string }[];
+}
+
+export type Marks = Record<string, number>;
+
+export interface Explanation {
+  costs: [string, number, number][];
+  for: string[];
+  against: string[];
+}
+
 export interface Tender {
   id: string;
   number: string;
   title: string;
   buyer: { name: string; short: string; address: string };
-  quantity: number;
-  unit: string;
+  about: { short: string; needs: string; winner: string };
+  award: { method: "L1" } | QualityRules;
+  files: { criteria: string; corrigendum?: string };
+  quantity?: number;
   estimated_value: number;
-  dates: Record<"published" | "pre_bid" | "corrigendum" | "due" | "bid_valid_until", string>;
-  as_issued: { due: string; c1_threshold: number; clause_c1: string };
+  dates: Record<"published" | "pre_bid" | "due" | "bid_valid_until", string> & { corrigendum?: string };
+  as_issued?: { due: string; c1_threshold: number; clause_c1: string };
   criteria: Criterion[];
-  preferences: PreferenceRules;
+  preferences?: PreferenceRules;
 }
 
 export interface Bundle {
   tender: Tender;
   bids: Bid[];
   replies: string[];
-  model: string;
+  /** Who produced the findings, as shown to people. */
+  source: string;
+  /** The committee's sample marks and notes, for tenders judged on quality. */
+  committee: Record<string, Record<string, { mark: number; note: string }>> | null;
   threshold: number;
 }
 
 export interface Price {
   bid: string;
-  unit_price: number | null;
+  /** Per valve for T1, the whole job for T2. Before tax. */
+  price: number | null;
 }
 
 export type Outcome = "MEETS" | "NOT_MET";
@@ -120,7 +152,7 @@ export interface Decision {
 
 /** Everything a person does is one of these. The state of the tender is always worked out from the list. */
 export type Action =
-  | { type: "confirm_criteria"; c1Limit: number }
+  | { type: "confirm_criteria"; c1Limit: number; criterion?: CriterionId }
   | { type: "reopen_criteria" }
   | ({ type: "decide"; bid: string; criterion: CriterionId; ai: Status } & Decision)
   | { type: "bulk_accept"; items: { bid: string; criterion: CriterionId }[] }
@@ -128,6 +160,10 @@ export type Action =
   | { type: "reply_received"; bid: string; updated: CriterionId[]; refused: string[] }
   | { type: "no_reply"; bid: string }
   | { type: "advance_clock"; days: number }
+  | { type: "confirm_marks"; marks: Record<string, Marks> }
+  | { type: "ask_price"; bid: string; letter: string }
+  | { type: "price_reply"; bid: string }
+  | { type: "decide_price"; bid: string; accept: boolean; reason: string; note?: string }
   | { type: "approve_report"; qualified: string[]; notQualified: string[] }
   | { type: "open_prices"; bids: string[] }
   | { type: "decline"; bid: string; preference: "mse" | "local_content"; declined: boolean };
