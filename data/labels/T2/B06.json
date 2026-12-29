@@ -1,0 +1,110 @@
+{
+ "bid": "B06",
+ "bidder": "Ujvarin Energy Advisors Private Limited",
+ "scenario": "no_receipt",
+ "split": "reporting",
+ "tags": [],
+ "warnings": [],
+ "criteria": {
+  "C1": {
+   "status": "MISSING",
+   "review_expected": false,
+   "values": {
+    "route": "absent"
+   },
+   "evidence": [],
+   "note": ""
+  },
+  "C2": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "valid_until": "2027-04-13"
+   },
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "fact": "validity"
+    }
+   ],
+   "note": ""
+  },
+  "C3": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "turnover": {
+     "2023-24": 41200000,
+     "2024-25": 45500000,
+     "2025-26": 49800000
+    }
+   },
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "fact": "turnover:2023-24"
+    },
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "fact": "turnover:2024-25"
+    },
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "fact": "turnover:2025-26"
+    }
+   ],
+   "note": ""
+  },
+  "C4": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "present": true
+   },
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "declaration"
+    }
+   ],
+   "note": ""
+  }
+ },
+ "qualified": false,
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "scan": null
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "ca_certificate",
+   "scan": null
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "non_debarment_declaration",
+   "scan": "light"
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "technical_proposal",
+   "scan": null
+  }
+ ],
+ "after_reply": {
+  "criterion": "C1",
+  "status": "PASS",
+  "material_change": false,
+  "files": [
+   "reply-01.pdf"
+  ]
+ },
+ "unit_price": 23500000
+}

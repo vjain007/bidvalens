@@ -1,0 +1,114 @@
+{
+ "bid": "B04",
+ "bidder": "Prakritan Energy Solutions Private Limited",
+ "scenario": "short_validity",
+ "split": "reporting",
+ "tags": [],
+ "warnings": [],
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "route": "receipt"
+   },
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "fact": "fee"
+    }
+   ],
+   "note": ""
+  },
+  "C2": {
+   "status": "FAIL",
+   "review_expected": false,
+   "values": {
+    "valid_until": "2027-03-14"
+   },
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "fact": "validity"
+    }
+   ],
+   "note": ""
+  },
+  "C3": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "turnover": {
+     "2023-24": 22100000,
+     "2024-25": 24700000,
+     "2025-26": 26200000
+    }
+   },
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2023-24"
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2024-25"
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2025-26"
+    }
+   ],
+   "note": ""
+  },
+  "C4": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "present": true
+   },
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "fact": "declaration"
+    }
+   ],
+   "note": ""
+  }
+ },
+ "qualified": false,
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "scan": "light"
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "fee_receipt",
+   "scan": null
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "ca_certificate",
+   "scan": null
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "non_debarment_declaration",
+   "scan": null
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "technical_proposal",
+   "scan": null
+  }
+ ],
+ "after_reply": {},
+ "unit_price": 22100000
+}

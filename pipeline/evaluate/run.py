@@ -29,14 +29,14 @@ def signature(ink: dict, seen) -> dict:
     return {"signed": value, "page": ink["page"], "box": ink["box"], "score": score}
 
 
-def read_document(path: Path, name: str, reader: str, model) -> dict:
+def read_document(path: Path, name: str, reader: str, model, kit=readers.GOODS) -> dict:
     document = {"file": name, "pages": pages.load(path)}
     if reader == "baseline":
         readings = {"baseline": readers.read_baseline(document["pages"])}
     else:
         readings = {
-            "text": readers.read_text(model, document["pages"]),
-            "image": readers.read_image(model, path, document["pages"]),
+            "text": readers.read_text(model, document["pages"], kit),
+            "image": readers.read_image(model, path, document["pages"], kit),
         }
     checked = facts.check(document, readings)
     seen = readings["image"]["signed"] if "image" in readings else None
@@ -59,7 +59,7 @@ def baseline_judge(product: str) -> dict:
 
 def run(tender: str, bids: list[str], reader: str, model=None) -> dict[str, dict]:
     config = yaml.safe_load((ROOT / f"data/config/{tender}.yaml").read_text(encoding="utf-8"))
-    base = GENERATED / tender
+    base, kit = GENERATED / tender, readers.KITS[config["type"]]
     jobs = [(b, "bid", p) for b in bids for p in sorted((base / "bids" / b).glob("*.pdf"))]
     jobs += [(b, "reply", p) for b in bids for p in sorted((base / "replies" / b).glob("*.pdf"))]
     with ProcessPoolExecutor(6) as pool:  # reading scans is the slow part; results are cached
@@ -68,12 +68,14 @@ def run(tender: str, bids: list[str], reader: str, model=None) -> dict[str, dict
         done = list(
             pool.map(
                 lambda j: read_document(
-                    j[2], ("reply/" if j[1] == "reply" else "") + j[2].name, reader, model
+                    j[2], ("reply/" if j[1] == "reply" else "") + j[2].name, reader, model, kit
                 ),
                 jobs,
             )
         )
-    similar = next(c for c in config["criteria"] if c["id"] == "C2")["params"]["similar_work"]
+    similar = next(
+        (c["params"]["similar_work"] for c in config["criteria"] if c["rule"] == "experience"), ""
+    )
 
     def judge(product):
         return (

@@ -24,6 +24,11 @@ as_issued:
   due: 2026-11-02
   c1_threshold: 57600000
   clause_c1: BEC 1.1
+award:
+  method: L1
+files:
+  criteria: 04-bid-evaluation-criteria.pdf
+  corrigendum: 07-corrigendum-1.pdf
 criteria:
   - id: C1
     name: Average annual turnover

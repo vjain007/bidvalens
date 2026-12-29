@@ -1,0 +1,68 @@
+# T2: a consultancy tender judged on quality and cost (QCBS). Rule sources: docs/sources.md
+id: T2
+number: TRCL/PROC/2026-27/CON/0142
+title: Energy audit and savings plan for refinery utilities
+type: consultancy
+system: two_bid
+buyer:
+  name: Tejovan Refining Corporation Limited
+  short: TRCL
+  address: Procurement Department, Refinery Township, Meruvanam, Uttarvan State 000 012 (SAMPLE)
+estimated_value: 24000000
+currency: INR
+dates:
+  published: 2026-11-12
+  pre_bid: 2026-11-24
+  due: 2026-12-14
+  bid_valid_until: 2027-04-13
+award:
+  method: QCBS
+  clause: RfP 4.1
+  technical_weight: 70
+  price_weight: 30
+  minimum_marks: 70
+  marks:
+    - {id: experience, name: Firm's experience, max: 10}
+    - {id: method, name: Method and work plan, max: 40}
+    - {id: staff, name: Key staff, max: 50}
+  low_price: {below_estimate_percent: 30, reply_days: 7}
+  preferences:
+    - name: Make in India price matching
+      note: Not applied. The government's 2025 manuals say it covers only bids judged on price alone.
+    - name: Small enterprise (MSE) price matching
+      note: Not applied. The rule is written around the lowest price, and no source we found says how it would work here. An expert should confirm this before real use.
+files:
+  criteria: 02-request-for-proposal.pdf
+criteria:
+  - id: C1
+    name: Tender fee
+    group: Opening checks
+    rule: fee_or_exemption
+    clause: RfP 2.1
+    params:
+      amount: 2500
+      paid_by: 2026-12-14
+      exempt_categories: [micro, small]
+      not_exempt_activities: [trading]
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C2
+    name: Bid validity
+    group: Opening checks
+    rule: offer_validity
+    clause: RfP 2.2
+    params: {days: 120, valid_until: 2027-04-13}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C3
+    name: Average annual turnover
+    group: Eligibility
+    rule: average_threshold
+    clause: RfP 3.1
+    params: {years: [2023-24, 2024-25, 2025-26], threshold: 12000000}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C4
+    name: Declaration of not being debarred
+    group: Eligibility
+    rule: signed_document
+    clause: RfP 3.2
+    params: {}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}

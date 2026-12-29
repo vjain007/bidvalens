@@ -451,19 +451,106 @@ def authorisation(bid):
     return result
 
 
+def tender_fee(bid, p):
+    """Paid in time, or an exemption proved by a certificate."""
+    if bid.of("fee_receipt"):
+        amount, paid = bid.fact("fee_receipt", "fee_amount"), bid.fact("fee_receipt", "paid_on")
+        if not amount or not paid:
+            return finding(
+                REVIEW,
+                "Receipt found, but its amount or date could not be read",
+                0.3,
+                (amount, paid),
+            )
+        steps = [
+            f"Paid: {rupees(amount['value'])}, required {rupees(p['amount'])}",
+            f"Paid on: {paid['value']:%d.%m.%Y}, due by {p['paid_by']:%d.%m.%Y}",
+        ]
+        short, late = amount["value"] < p["amount"], paid["value"] > p["paid_by"]
+        reason = " and ".join(
+            t for t, on in (("The fee paid is too low", short), ("It was paid late", late)) if on
+        )
+        return finding(
+            FAIL if reason else PASS,
+            reason or "The fee was paid in full and on time",
+            lowest((amount, paid)),
+            (amount, paid),
+            steps,
+        )
+    if not bid.of("udyam_certificate"):
+        return finding(
+            MISSING, "No fee receipt and no proof of exemption found", bid.absence_score()
+        )
+    facts = [bid.fact("udyam_certificate", x) for x in ("category", "activity")]
+    if not all(facts):
+        return finding(
+            REVIEW, "Certificate found, but the category or activity could not be read", 0.3, facts
+        )
+    size, work = facts[0]["value"].lower().split()[0], facts[1]["value"].lower()
+    steps = [
+        f"Enterprise category: {size}",
+        f"Major activity: {work}",
+        "Exempt: micro and small enterprises, except traders",
+    ]
+    trader = any(work.startswith(x) for x in p["not_exempt_activities"])
+    if size in p["exempt_categories"] and not trader:
+        return finding(
+            PASS, f"No fee needed: a {size} enterprise is exempt", lowest(facts), facts, steps
+        )
+    who = "traders are" if trader else f"a {size} enterprise is"
+    return finding(FAIL, f"Exemption claimed, but {who} not exempt", lowest(facts), facts, steps)
+
+
+def offer_validity(bid, p):
+    until = bid.fact("cover_letter", "valid_until")
+    if not until:
+        return finding(
+            MISSING, "The bid does not say how long the offer stays open", bid.absence_score() - 0.3
+        )
+    gap = (p["valid_until"] - until["value"]).days
+    steps = [
+        f"Offer open until: {until['value']:%d.%m.%Y}",
+        f"Required until: {p['valid_until']:%d.%m.%Y} ({p['days']} days)",
+    ]
+    if gap > 0:
+        steps.append(f"Too short by {gap} days")
+        return finding(
+            FAIL, f"The offer ends {gap} days too early", until["score"], (until,), steps
+        )
+    return finding(PASS, "The offer stays open long enough", until["score"], (until,), steps)
+
+
+SIGNED = {"Integrity Pact": ("integrity_pact", "Integrity Pact")}
+
+
+def check(criterion: dict, bid: Bid, judge) -> dict:
+    p = criterion["params"]
+    match criterion["rule"]:
+        case "average_threshold":
+            return turnover(bid, p)
+        case "experience":
+            return experience(bid, p, judge)
+        case "positive":
+            return net_worth(bid, p)
+        case "valid_on_date":
+            return quality_certificate(bid, p)
+        case "amount_and_validity_or_exemption":
+            return deposit(bid, p)
+        case "signed_document":
+            kind = SIGNED.get(criterion["name"], ("non_debarment_declaration", "declaration"))
+            return signed_document(bid, *kind)
+        case "required_if_dealer":
+            return authorisation(bid)
+        case "fee_or_exemption":
+            return tender_fee(bid, p)
+        case "offer_validity":
+            return offer_validity(bid, p)
+    raise ValueError(f"No rule called {criterion['rule']}")
+
+
 def evaluate(bid: Bid, config: dict, judge, threshold: float) -> dict:
-    p = {c["id"]: c["params"] for c in config["criteria"]}
     clarify = {c["id"]: c["clarify"] for c in config["criteria"]}
-    results = {
-        "C1": turnover(bid, p["C1"]),
-        "C2": experience(bid, p["C2"], judge),
-        "C3": net_worth(bid, p["C3"]),
-        "C4": quality_certificate(bid, p["C4"]),
-        "C5": deposit(bid, p["C5"]),
-        "C6": signed_document(bid, "integrity_pact", "Integrity Pact"),
-        "C7": signed_document(bid, "non_debarment_declaration", "declaration"),
-        "C8": authorisation(bid),
-    }
+    results = {c["id"]: check(c, bid, judge) for c in config["criteria"]}
     for cid, f in results.items():
         f["suggested"] = f["status"]
         if f["status"] != REVIEW and f["score"] < threshold:

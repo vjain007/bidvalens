@@ -1,4 +1,4 @@
-"""Generate all T1 data. Usage: python -m generate [--out DATA_DIR]"""
+"""Generate the synthetic data. Usage: python -m generate [--tender T1 T2] [--out DATA_DIR]"""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ from pathlib import Path
 
 import yaml
 
+from . import consultancy
 from .bids import build_bid
 from .labels import label_bid
 from .scan import degrade
@@ -19,8 +20,8 @@ from .tender import build_tender
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load_config() -> dict:
-    return yaml.safe_load((ROOT / "data/config/T1.yaml").read_text(encoding="utf-8"))
+def load_config(tender="T1") -> dict:
+    return yaml.safe_load((ROOT / f"data/config/{tender}.yaml").read_text(encoding="utf-8"))
 
 
 def numbered():
@@ -67,7 +68,15 @@ def generate(out: Path, keys: set[str] | None = None, workers: int | None = None
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--tender", nargs="+", choices=["T1", "T2"], default=["T1", "T2"])
     parser.add_argument("--out", type=Path, default=ROOT / "data")
-    done = generate(parser.parse_args().out)
-    print(f"{len(done)} bids, {sum(done.values())} documents")
+    args = parser.parse_args()
+    if "T1" in args.tender:
+        done = generate(args.out)
+        print(f"T1: {len(done)} bids, {sum(done.values())} documents")
+    if "T2" in args.tender:
+        for folder in ("generated/T2", "labels/T2"):
+            shutil.rmtree(args.out / folder, ignore_errors=True)
+        done = consultancy.write(args.out, load_config("T2"))
+        print(f"T2: {len(done)} bids, {sum(done.values())} documents")

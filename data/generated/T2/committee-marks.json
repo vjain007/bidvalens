@@ -1,0 +1,86 @@
+{
+ "B01": {
+  "experience": {
+   "mark": 9,
+   "note": "Eleven similar audits, five of them in refineries."
+  },
+  "method": {
+   "mark": 37,
+   "note": "Most complete plan, including a check of savings one year later."
+  },
+  "staff": {
+   "mark": 47,
+   "note": "Best team: every specialist has worked in a refinery."
+  }
+ },
+ "B02": {
+  "experience": {
+   "mark": 7,
+   "note": "Six similar audits, one of them in a refinery."
+  },
+  "method": {
+   "mark": 32,
+   "note": "Practical method using the firm's own instruments."
+  },
+  "staff": {
+   "mark": 41,
+   "note": "Good people, but two senior engineers are shared with another project."
+  }
+ },
+ "B03": {
+  "experience": {
+   "mark": 7,
+   "note": "Five similar audits, none of them in a refinery."
+  },
+  "method": {
+   "mark": 24,
+   "note": "General description. Does not say what will be measured, or where."
+  },
+  "staff": {
+   "mark": 35,
+   "note": "Team leader has never led an audit of this size."
+  }
+ },
+ "B04": {
+  "experience": {
+   "mark": 7,
+   "note": "Five similar audits, one of them in a refinery."
+  },
+  "method": {
+   "mark": 29,
+   "note": "Reasonable method, with a short site visit."
+  },
+  "staff": {
+   "mark": 38,
+   "note": "Experienced leader and a small team."
+  }
+ },
+ "B05": {
+  "experience": {
+   "mark": 7,
+   "note": "Five similar audits, one of them in a refinery."
+  },
+  "method": {
+   "mark": 31,
+   "note": "Sound method. Little detail on how savings will be confirmed."
+  },
+  "staff": {
+   "mark": 40,
+   "note": "Capable team, though smaller than the others."
+  }
+ },
+ "B06": {
+  "experience": {
+   "mark": 8,
+   "note": "Seven similar audits, two of them in refineries."
+  },
+  "method": {
+   "mark": 33,
+   "note": "Clear plan. Steam and fuel covered well, electricity more briefly."
+  },
+  "staff": {
+   "mark": 43,
+   "note": "Strong team leader. One specialist has only five years' experience."
+  }
+ }
+}

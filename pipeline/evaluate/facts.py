@@ -2,12 +2,21 @@
 
 from . import values as V
 
-MONEY = {"turnover", "net_worth", "emd_amount", "unit_price", "basic_amount"}
+MONEY = {
+    "turnover",
+    "net_worth",
+    "emd_amount",
+    "unit_price",
+    "basic_amount",
+    "fee_amount",
+    "total_price",
+}
 CONVERT = {
     "quantity": V.quantity,
     "local_content": V.percent,
     "completion_date": V.day,
     "valid_until": V.day,
+    "paid_on": V.day,
     "emd_words": V.from_words,
 }
 
