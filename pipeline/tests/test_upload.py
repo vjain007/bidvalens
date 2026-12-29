@@ -74,7 +74,10 @@ def test_criteria_come_from_the_form_the_bids_share_without_their_answers(run):
         "Number of years in business",
         "State your annual sales",
         "Attach a sample project plan",
+        "Insurance Requirements",
     ]
+    # The stand-in AI overlooks the insurance part, so the program adds it
+    assert [c.get("added", False) for c in project["criteria"]] == [False, False, False, True]
     assert all(c["checked"] and c["box"] for c in project["criteria"])
     assert not any(
         a in body for body in models[0].sent for a in ("12 years", "7 years", "5,40,000")
@@ -115,6 +118,44 @@ def test_find_quote(quote, hit):
     assert (place is not None) == hit
     if hit:
         assert place["page"] == 2
+
+
+FORM = """How many staff work in | 14
+your local office?
+Are you a tax payer? | Yes
+Describe any past fines | We have none to report"""
+
+
+@pytest.mark.parametrize(
+    ("quote", "hit"),
+    [
+        ("How many staff work in your local office? | 14", True),
+        ("How many staff work in your local office? | 41", False),
+        ("How many staff work in your local office? | none", False),  # printed, but elsewhere
+        ("Are you a tax payer? | No", False),
+        ("Describe any past fines | We have none to report", True),
+        ("Describe any past fines | We paid one in March", False),
+    ],
+)
+def test_an_answer_must_be_printed_beside_its_question(quote, hit):
+    assert (files.find_answer({1: words(FORM)}, 1, quote) is not None) == hit
+
+
+def test_numbered_parts_without_a_criterion_are_added():
+    form = """1. Company Background
+Bidder must state its age
+2. Insurance Requirements
+Bidder must affirm agreement with the terms
+3. Governing Law
+The contract follows state law
+4. Site Visits
+State the number of visits you should expect"""
+    known = {"file": "F1", "page": 1, "quote": "Bidder must state its age"}
+    found = reader.missed([("F1", [words(form)])], [known])
+    assert [(c["section"], c["title"]) for c in found] == [
+        ("2", "Insurance Requirements"),
+        ("4", "Site Visits"),
+    ]
 
 
 def test_a_faint_page_goes_to_a_person():

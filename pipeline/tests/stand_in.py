@@ -84,6 +84,7 @@ def bid_pdf(answers) -> bytes:
         for n in range(20)
     ]
     lines += [f"{q}: {a}" for q, a in zip(QUESTIONS, answers, strict=True)]
+    lines += ["4. Insurance Requirements", "Bidder must affirm agreement with the insurance terms"]
     for i, line in enumerate(lines):
         pdf.drawString(50, 780 - 22 * i, line)
     pdf.save()

@@ -27,6 +27,8 @@ export interface UploadCriterion {
   box: [number, number, number, number] | null;
   checked: boolean;
   include: boolean;
+  /** Added by the program because the AI's list had nothing for this numbered part of the tender. */
+  added?: boolean;
 }
 export interface Quote {
   file: string;

@@ -220,9 +220,13 @@ def _segments(page):
     return [(s, [c for w in s if (c := _clean(w["t"]))]) for s in out]
 
 
+def wanted_words(quote: str) -> list[str]:
+    return [c for w in quote.split() if (c := _clean(w))]
+
+
 def find_quote(found: dict[int, dict], cited: int, quote: str) -> dict | None:
     """Where a quote is printed, or None. Allows a table's other column between its words."""
-    wanted = [c for w in quote.split() if (c := _clean(w))]
+    wanted = wanted_words(quote)
     if not wanted:
         return None
     order = [cited] + sorted((n for n in found if n != cited), key=lambda n: abs(n - cited))
@@ -243,6 +247,33 @@ def find_quote(found: dict[int, dict], cited: int, quote: str) -> dict | None:
             )
             return {"page": number, "box": box, "ocr": min(w["c"] for w in hit)}
     return None
+
+
+def find_answer(found: dict[int, dict], cited: int, quote: str) -> dict | None:
+    """Like find_quote, but a question and its answer may be printed apart, as in a two-column form.
+
+    Every piece must be printed on the same page, and a short one, such as "No" or a number, beside the longest.
+    """
+    if "|" not in quote and (place := find_quote(found, cited, quote)):
+        return place
+    pieces = [p for p in re.split(r"\s*\|\s*|(?<=[?.:])\s+", quote) if _clean(p)]
+    if not pieces:
+        return None
+    longest = max(pieces, key=lambda p: len(_clean(p)))
+    place = find_quote(found, cited, longest)
+    if not place:
+        return None
+    page = found[place["page"]]
+    rows = [w["l"] for w in _on_page(page, wanted_words(longest))]
+    beside = {
+        **page,
+        "words": [w for w in page["words"] if min(rows) - 1 <= w["l"] <= max(rows) + 1],
+    }
+    for piece in pieces:
+        wanted = wanted_words(piece)
+        if not _on_page(beside if len("".join(wanted)) < 12 else page, wanted):
+            return None
+    return place
 
 
 def _on_page(page, wanted, reach=30):

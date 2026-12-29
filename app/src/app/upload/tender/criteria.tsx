@@ -17,6 +17,7 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
   const [changed, setChanged] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const kept = rows.filter((r) => r.include).length;
+  const missed = project.criteria.filter((c) => c.added).length;
   const limit = limitFor(project.cost.findings);
   const settled = project.confirmed && !changed;
 
@@ -90,6 +91,14 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
           bidder&apos;s own words may have slipped in.
         </Notice>
       )}
+      {missed > 0 && (
+        <Notice>
+          The AI suggested nothing for {missed} numbered {missed === 1 ? "part" : "parts"} of the tender that{" "}
+          {missed === 1 ? "asks" : "ask"} the bidder something, so the program added {missed === 1 ? "it" : "them"} at
+          the end of the list. Correct the wording, or untick what doesn&apos;t matter. Questions inside a part can
+          still be missing.
+        </Notice>
+      )}
 
       <section className="card p-4">
         <h2 className="font-bold">How bids are scored</h2>
@@ -160,6 +169,11 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
                       {r.kind === "judgement" && " · people judge"}
                     </span>
                     {open !== r.key && <span className="block text-muted">{r.requirement}</span>}
+                    {r.added && (
+                      <span className="block font-semibold text-review">
+                        Not in the AI&apos;s list. Added by the program.
+                      </span>
+                    )}
                     {!r.checked && r.quote && (
                       <span className="block font-semibold text-review">Quote not found in the tender. Check it.</span>
                     )}

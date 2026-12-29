@@ -154,6 +154,7 @@ As a tester, I want to use my own documents so I can judge the product on work I
 ### US-22 Criteria for any tender
 1. **Then** each suggested criterion shows its clause on the tender page, and one whose quote is not printed there is marked.
 2. **When** I confirm, **then** only the criteria I kept are checked. Changing them clears the results.
+3. **Given** a numbered part of the tender asks the bidder something and no criterion covers it, **then** the program adds it, marked, and tells me.
 
 ### US-23 Results
 1. **Then** each result is Answered, Gap, Not found or Check, with quotes highlighted on the page.

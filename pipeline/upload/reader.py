@@ -48,11 +48,15 @@ FINDINGS = (
     "- `result`: answered if every part asked for is there; gap if some part is missing, refused, contradicted, only "
     "promised for later, or below a stated minimum; not_answered if the space is blank or nothing in any document "
     "deals with it; unclear if you cannot tell.\n"
+    "- A ticked or written agreement to a requirement, such as 'agree with no exception', is an answer, even if the "
+    "explanation with it is short. Report a gap there only if the bidder's own words refuse, limit or contradict the "
+    "requirement, or if a specific name, number or document it asks for is missing.\n"
     "- For a judgement requirement, report only whether it is answered and what is said. Do not rate its quality.\n"
     "- `answer`: what the bidder says, in at most 40 plain words. Empty if there is no answer.\n"
     "- `gap`: exactly what is missing or wrong, in at most 30 words. Empty if nothing is.\n"
     "- `evidence`: up to 3 entries. `quote` is 4 to 25 words copied exactly, next to each other on the page. If the "
-    "answer is only Yes, No or a tick, quote the question's words with it. For a blank space, quote the question. "
+    "answer is only Yes, No or a tick, write the question's words, then ' | ', then the answer, each copied exactly. "
+    "For a blank space, quote the question. "
     "`file` and `page` are as given to you.\n"
     "- Check the other files, such as attachments, before saying something is missing. A document that belongs to a "
     "different tender number is not an answer to this tender: say so in `gap`."
@@ -156,7 +160,7 @@ def read_criteria(model, chunk, scoring) -> list[dict]:
 
 
 def merge(criteria: list[dict]) -> list[dict]:
-    """Drop repeats from overlapping pages, keep the tender's order, and number the rest."""
+    """Drop repeats from overlapping pages, and keep the tender's order."""
     seen, out = set(), []
     for c in criteria:
         same = (files._clean(c["section"]), files._clean(c["title"]))
@@ -165,7 +169,82 @@ def merge(criteria: list[dict]) -> list[dict]:
             continue
         seen |= {same, place}
         out.append(c)
-    return [{"id": f"R{i:02d}", **c} for i, c in enumerate(out, 1)]
+    return out
+
+
+def numbered(criteria: list[dict]) -> list[dict]:
+    return [{"id": f"R{i:02d}", **c} for i, c in enumerate(criteria, 1)]
+
+
+HEADING = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})\.?[\s|]+(\S.*)$")
+ASKS = re.compile(
+    r"[☐☒□]|\?|\b(bidder|tenderer|offeror|proposer|vendor|you)s?\b[^.]{0,60}\b(must|shall|should|agrees?|affirms?)\b",
+    re.I,
+)
+
+
+def _is_title(text: str) -> bool:
+    words = [w for w in re.findall(r"[^\W\d_][\w'’-]*", text) if len(w) > 3]
+    capital = sum(w[0].isupper() for w in words)
+    return (
+        bool(words) and len(text) <= 90 and text[-1] not in ".?;," and capital >= 0.7 * len(words)
+    )
+
+
+def missed(tender, criteria: list[dict]) -> list[dict]:
+    """Numbered parts of the tender that ask the bidder something but have no criterion.
+
+    The AI can overlook a question, and nothing later would notice. So code adds the part itself, marked `added`,
+    for a person to keep or untick. It checks numbered headings only, not each question under them.
+    """
+    out = []
+    for name, found in tender:
+        rows, sections = [], []
+        for page in found:
+            lines = {}
+            for w in page["words"]:
+                lines.setdefault(w["l"], []).append(w)
+            rows += [(page["page"], n, lines[n]) for n in sorted(lines)]
+        for page, line, words in rows:
+            text = " ".join(w["t"] for w in words)
+            heading = HEADING.match(text)
+            if heading and _is_title(heading[2].strip()):
+                sections.append({"at": (page, line), "head": heading, "words": words, "text": []})
+            elif sections:
+                sections[-1]["text"].append(text)
+        placed = [_line_of(c, found) for c in criteria if c["file"] == name]
+        for i, s in enumerate(sections):
+            end = sections[i + 1]["at"] if i + 1 < len(sections) else (10**6, 0)
+            body = " ".join(s["text"])
+            if not ASKS.search(body) or any(s["at"] <= at < end for at in placed):
+                continue
+            number, title = s["head"][1], s["head"][2].strip(" |")
+            place = files.find_quote({p["page"]: p for p in found}, s["at"][0], s["head"][0])
+            out.append(
+                {
+                    "section": number,
+                    "title": title[:200],
+                    "requirement": body[:1000],
+                    "kind": "fact",
+                    "group": None,
+                    "quote": s["head"][0],
+                    "file": name,
+                    "page": s["at"][0],
+                    "box": place["box"] if place else None,
+                    "checked": True,
+                    "include": True,
+                    "added": True,
+                }
+            )
+    return out
+
+
+def _line_of(criterion, found) -> tuple[int, int]:
+    """The page and line where a criterion's quote starts."""
+    page = next((p for p in found if p["page"] == criterion["page"]), None)
+    wanted = files.wanted_words(criterion["quote"])
+    hit = files._on_page(page, wanted) if page and wanted else None
+    return criterion["page"], hit[0]["l"] if hit else 0
 
 
 def bid_parts(documents: list[tuple[str, list[dict]]]) -> list[str]:
@@ -212,7 +291,7 @@ def verify(finding: dict, documents: dict[str, list[dict]]) -> dict:
     evidence, lost, faint = [], 0, False
     for e in finding["evidence"][:3]:
         found = {p["page"]: p for p in documents.get(e["file"], [])}
-        place = files.find_quote(found, e["page"], e["quote"]) if found else None
+        place = files.find_answer(found, e["page"], e["quote"]) if found else None
         if not place:
             lost += 1
             continue

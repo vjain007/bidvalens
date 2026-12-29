@@ -22,11 +22,12 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await shot("u1");
   await page.getByRole("button", { name: "Suggest the criteria" }).click();
 
-  await expect(page.getByRole("button", { name: "Confirm 3 criteria" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Confirm 4 criteria" })).toBeVisible();
+  await expect(page.getByText("suggested nothing for 1 numbered part")).toBeVisible();
   await page.getByRole("button", { name: /State your annual sales/ }).click();
   await expect(page.getByTestId("highlight")).toBeInViewport();
   await shot("u2");
-  await page.getByRole("button", { name: "Confirm 3 criteria" }).click();
+  await page.getByRole("button", { name: "Confirm 4 criteria" }).click();
   await page.getByRole("button", { name: "Check 2 bids" }).click();
 
   const invented = page.getByRole("button", { name: "Birch Works, State your annual sales: Check" });

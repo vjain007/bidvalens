@@ -174,6 +174,7 @@ class Work:
                     for _ in as_completed(jobs):
                         self._step(pid)
                     criteria = reader.merge([c for j in jobs for c in j.result()])
+                criteria = reader.numbered(criteria + reader.missed(tender, criteria))
                 found = {
                     f["id"]: reader.warnings(f["name"], self.pages(pid, f), scoring["number"])
                     for f in project["files"]
