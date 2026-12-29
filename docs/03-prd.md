@@ -15,7 +15,7 @@
 
 | Must | Should | Could | Won't (now) |
 | --- | --- | --- | --- |
-| T1 from setup to comparative statement | T2, a services tender | Reverse auction placeholder | Live portal or GeM connection |
+| T1 from setup to comparative statement | T2, a consultancy tender judged by QCBS (proposed) | Reverse auction placeholder | Live portal or GeM connection |
 | Evidence view, override, clarifications | Guided tour | Hindi interface | Real logins |
 | Defensibility record and audit log | Sensitivity and break-even charts | Startup relaxations | Real bid documents in the public demo (local testing only, D29) |
 | Quality page and simple ROI page | Error browser | | Tender drafting |
@@ -36,6 +36,11 @@
 | F10 | Keep an append-only log, locked at approval | US-17 |
 | F11 | Show measured quality and an ROI model with editable inputs | US-18, US-19 |
 | F12 | Reset the demo | US-20 |
+| F13 | Choose the winner by L1 or QCBS, as the tender's settings say (proposed) | US-26, US-27, US-28 |
+| F14 | Check the tender fee and bid validity before eligibility (proposed) | US-29 |
+| F15 | Flag an abnormally low price for the committee to decide (proposed) | US-30 |
+
+F13 to F15 are specified in `14-indian-evaluation-steps.md`.
 
 ## Statuses
 
