@@ -29,12 +29,13 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-23 | See each bidder's answer with its page | Local only | Upload: Results |
 | US-24 | Give points and say who qualifies | Local only | Upload: Points |
 | US-25 | Keep private and price files closed | Local only | Upload: all |
-| US-26 | See and confirm how the winner is chosen | Proposed | 2 |
-| US-27 | Give technical marks | Proposed | New: Technical marks |
-| US-28 | Rank by combined score | Proposed | 7 |
-| US-29 | Check the tender fee and bid validity first | Proposed | 4, 5 |
-| US-30 | Decide on an abnormally low price | Proposed | 7, 8 |
-| US-31 | Test a real Indian QCBS tender privately | Proposed, local only | Upload: all |
+| US-26 | See and confirm how the winner is chosen | Must | 2 |
+| US-27 | Give quality marks | Must | New: Quality marks |
+| US-28 | Rank by combined score | Must | 7 |
+| US-29 | Check the tender fee and bid validity first | Must | 4, 5 |
+| US-30 | Decide on an abnormally low price | Must | 7, 8 |
+| US-31 | Test a real Indian QCBS tender privately | Parked | None |
+| US-32 | Be guided on every screen | Must | All |
 
 ## Acceptance criteria
 
@@ -177,25 +178,21 @@ As a tester, I want to use my own documents so I can judge the product on work I
 
 ### US-26 How the winner is chosen
 As an officer, I want to see the selection method so the evaluation follows the published tender.
-1. **When** I open setup, **then** I see L1 or QCBS and, for QCBS, the minimum marks, both weights, the formula and their source clause.
-2. **Given** weights that do not add up to 100%, **then** the criteria cannot be confirmed.
-3. **Given** a technical weight above the official limit for that kind of purchase, **then** a warning names the limit and its source.
-4. **Given** T1, **then** the method is L1 and its results are unchanged.
-5. **When** I switch tenders, **then** each keeps its own decisions and log.
+1. **When** I open the criteria, **then** I see lowest price or QCBS and, for QCBS, the minimum marks, both weights and the clause.
+2. **Given** T1, **then** the method is lowest price and its results are unchanged.
+3. **When** I press the tender button at the top of any screen, **then** I see the other tender, and each keeps its own decisions and log.
 
-### US-27 Technical marks
+### US-27 Quality marks
 As a committee member, I want to mark each bid against the published scheme so quality is judged fairly.
-1. **Given** a countable item, **then** I see the facts, their pages, the published scale and the calculated marks, and I confirm or change them. A change needs a reason.
-2. **Given** a judgement item, **then** I see what the bid says and its pages, and no suggested mark. I choose a published rating.
-3. **Given** a mark above the item's maximum, **then** it is not saved.
+1. **Then** I see each item, its maximum, the bidder's proposal, and the sample marks, labelled as samples. The AI suggests none.
+2. **Given** a mark above the maximum or missing, **then** the marks cannot be confirmed.
+3. **Given** a total below the minimum, **then** the shortfall is shown before I confirm, and that bidder does not go further.
 4. **Given** missing marks, **then** the technical report cannot be approved.
-5. **Given** a total below the minimum, **then** the app shows the shortfall, and the bidder becomes "not qualified" only when a person confirms it with a reason.
-6. **Given** the demo, **then** one button fills in sample committee marks, labelled as samples.
 
 ### US-28 Combined ranking
 As an officer, I want the combined scores worked out in front of me so I can defend the result.
-1. **Given** opened prices, **then** the comparative statement shows marks, technical score, price, price score, both weighted parts, combined score and rank.
-2. **Given** a bidder below the minimum marks, **then** its price stays "Sealed" and is not loaded.
+1. **Given** opened prices, **then** the comparative statement shows marks, technical score, price, price score, combined score and rank.
+2. **Given** a bidder below the minimum marks, **then** its price stays sealed and is not loaded.
 3. **Given** equal combined scores, **then** the higher technical score ranks first.
 4. **Given** the manual's worked examples, **then** the ranking is the same as published.
 5. **Then** the statement says that Make in India and MSE price matching were not applied, and why.
@@ -203,26 +200,26 @@ As an officer, I want the combined scores worked out in front of me so I can def
 
 ### US-29 Opening checks
 As an officer, I want the basics checked first so I know early which bids have a problem.
-1. **When** I open the matrix, **then** tender fee, EMD and bid validity appear together, before eligibility.
-2. **Given** a payment receipt, **then** its amount and date are compared with the tender, and highlighted.
-3. **Given** a claimed fee exemption, **then** it counts only with a certificate for a micro or small enterprise that is not a trader.
-4. **Given** a stated validity shorter than the tender asks, **then** the finding is "Does not meet" and shows both dates.
-5. **Given** a failed opening check, **then** the bid's other criteria are still evaluated, and it stays in until a person decides with a reason.
-6. **Given** a tender with no fee, **then** the check is "Meets", with that reason.
+1. **Given** a payment receipt, **then** its amount and date are compared with the tender, and highlighted.
+2. **Given** no receipt, **then** an exemption counts only with a certificate for a micro or small firm that is not a trader.
+3. **Given** a stated validity shorter than the tender asks, **then** the finding is "Does not meet" and shows both dates.
+4. **Given** a failed check, **then** the bid stays in until a person decides with a reason.
 
 ### US-30 Abnormally low price
 As a chair, I want unusually low prices flagged so we ask before we award.
-1. **Given** a qualified price more than 30% below the estimate, **then** it is flagged with the calculation and the official source.
-2. **Given** at least five qualified bids and a price below the set share of the others' average, **then** it is flagged with the calculation, marked as our own assumption.
-3. **When** a bid is flagged, **then** a request for a written price analysis is drafted, and the ranking says "Provisional".
-4. **When** the committee accepts or rejects the price, **then** a reason is required. The app never rejects it.
-5. **Given** a rejection, **then** the ranking is recalculated without that bid, and the earlier one stays in the log.
-6. **Then** the flag, calculation, explanation and decision appear in the comparative statement and the bidder's record.
+1. **Given** a price more than 30% below the estimate, **then** it is flagged with the calculation. Exactly 30% is not flagged.
+2. **When** a bid is flagged, **then** a request for a written explanation is drafted, and the ranking says "Provisional".
+3. **When** the chair accepts or rejects the price, **then** a reason is required. The app never rejects it.
+4. **Given** a rejection, **then** the ranking is recalculated without that bid.
+5. **Then** the flag, calculation and decision appear in the comparative statement, the bidder's record and the log.
 
 ### US-31 A real Indian tender
-As a product owner, I want one real QCBS tender tested so I know how the product copes with Indian documents.
-1. **Given** a tender and its corrigendum, **then** each criterion is marked unchanged, changed, removed or added, with the page of both versions.
-2. **Given** a rule the tender does not state, **then** the app says so, and any value a person enters is marked as an assumption.
-3. **Given** two clauses that disagree, **then** both are listed with their pages, and neither is chosen for me.
-4. **Then** the official evaluation summary is never sent to the AI, and a test enforces it.
-5. **Then** no file, bid or name from this test is stored in the repository.
+Parked by the owner on 30 December 2026.
+
+### US-32 Guidance on every screen
+As someone who has never seen a tender, I want each screen to tell me where I am and what to do so I can finish without help.
+1. **Then** every screen shows the steps, the current one, what to do now and why it matters.
+2. **When** the next action is on another screen, **then** a button takes me there. When it needs another role, a button switches it.
+3. **Then** new terms are explained on the screen that uses them.
+4. **When** I complete a step, **then** the guidance moves on by itself.
+5. **When** I finish a tender, **then** I am offered its record and the other tender.

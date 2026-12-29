@@ -71,7 +71,7 @@ Public documents behind each domain rule, read on 27 to 29 December 2026. Rules 
 5. **Oil and gas local-content policy (PP-LC, 2020).** Its current status could not be confirmed. T1 uses S3. This needs checking before any real use.
 6. **MSE price matching under QCBS.** The rule is defined by L1 + 15% (S2a 1.10.1), and S2a calls MSE preference mandatory for all procurement. QCBS picks H-1, not L1. No source read, including S4, says how or whether to combine them. We leave it off and say so. This needs expert advice before real use.
 7. **Scaling the technical score.** S2 and S2a scale marks against the best bid. S5 only says "relative weightages". A tender's own published formula comes first.
-8. **Low price compared with other bids.** No Indian rule sets a threshold. S9 uses one standard deviation below the average when there are at least five bids, and 20% below the estimate when there are fewer. Our 20% below the others' average is an `[ASSUMPTION]`.
+8. **Low price compared with other bids.** No Indian rule sets a threshold. S9 uses one standard deviation below the average when there are at least five bids, and 20% below the estimate when there are fewer. We therefore do not use this test.
 9. **Low prices in consultancy.** S2a 8.5.7 says abnormally low bids are "not of much relevance" there, but S8 extends the 30% examination to that same paragraph. We follow S8, the later one.
 10. **QCBS for goods.** S2 and S2a cover services and works. We found no QCBS provision in S1, the goods manual.
 11. **Is the estimate before or after tax?** S8 does not say. We compare like with like, using the same basis for both. `[ASSUMPTION]`

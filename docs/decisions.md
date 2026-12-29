@@ -38,17 +38,12 @@
 | D34 | 2026-12-29 | Code adds a criterion for every numbered tender part that asks the bidder something and that the AI's list left out | On the first real tender the AI skipped the insurance question, and nothing later could have noticed. A person can untick what does not matter |
 | D35 | 2026-12-29 | A ticked agreement counts as an answer unless the bidder's words contradict it. A question and its answer may be quoted apart, but both must be printed, a short answer beside its question | The first run raised 6 needless flags on ticked boxes and sent 10 correct answers to a person. These changes used only the first tender's results |
 | D36 | 2026-12-29 | For uploaded tenders, a tick answers only fact requirements. Experience and quality questions need written text, and "No" is a gap where the tender asks for the thing | The energy tender fell from 24 to 20 of 49 because a tick counted for everything. Not yet measured: the rerun waits for the owner's approval |
-
-## Proposed, waiting for the owner's review
-
-| # | Date | Proposal | Reason |
-| --- | --- | --- | --- |
-| D37 | 2026-12-29 | The selection method is a setting in each tender's file. T1 stays L1 | The tender decides the method, not the app or the country |
-| D38 | 2026-12-29 | QCBS scales technical marks against the best bid, with "as marked" as an option | Both 2025 manuals do this, and it can change the winner. The owner's request used the marks as they are |
-| D39 | 2026-12-29 | Make in India preference is off under QCBS. MSE price matching is off too, and marked as unsettled | The manuals exclude the first. No source settles the second |
-| D40 | 2026-12-29 | The AI suggests marks only for countable items. Judgement items get none | A suggested mark would steer the committee |
-| D41 | 2026-12-29 | The low-price limit is more than 30% below the estimate. A second test uses the other bids' average | The first is official since 9 November 2026. The second is ours |
-| D42 | 2026-12-29 | T2 becomes a QCBS consultancy with 8 bids, replacing the maintenance contract | One more tender should show something T1 cannot |
-| D43 | 2026-12-29 | The low bid is seeded in T2 only | In T1 it would become L1 and replace the preference story |
-| D44 | 2026-12-29 | C9 and C10 are reported apart from T1's quoted blind result | Adding easy checks later would flatter it |
-| D45 | 2026-12-29 | Bids made for the real Indian tender stay outside the repository | They would reveal which tender it is |
+| D37 | 2026-12-30 | The selection method is a setting in each tender's file. T1 stays lowest price | The tender decides the method, not the app or the country |
+| D38 | 2026-12-30 | QCBS scales marks against the best bid | Both 2025 manuals do this |
+| D39 | 2026-12-30 | No price matching under QCBS. Make in India is excluded by the manuals; MSE is unsettled | No source settles the second |
+| D40 | 2026-12-30 | The committee enters quality marks. The AI suggests none | A suggested mark would steer the committee |
+| D41 | 2026-12-30 | One low-price test: more than 30% below the estimate | It is the official rule. No Indian rule covers comparison with other bids |
+| D42 | 2026-12-30 | T2 is a QCBS energy audit with 6 bids, replacing the maintenance contract in D12 | It shows what T1 cannot, in about five minutes |
+| D43 | 2026-12-30 | The new checks appear only in T2 | T1's bids and blind score stay unchanged |
+| D44 | 2026-12-30 | Guidance is worked out from the tender's state, on every screen | The app must explain itself to someone new to tenders |
+| D45 | 2026-12-30 | The real Indian tender test is parked | The demo journey comes first |

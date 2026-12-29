@@ -24,7 +24,7 @@ Checking is the slow part. Dozens of bids arrive, each with a pile of certificat
 | **Debarred** | Banned from government tenders for a period | Bidders declare they are not (C7) |
 | **Clarification** | A written question to a bidder about a gap | May fetch a document that already existed; may not improve the bid |
 | **L1, L2, L3** | Lowest, second-lowest, third-lowest price among bidders who passed | L1 normally wins |
-| **QCBS** | Quality and Cost Based Selection: quality and price both earn marks, and the best total wins | Proposed for the second tender |
+| **QCBS** | Quality and Cost Based Selection: quality and price both earn marks, and the best total wins | Used in the energy audit tender |
 | **H-1** | The bidder with the highest combined score under QCBS | The QCBS version of L1 |
 | **Bid validity** | How long the bidder promises to keep its offer open | Too short, and the price could lapse before the decision |
 | **Abnormally low bid** | A price so low that the bidder may not be able to deliver | More than 30% below the estimate must be examined |

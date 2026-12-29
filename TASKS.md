@@ -61,16 +61,17 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [ ] Rerun both tenders to measure those changes (needs approval of the cost)
 - [ ] **Gate**
 
-## Phase 4c: QCBS, opening checks, low price
+## Phase 4c: Energy audit tender (QCBS) and guidance
 
-- [x] Specification: `docs/14-indian-evaluation-steps.md`, stories, sources, proposed decisions
-- [ ] **Gate: owner's review of the specification**
-- [ ] Opening checks in T1 (C9, C10), with labels
-- [ ] T2 data, QCBS engine in Python and TypeScript, technical marks screen
-- [ ] Low-price flag, committee decision, exports
-- [ ] Paid runs for T1 additions and T2 (each needs approval)
-- [ ] Private test on a real Indian tender (waiting for the three files)
+- [x] Specification, trimmed to one journey: `docs/14-indian-evaluation-steps.md`
+- [ ] T2 tender, 6 bids and labels
+- [ ] Fee and validity checks, QCBS ranking, low-price flag
+- [ ] App: tender button, quality marks, combined ranking, low-price decision
+- [ ] App: guidance on every screen, both tenders
+- [ ] AI reading of the 6 bids (needs approval of the cost)
 - [ ] **Gate**
+
+Parked: private test on a real Indian tender.
 
 ## Phase 5: ROI dashboard (`v0.5.0`)
 
