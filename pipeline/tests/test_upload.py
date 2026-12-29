@@ -150,12 +150,25 @@ Bidder must affirm agreement with the terms
 The contract follows state law
 4. Site Visits
 State the number of visits you should expect"""
-    known = {"file": "F1", "page": 1, "quote": "Bidder must state its age"}
+    known = {"file": "F1", "page": 1, "quote": "Bidder must state its age", "section": "1"}
     found = reader.missed([("F1", [words(form)])], [known])
     assert [(c["section"], c["title"]) for c in found] == [
         ("2", "Insurance Requirements"),
         ("4", "Site Visits"),
     ]
+
+
+def test_sentence_headings_and_repeated_sentences_are_told_apart():
+    same = "Bidder must describe their experience"
+    form = f"""1.1.1. Noise Report.
+{same}
+1.1.2. Shadow Report. (wind only).
+{same}
+1.2.1. Support the witness in the hearing.
+{same}"""
+    known = {"file": "F1", "page": 1, "quote": same, "section": "1.1.2"}  # placed under 1.1.1
+    found = reader.missed([("F1", [words(form)])], [known])
+    assert [c["section"] for c in found] == ["1.1.1", "1.2.1"]
 
 
 def test_a_faint_page_goes_to_a_person():

@@ -48,10 +48,13 @@ FINDINGS = (
     "- `result`: answered if every part asked for is there; gap if some part is missing, refused, contradicted, only "
     "promised for later, or below a stated minimum; not_answered if the space is blank or nothing in any document "
     "deals with it; unclear if you cannot tell.\n"
-    "- A ticked or written agreement to a requirement, such as 'agree with no exception', is an answer, even if the "
-    "explanation with it is short. Report a gap there only if the bidder's own words refuse, limit or contradict the "
-    "requirement, or if a specific name, number or document it asks for is missing.\n"
-    "- For a judgement requirement, report only whether it is answered and what is said. Do not rate its quality.\n"
+    "- For a fact requirement, a ticked or written agreement, such as 'agree with no exception', is an answer, even "
+    "if the explanation with it is short. Report a gap there only if the bidder's own words refuse, limit or contradict "
+    "the requirement, or if a specific name, number or document it asks for is missing.\n"
+    "- For a judgement requirement, a tick is not enough. Look for what the bidder wrote about each part asked for, and "
+    "report a gap naming every part it does not deal with. Do not rate the quality of what is there.\n"
+    "- No is a full answer to a neutral question, such as whether the bidder was ever debarred. It is a gap if the "
+    "bidder says it lacks experience, ability or a document that the requirement asks it to have or describe.\n"
     "- `answer`: what the bidder says, in at most 40 plain words. Empty if there is no answer.\n"
     "- `gap`: exactly what is missing or wrong, in at most 30 words. Empty if nothing is.\n"
     "- `evidence`: up to 3 entries. `quote` is 4 to 25 words copied exactly, next to each other on the page. If the "
@@ -184,11 +187,12 @@ ASKS = re.compile(
 
 
 def _is_title(text: str) -> bool:
+    text = re.sub(r"\([^)]*\)", "", text).strip(
+        " .:"
+    )  # "Public Benefits. (wind only)." is still a title
     words = [w for w in re.findall(r"[^\W\d_][\w'’-]*", text) if len(w) > 3]
     capital = sum(w[0].isupper() for w in words)
-    return (
-        bool(words) and len(text) <= 90 and text[-1] not in ".?;," and capital >= 0.7 * len(words)
-    )
+    return bool(words) and len(text) <= 90 and text[-1] not in "?;," and capital >= 0.7 * len(words)
 
 
 def missed(tender, criteria: list[dict]) -> list[dict]:
@@ -208,17 +212,22 @@ def missed(tender, criteria: list[dict]) -> list[dict]:
         for page, line, words in rows:
             text = " ".join(w["t"] for w in words)
             heading = HEADING.match(text)
-            if heading and _is_title(heading[2].strip()):
+            deep = (
+                heading and heading[1].count(".") >= 2 and heading[2][0].isupper()
+            )  # such as 1.2.4
+            if heading and (deep or _is_title(heading[2].strip(" |"))):
                 sections.append({"at": (page, line), "head": heading, "words": words, "text": []})
             elif sections:
                 sections[-1]["text"].append(text)
-        placed = [_line_of(c, found) for c in criteria if c["file"] == name]
+        placed = [(_line_of(c, found), c["section"]) for c in criteria if c["file"] == name]
         for i, s in enumerate(sections):
             end = sections[i + 1]["at"] if i + 1 < len(sections) else (10**6, 0)
-            body = " ".join(s["text"])
-            if not ASKS.search(body) or any(s["at"] <= at < end for at in placed):
+            body, number = " ".join(s["text"]), s["head"][1]
+            title = s["head"][2].strip(" |")
+            if not ASKS.search(body) or any(
+                _covers(number, named, s["at"] <= at < end) for at, named in placed
+            ):
                 continue
-            number, title = s["head"][1], s["head"][2].strip(" |")
             place = files.find_quote({p["page"]: p for p in found}, s["at"][0], s["head"][0])
             out.append(
                 {
@@ -237,6 +246,12 @@ def missed(tender, criteria: list[dict]) -> list[dict]:
                 }
             )
     return out
+
+
+def _covers(number: str, named: str, inside: bool) -> bool:
+    """Forms repeat sentences, so a quote's place alone can mislead. A number such as 1.2.4 settles it."""
+    numbers = re.findall(r"\d+(?:\.\d+)+", named)
+    return number in numbers if "." in number and numbers else inside
 
 
 def _line_of(criterion, found) -> tuple[int, int]:
