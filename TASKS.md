@@ -55,6 +55,7 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 ## Phase 4b: Upload your own tender (local only)
 
 - [x] Intake, private storage, local server, screens, tests with a stand-in AI
+- [x] Choice of AI: OpenAI, hosted open model, local model (US-38). The last two are untested on real models
 - [x] Same screens and finish as the sample tenders (D57 to D59)
 - [x] First run on a real public tender, marked against its official result (`docs/upload-first-run.md`)
 - [x] Three fixes, and a second real tender with 7 bids (24 of 49 weaknesses before the fixes, 20 after)

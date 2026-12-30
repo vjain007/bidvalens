@@ -151,7 +151,7 @@ export default function Uploads() {
             </button>
             <p className="text-muted" role="status">
               {sending ||
-                "Free. Files stay on this computer. Later, reading by the AI sends their text to OpenAI, and shows the cost first."}
+                "Free. Files stay on this computer. Next, you choose which AI reads them, and see where the text goes and the cost first."}
             </p>
           </div>
         </form>

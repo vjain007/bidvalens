@@ -41,6 +41,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-35 | See where each price preference comes from | Must | All |
 | US-36 | Add my own tender from the main screen | Must | Officer |
 | US-37 | Email a clarification for real and see the reply | Should | Officer |
+| US-38 | Choose which AI reads my tender | Local only | Upload: Add files |
 
 ## Acceptance criteria
 
@@ -274,3 +275,12 @@ As an officer, I want to email a clarification to an address I choose so I can t
 4. **Then** a reply never changes a finding by itself. The officer decides.
 5. **Given** the public copy, **then** no real email is offered.
 6. **Then** the screen explains how to test it and shows the buyer's address. A new email to that address counts if it comes from the same person and carries the letter's code.
+
+### US-38 Choice of AI
+As an officer, I want to choose which AI reads my tender so I control where the bids go and what it costs.
+1. **Then** I can choose OpenAI, an open source model at a hosting company, or an open source model on this computer.
+2. **Then** each choice says where the documents' text goes, and that only OpenAI has been tested with BidVaLens.
+3. **Given** a choice that is not set up, **then** it cannot be chosen, and the screen says what is missing.
+4. **Given** the local choice, **then** nothing leaves the computer, and models that run elsewhere are refused.
+5. **Given** a text longer than the AI can read at once, **then** it is split, never cut off without saying so.
+6. **Then** the log records which AI and model were used.

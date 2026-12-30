@@ -128,20 +128,50 @@ def as_text(name: str, found: list[dict]) -> str:
     return body + "\n"
 
 
-def read_scoring(model, tender: list[tuple[str, list[dict]]]) -> dict:
-    body = "".join(as_text(f, p) for f, p in tender)[:LIMIT]
-    out = model.ask(SCORING, body, SCORING_SCHEMA)
-    out["groups"] = [g for g in out["groups"] if g["points"] > 0]
+def read_scoring(model, tender: list[tuple[str, list[dict]]], limit=LIMIT) -> dict:
+    """A long tender is read in parts to its end. Different due dates are all shown, for a person to choose."""
+    replies = [model.ask(SCORING, part, SCORING_SCHEMA) for part in bid_parts(tender, limit)]
+    for r in replies:
+        r["groups"] = [g for g in r["groups"] if g["points"] > 0]
+    out = dict(max(replies, key=lambda r: len(r["groups"])))  # the part that lists the marks
+    for name in ("title", "number"):
+        out[name] = next((r[name] for r in replies if r[name].strip()), "")
+    out["due"] = " or ".join(dict.fromkeys(r["due"].strip() for r in replies if r["due"].strip()))
+    if out["threshold"] is None:
+        out["threshold"] = next(
+            (r["threshold"] for r in replies if r["threshold"] is not None), None
+        )
     return out
 
 
-def tender_chunks(tender) -> list[tuple[str, list[dict]]]:
+def fit(page: dict, limit: int) -> list[dict]:
+    """A page too long to send at once, such as a large spreadsheet, becomes several with the same number."""
+    size = len(pages.text(page))
+    if size <= limit:
+        return [page]
+    count = size // max(1, limit * 3 // 4) + 1
+    step = len(page["words"]) // count + 1
+    return [
+        {**page, "words": page["words"][i : i + step]} for i in range(0, len(page["words"]), step)
+    ]
+
+
+def tender_chunks(tender, limit=LIMIT) -> list[tuple[str, list[dict]]]:
     """Overlap by one page, so a requirement split across pages is seen whole at least once."""
     out = []
     for name, found in tender:
-        found = [p for p in found if p["words"]]
-        for start in range(0, len(found), CHUNK):
-            out.append((name, found[max(0, start - 1) : start + CHUNK]))
+        found = [part for p in found if p["words"] for part in fit(p, limit // 2)]
+        start = 0
+        while start < len(found):
+            first = max(0, start - 1)
+            end, size = start, len(as_text(name, found[first:start]))
+            while end < len(found) and end - start < CHUNK:
+                size += len(as_text(name, [found[end]]))
+                if size > limit and end > start:
+                    break
+                end += 1
+            out.append((name, found[first:end]))
+            start = end
     return out
 
 
@@ -151,7 +181,10 @@ def read_criteria(model, chunk, scoring) -> list[dict]:
         f"{i}. {g['title']} ({g['points']})" for i, g in enumerate(scoring["groups"], 1)
     )
     body = f"Scored parts:\n{groups or 'none'}\n\n{as_text(name, found)}"
-    by_page = {p["page"]: p for p in found}
+    by_page = {}
+    for p in found:
+        before = by_page.get(p["page"], {"words": []})
+        by_page[p["page"]] = {**p, "words": before["words"] + p["words"]}
     out = []
     for c in model.ask(CRITERIA, body, CRITERIA_SCHEMA)["criteria"]:
         place = files.find_quote(by_page, c["page"], c["quote"])
@@ -270,12 +303,12 @@ def _line_of(criterion, found) -> tuple[int, int]:
     return criterion["page"], hit[0]["l"] if hit else 0
 
 
-def bid_parts(documents: list[tuple[str, list[dict]]]) -> list[str]:
+def bid_parts(documents: list[tuple[str, list[dict]]], limit=LIMIT) -> list[str]:
     parts, size = [""], 0
     for name, found in documents:
-        for page in found:
+        for page in (part for p in found for part in fit(p, limit * 9 // 10)):
             body = as_text(name, [page])
-            if size + len(body) > LIMIT:
+            if size and size + len(body) > limit:
                 parts.append("")
                 size = 0
             parts[-1] += body
@@ -416,7 +449,9 @@ def warnings(name: str, found: list[dict], number: str) -> list[str]:
     return out
 
 
-def estimate(model_name: str, prices, characters: int, asks: int, answers: int) -> float:
+def estimate(price: tuple, characters: int, asks: int, answers: int) -> float:
     """An upper estimate in dollars: nothing reused from the provider's cache, and full-length answers."""
-    fresh, _, out = prices.get(model_name, (1.0, 0.1, 5.0))
+    fresh, _, out = price
+    if not out:
+        return 0.0
     return round((characters / 3.5 * asks * fresh * 1.25 + answers * out) / 1e6 + 0.005, 2)

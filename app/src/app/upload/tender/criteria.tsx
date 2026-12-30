@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
-import { dollars, limitFor, type Quote, type UploadCriterion } from "@/lib/upload";
+import { limitFor, type Quote, type UploadCriterion } from "@/lib/upload";
+import { Sending } from "./ai";
 import type { StepProps } from "./page";
 import { Viewer } from "./viewer";
 
@@ -87,8 +88,8 @@ export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
               Check {project.bidders.length} bids
             </button>
             <p className="max-w-3xl text-muted">
-              Criteria confirmed. Sends the text of the bids marked “Read” to OpenAI. Expected cost at most{" "}
-              {dollars(project.cost.findings)}; it stops at {dollars(limit)}.
+              Criteria confirmed.{" "}
+              <Sending project={project} what="The text of the bids marked “Read”" cost={project.cost.findings} />
             </p>
           </>
         ) : (

@@ -8,10 +8,9 @@ from functools import lru_cache
 
 import pypdfium2 as pdfium
 
-from evaluate import adapter
 from evaluate import pages as reading
 
-from . import files, prices, reader
+from . import choices, files, prices, reader
 from .store import Store, now
 
 
@@ -40,11 +39,29 @@ class Work:
     def __init__(self, store: Store, model=None, processes=None):
         self.store = store
         self.processes = processes or max(2, (os.cpu_count() or 4) // 2)
-        self.model = model or (
-            lambda pid, limit: adapter.Model(
-                budget=limit, cache=store.folder(pid) / "cache/model", timeout=300
-            )
+        self.model = model  # a stand-in for tests. Otherwise each tender uses the AI chosen for it
+
+    # Which AI reads
+
+    def _ai(self, project, limit):
+        """How to make the chosen AI, how much it reads at once, and what the log says about it."""
+        choice, found = project["ai"], choices.find(project["ai"])
+        if self.model is None and (problem := choices.missing(choice)):
+            raise ValueError(problem)
+        cache = self.store.folder(project["id"]) / "cache/model"
+        make = (
+            (lambda: self.model(project["id"], limit))
+            if self.model
+            else (lambda: choices.build(choice, limit, cache))
         )
+        return make, found["limit"], {"ai": choice, "model": found["model"]}
+
+    def choose(self, pid, choice):
+        choices.find(choice)
+        with self.store.change(pid) as project:
+            _idle(project)
+            _unsent(project)
+            project["ai"] = choice
 
     # Reading saved pages
 
@@ -76,7 +93,8 @@ class Work:
     # Cost, always shown before anything is sent
 
     def cost(self, project) -> dict:
-        name = adapter.settings().get("OPENAI_COMPATIBLE_MODEL") or "gpt-6-luna"
+        ai = choices.find(project["ai"])
+        price = ai["price"] or (1.0, 0.1, 5.0)
         size = {f["id"]: f.get("characters", 0) for f in project["files"]}
         own = self.readable(project, None)
         bids = [
@@ -86,10 +104,10 @@ class Work:
         count = sum(f["pages"] for f in own) or 60
         asks = len(reader.questions([c for c in project["criteria"] if c["include"]]))
         return {
-            "model": name,
-            "criteria": reader.estimate(name, adapter.PRICES, tender * 2.2, 1, count * 250),
+            "model": ai["model"],
+            "criteria": reader.estimate(price, tender * 2.2, 1, count * 250),
             "findings": reader.estimate(
-                name, adapter.PRICES, sum(bids), asks, asks * len(bids) * reader.BATCH * 250
+                price, sum(bids), asks, asks * len(bids) * reader.BATCH * 250
             ),
         }
 
@@ -197,14 +215,15 @@ class Work:
         if not any(f["role"] == "read" and f["pages"] for f in project["files"]):
             raise ValueError("Read the files first")
         _unsent(project)
+        make, size, used = self._ai(project, limit)
 
         def run():
-            model = self.model(pid, limit)
+            model = make()
             try:
                 tender, source = self.tender(project)
-                chunks = reader.tender_chunks(tender)
+                chunks = reader.tender_chunks(tender, size)
                 self._step(pid, len(chunks) + 1)
-                scoring = reader.read_scoring(model, tender)
+                scoring = reader.read_scoring(model, tender, size)
                 self._step(pid)
                 with ThreadPoolExecutor(4) as pool:
                     jobs = [pool.submit(reader.read_criteria, model, c, scoring) for c in chunks]
@@ -228,7 +247,7 @@ class Work:
                     }
                     for f in current["files"]:
                         f["warnings"] = found.get(f["id"], f["warnings"])
-                    self.note(current, "criteria_suggested", count=len(criteria))
+                    self.note(current, "criteria_suggested", count=len(criteria), **used)
             finally:
                 self._spend(pid, model)
 
@@ -239,13 +258,14 @@ class Work:
         if not project["confirmed"]:
             raise ValueError("Confirm the criteria first")
         _unsent(project)
+        make, size, used = self._ai(project, limit)
         criteria = [c for c in project["criteria"] if c["include"]]
         batches = reader.questions(criteria)
         number, due = project["scoring"]["number"], project["scoring"].get("due", "")
 
         def one(model, bidder):
             documents = {f["id"]: self.pages(pid, f) for f in self.readable(project, bidder)}
-            parts = reader.bid_parts(list(documents.items()))
+            parts = reader.bid_parts(list(documents.items()), size)
 
             def ask(batch):
                 replies = [reader.ask_findings(model, p, batch, number, due) for p in parts]
@@ -262,14 +282,16 @@ class Work:
                 list(pool.map(ask, batches[1:]))
 
         def run():
-            model = self.model(pid, limit)
+            model = make()
             who = [b for b in self.bidders(project) if self.readable(project, b)]
             self._step(pid, len(who) * len(batches))
             try:
                 with ThreadPoolExecutor(3) as pool:
                     list(pool.map(lambda b: one(model, b), who))
                 with self.store.change(pid) as current:
-                    self.note(current, "bids_checked", bidders=len(who), criteria=len(criteria))
+                    self.note(
+                        current, "bids_checked", bidders=len(who), criteria=len(criteria), **used
+                    )
             finally:
                 self._spend(pid, model)
 

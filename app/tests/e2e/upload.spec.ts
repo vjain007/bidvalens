@@ -21,7 +21,13 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await expect(page.getByRole("heading", { name: "Alder Works" })).toBeVisible();
   await expect(page.getByLabel("Use of Medical letter.pdf")).toHaveValue("skip");
   await page.getByRole("button", { name: "Read 2 files" }).click();
-  await expect(page.getByText("Expected cost about")).toBeVisible();
+  // US-38: choose the AI
+  await expect(page.getByRole("radio", { name: /OpenAI \(closed source\)/ })).toBeChecked();
+  await expect(page.getByText(/to OpenAI\. Expected cost at most/)).toBeVisible();
+  await expect(page.getByRole("radio", { name: /on this computer/ })).toBeDisabled();
+  await expect(page.getByText(/Not set up\. Install Ollama/)).toBeVisible();
+  await page.getByRole("radio", { name: /at a hosting company/ }).click();
+  await expect(page.getByText(/to the hosting company you set up\. Expected cost at most/)).toBeVisible();
   await shot("u1");
   await page.getByRole("button", { name: "Suggest the criteria" }).click();
 
@@ -136,6 +142,7 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await shot("u5b");
   await menu.getByRole("link", { name: "Records and log" }).click();
   await expect(page.getByRole("row", { name: /Devrath Kunthal.*Opened the prices of Alder Works/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /AI reading.*checked 2 bids.*open-one/ })).toBeVisible();
   await shot("u5c");
   await menu.getByRole("link", { name: "Report and prices" }).click();
 

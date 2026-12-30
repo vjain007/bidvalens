@@ -62,8 +62,9 @@ export interface Recommendation {
 }
 /** `by` is missing on entries recorded before people were named. */
 export type UploadEntry = { at: string; by?: Role } & (
-  | { type: "criteria_suggested" | "criteria_confirmed"; count: number }
-  | { type: "bids_checked"; bidders: number; criteria: number }
+  | { type: "criteria_confirmed"; count: number }
+  | { type: "criteria_suggested"; count: number; ai?: AiChoice; model?: string }
+  | { type: "bids_checked"; bidders: number; criteria: number; ai?: AiChoice; model?: string }
   | {
       type: "finding";
       bidder: string;
@@ -81,7 +82,31 @@ export type UploadEntry = { at: string; by?: Role } & (
   | { type: "prices_opened"; bidders: string[] }
 );
 export type Entry<T extends UploadEntry["type"]> = UploadEntry & { type: T };
+export type AiChoice = "openai" | "open" | "local";
+/** The three choices of AI, in the words the screens use. */
+export const AI: Record<AiChoice, { title: string; to: string; where: string; note: string }> = {
+  openai: {
+    title: "OpenAI (closed source)",
+    to: "OpenAI",
+    where: "The text of the documents goes to OpenAI.",
+    note: "The only one tested with BidVaLens so far. Paid.",
+  },
+  open: {
+    title: "Open source, at a hosting company",
+    to: "the hosting company you set up",
+    where: "The text of the documents goes to the company that runs the model.",
+    note: "You can change the company and keep the same model. Paid. Not tested yet.",
+  },
+  local: {
+    title: "Open source, on this computer",
+    to: "this computer",
+    where: "Nothing leaves this computer.",
+    note: "Free, but slow without a strong graphics card, and small models miss more. Not tested yet.",
+  },
+};
+
 export interface Project {
+  ai: AiChoice;
   id: string;
   name: string;
   created: string;
@@ -213,16 +238,18 @@ export const when = (iso: string) =>
     minute: "2-digit",
   });
 
+const usedAi = (e: { ai?: AiChoice; model?: string }) => (e.ai ? `. ${AI[e.ai].title}, model ${e.model}` : "");
+
 /** One log entry, in words. */
 export function describeEntry(e: UploadEntry, p: Project): string {
   const title = (id: string) => p.criteria.find((c) => c.id === id)?.title ?? id;
   switch (e.type) {
     case "criteria_suggested":
-      return `The AI suggested ${e.count} criteria`;
+      return `The AI suggested ${e.count} criteria${usedAi(e)}`;
     case "criteria_confirmed":
       return `Confirmed ${e.count} criteria`;
     case "bids_checked":
-      return `The AI checked ${e.bidders} bids against ${e.criteria} criteria`;
+      return `The AI checked ${e.bidders} bids against ${e.criteria} criteria${usedAi(e)}`;
     case "finding":
       return `${title(e.criterion)}: ${STATUS_LABEL[AS_STATUS[e.status]]}. ${
         e.status === e.suggested

@@ -44,7 +44,7 @@ class Store:
         with self.lock:
             project = json.loads((self.folder(pid) / "project.json").read_text(encoding="utf-8"))
         # Tenders saved before the chair's approval was added
-        return {"submitted": None, "opened": project["technical_done"], **project}
+        return {"ai": "openai", "submitted": None, "opened": project["technical_done"], **project}
 
     def change(self, pid: str):
         return _Change(self, pid)
@@ -63,6 +63,7 @@ class Store:
             "name": name,
             "created": now(),
             "files": [],
+            "ai": "openai",
             "tender_source": None,
             "scoring": None,
             "criteria": [],

@@ -23,6 +23,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Phase 1 specifications in `docs/`, with a plain-language primer.
 - Project brief, agent guidance, task list and repository tooling (Phase 0).
 
+- Choice of AI for uploaded tenders: OpenAI, an open source model at a hosting company, or one on this computer (Ollama).
+
 ### Changed (uploads)
 
 - Uploaded tenders now look and work like the samples: same menu, guide, results table, evidence screen and wording.
@@ -31,6 +33,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 ### Fixed (uploads)
 
 - Fewer false alarms: a document that is only mentioned, a code misread from a scan, and a guarantee period judged without the due date.
+- Marks and the due date in very long tenders are now read to the last page.
+- The spending limit now also works for a model whose price is not known.
 - Opened price files are checked for totals that do not agree.
 
 - A tender with very large drawings took over half an hour to read and looked stuck. Drawings are now read at a sensible size, pages are shared between workers, and progress counts pages.

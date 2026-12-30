@@ -90,6 +90,7 @@ npm run lint && npm run typecheck && npm run format:check
 - `tests/stand_in.py` replaces the AI, so tests are free. AI steps cost money: only the user starts them, or approves each run.
 - Prices: never sent to the AI, and served only for bidders a person marked as qualified.
 - `upload/mail.py` sends real email with the AgentMail key in `.env`. Tests use a stand-in. Never send to an address the user did not give.
+- `upload/choices.py` holds the three choices of AI. The local one must never cut a text silently or reach another computer.
 - Prompts are in `upload/reader.py`. Do not tune them on tenders used for reporting without recording it.
 
 ## Architecture

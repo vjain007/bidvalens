@@ -62,9 +62,9 @@ The lowest price wins, with legal preferences for small firms and local supplier
 
 ### 4. Test your own tender
 
-Open the **Your own tender** tab as the officer. Name the tender, then add its documents and one zip for each bidder. From there the screens are the same as in the samples: check the results, send the report, then sign in as the chair to approve it and open the prices. Uploaded tenders are not ranked. This needs an OpenAI key (see below). The app shows the expected cost and the spending limit before each AI step.
+Open the **Your own tender** tab as the officer. Name the tender, then add its documents and one zip for each bidder. From there the screens are the same as in the samples: check the results, send the report, then sign in as the chair to approve it and open the prices. Uploaded tenders are not ranked. Choose which AI reads it; each choice needs a short setup (see below). The app shows the expected cost and the spending limit before each AI step.
 
-**Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI.
+**Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI or the hosting company you chose. Only the local AI sends nothing.
 
 ### 5. See the time saved
 
@@ -76,7 +76,9 @@ Copy `.env.example` to `.env` and fill in what you need. Never share or commit `
 
 | For | Settings |
 | --- | --- |
-| Reading your own tenders with AI | `MODEL_PROVIDER=openai_compatible`, `OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1`, `OPENAI_COMPATIBLE_API_KEY`, `OPENAI_COMPATIBLE_MODEL` |
+| Reading your own tenders with OpenAI | `MODEL_PROVIDER=openai_compatible`, `OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1`, `OPENAI_COMPATIBLE_API_KEY`, `OPENAI_COMPATIBLE_MODEL` |
+| Reading them with an open source model at a hosting company | `OPEN_MODEL_BASE_URL`, `OPEN_MODEL_API_KEY`, `OPEN_MODEL_NAME`, `OPEN_MODEL_PRICES`. The company must accept OpenAI-style requests with a JSON schema |
+| Reading them with an open source model on this computer | Install [Ollama](https://ollama.com), download a model with `ollama pull`, and put its name in `LOCAL_MODEL_NAME` |
 | Sending real clarification emails | `AGENTMAIL_INBOX`, `AGENTMAIL_API_KEY` from [AgentMail](https://agentmail.to) |
 | Reading scanned pages you upload | [Tesseract](https://github.com/tesseract-ocr/tesseract), with the `eng` and `hin` language files in `%LOCALAPPDATA%\bidvalens\tessdata` |
 

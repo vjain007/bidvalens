@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
-import { dollars, limitFor, type FileRole, type UploadFile } from "@/lib/upload";
+import { AI, limitFor, type FileRole, type UploadFile } from "@/lib/upload";
+import { ChooseAi, Sending } from "./ai";
 import type { StepProps } from "./page";
 
 const size = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toFixed(1)} MB`);
@@ -84,6 +85,7 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
           </div>
         </section>
       </div>
+      {readable && <ChooseAi project={project} act={act} busy={busy} />}
       {sending && <p role="status">Adding {sending}…</p>}
 
       {project.files.length > 0 && (
@@ -108,8 +110,11 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
                   {project.criteria.length ? "Suggest the criteria again" : "Suggest the criteria"}
                 </button>
                 <p className="max-w-3xl text-muted">
-                  Sends the text of the {tender.length ? "tender" : "form the bids share"} to OpenAI. Expected cost
-                  about {dollars(project.cost.criteria)}; it stops at {dollars(limit)}.
+                  <Sending
+                    project={project}
+                    what={`The text of the ${tender.length ? "tender" : "form the bids share"}`}
+                    cost={project.cost.criteria}
+                  />
                   {project.criteria.length > 0 && " This replaces the current criteria and results."}
                 </p>
               </>
@@ -120,8 +125,10 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
 
       {project.files.some((f) => f.role === "read") && (
         <Notice tone="warn">
-          Files marked “Read” are sent to OpenAI when you run an AI step. Set anything private to “Leave out”, and use
-          only documents you are allowed to share.
+          {project.ai === "local"
+            ? "Files marked “Read” are read by the AI on this computer. "
+            : `Files marked “Read” are sent to ${AI[project.ai].to} when you run an AI step. Use only documents you are allowed to share. `}
+          Set anything private to “Leave out”.
         </Notice>
       )}
 

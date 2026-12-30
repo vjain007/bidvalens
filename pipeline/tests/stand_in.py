@@ -151,5 +151,17 @@ if __name__ == "__main__":
     folder = Path(sys.argv[2])
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "bids.zip").write_bytes(bids_zip())
+    from evaluate import adapter
+
+    adapter.settings = (
+        lambda: {  # the same on every computer: two choices are set up, the local one is not
+            "MODEL_PROVIDER": "openai_compatible",
+            "OPENAI_COMPATIBLE_API_KEY": "none",
+            "OPEN_MODEL_BASE_URL": "https://host.example/v1",
+            "OPEN_MODEL_API_KEY": "none",
+            "OPEN_MODEL_NAME": "open-one",
+            "OPEN_MODEL_PRICES": "0.15, 0.60",
+        }
+    )
     work = Work(Store(folder / "store"), lambda pid, limit: StandIn(), processes=1)
     server.make(work, int(sys.argv[1]), mail=StandInMail()).serve_forever()

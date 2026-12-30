@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from evaluate import adapter, pages
 
-from . import files
+from . import choices, files
 from .mail import Mail
 from .work import Work
 
@@ -138,6 +138,8 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                     return self._reply(
                         200, {"local": True, "ai": live, "mail": mail.inbox if mail.ready else ""}
                     )
+                case ("GET", "ai"):
+                    return self._reply(200, choices.listed())
                 case ("POST", "mail"):
                     body = self._json()
                     return self._reply(
@@ -191,6 +193,8 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                     store.add(pid, query["name"], self._body(MAX_UPLOAD), bidder)
                 case ("POST", "projects", pid, "files", fid):
                     work.set_role(pid, fid, self._json().get("role"))
+                case ("POST", "projects", pid, "ai"):
+                    work.choose(pid, self._json().get("choice"))
                 case ("POST", "projects", pid, "prepare"):
                     work.prepare(pid)
                 case ("POST", "projects", pid, "suggest" | "check" as step):
