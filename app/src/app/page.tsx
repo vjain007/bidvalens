@@ -8,40 +8,14 @@ import { position, stepsOf } from "@/lib/guide";
 import { progress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
-const HOW = [
-  ["The AI reads", "It finds the facts in each bid and marks where they are on the page."],
-  ["The code calculates", "Every sum, limit and ranking is worked out by fixed rules, never by the AI."],
-  [
-    "People decide",
-    "Nobody is passed or rejected until a named person says so. The log keeps every decision and its reason.",
-  ],
-];
-
 export default function Tenders() {
   const { tenders, choose, role } = useStore();
   const router = useRouter();
   return (
     <Page
       title="Choose a tender to start"
-      intro="A government refinery is buying two things. Companies have sent bids, and you are on the committee that checks them. Every screen tells you what to do next. New here? Start with the energy audit, which has only 6 bids."
+      intro="A government refinery is buying two things. Companies have sent bids, and you are on the committee that checks them. Every screen tells you what to do next. New here? Start with the valves, which has the fewest steps."
     >
-      <ul className="grid gap-3 md:grid-cols-3">
-        {HOW.map(([title, text]) => (
-          <li key={title} className="border-l-4 border-brand pl-3">
-            <strong>{title}.</strong> {text}
-          </li>
-        ))}
-      </ul>
-      {role === "officer" && (
-        <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
-          <p>
-            <strong>Have your own tender?</strong> Add its documents and the bids, and check them the same way.
-          </p>
-          <Link href="/upload/" className="btn">
-            Test your own tender
-          </Link>
-        </section>
-      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {tenders.map(({ id: tid, bundle, state, started }) => {
           const { tender: t, bids } = bundle;
@@ -50,9 +24,22 @@ export default function Tenders() {
           const at = position(bundle, state);
           return (
             <section key={tid} className="card flex flex-col p-5" aria-labelledby={tid}>
-              <h2 id={tid} className="text-lg font-bold">
-                {t.title}
-              </h2>
+              <div className="flex items-start justify-between gap-4">
+                {" "}
+                <h2 id={tid} className="text-lg font-bold">
+                  {t.title}
+                </h2>
+                <button
+                  className="btn-main shrink-0 px-6"
+                  aria-label={`${started ? "Continue" : "Start"}: ${t.about.short}`}
+                  onClick={() => {
+                    choose(tid);
+                    router.push(steps[at].href);
+                  }}
+                >
+                  {started ? "Continue" : "Start"}
+                </button>
+              </div>{" "}
               <p className="text-muted">
                 {t.number}. {t.buyer.name}
               </p>
@@ -92,22 +79,20 @@ export default function Tenders() {
                   </li>
                 ))}
               </ol>
-              <div className="mt-auto pt-5">
-                <button
-                  className="btn-main"
-                  aria-label={`${started ? "Continue" : "Start"}: ${t.about.short}`}
-                  onClick={() => {
-                    choose(tid);
-                    router.push(steps[at].href);
-                  }}
-                >
-                  {started ? "Continue" : "Start"}
-                </button>
-              </div>
             </section>
           );
         })}
       </div>
+      {role === "officer" && (
+        <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <p>
+            <strong>Have your own tender?</strong> Add its documents and the bids, and check them the same way.
+          </p>
+          <Link href="/upload/" className="btn">
+            Test your own tender
+          </Link>
+        </section>
+      )}
       <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
           <h2 className="font-bold">How much time does this save?</h2>

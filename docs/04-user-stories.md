@@ -294,3 +294,4 @@ As a visitor who knows nothing about tenders, I want to try a few checks and mov
 4. **Given** the guide is scrolled out of sight, **then** the next step stays at the bottom of the screen.
 5. **Given** an uploaded tender, **then** nothing can be filled in for me.
 6. **Given** a new browser tab, **then** both samples are at step 1 and the sign-in points to the evaluation officer. A refresh keeps my work.
+7. **Given** my first visit, **then** one screen explains what the software does, how it works, what I will do and how to find my way. I can open it again without losing work.

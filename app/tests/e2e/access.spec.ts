@@ -5,6 +5,7 @@ const menu = (page: import("@playwright/test").Page) => page.getByRole("navigati
 
 test("US-33: nothing shows before sign-in, and each role gets its own screens", async ({ page }) => {
   await page.goto("/matrix/");
+  await page.getByRole("button", { name: "Start the demo", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.locator("input")).toHaveCount(0); // never ask for a password
   await expect(page.getByText("Indrovalt")).toHaveCount(0);

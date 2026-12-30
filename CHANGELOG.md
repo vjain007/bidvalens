@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
+- Introduction before sign-in: what the software does, how it works and how to use the demo.
 - Sample tenders can be finished by a newcomer: two checks to try, then one button fills in the rest as marked samples. The next step stays in sight while scrolling.
 - Time saved page: officer hours saved, and their worth in rupees, on each sample and uploaded tender, with editable assumptions.
 - README with setup and user steps, and `setup.cmd` for a new computer.

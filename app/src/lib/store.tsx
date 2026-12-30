@@ -10,6 +10,7 @@ export type TenderId = (typeof TENDERS)[number];
 
 const CHOSEN = "bidvalens:tender";
 const USER = "bidvalens:user";
+const WELCOMED = "bidvalens:welcomed";
 const saved = (id: TenderId) => `bidvalens:${id}:v1`;
 
 interface Saved {
@@ -50,6 +51,7 @@ function keep(name: string, value: unknown) {
 const read = (id: TenderId) => recall(saved(id), EMPTY, (text) => ({ ...EMPTY, ...JSON.parse(text) }) as Saved);
 const readChosen = () => recall<TenderId>(CHOSEN, "T1", (text) => TENDERS.find((t) => t === text) ?? "T1");
 
+const readWelcomed = () => recall<string>(WELCOMED, "", (text) => text);
 const readUser = () => recall<string>(USER, "", (text) => text);
 const personOf = (id: string) => PEOPLE.find((p) => p.id === id) ?? null;
 /** Someone who is not signed in has the fewest rights. */
@@ -108,6 +110,9 @@ interface Store {
   /** The role the next step needs, so that the sign-in screen can point to it. */
   wanted: Role | null;
   signIn: (person: string) => void;
+  /** Whether the introduction has been read in this tab. */
+  welcomed: boolean;
+  setWelcomed: (read: boolean) => void;
   signOut: (wanted?: Role) => void;
   prices: Record<string, Price | null>;
   act: (action: Action) => string | null;
@@ -166,6 +171,7 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
   const logs = { T1: first.log, T2: second.log };
   const person = personOf(useSyncExternalStore(subscribe, readUser, () => ""));
   const role = person?.role ?? "auditor";
+  const welcomed = !!useSyncExternalStore(subscribe, readWelcomed, () => "");
   const [wanted, setWanted] = useState<Role | null>(null);
   const { log } = id === "T1" ? first : second;
   const bundle = bundles[id];
@@ -220,6 +226,8 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
     person,
     role,
     wanted,
+    welcomed,
+    setWelcomed: (read) => keep(WELCOMED, read ? "yes" : ""),
     signIn: (next) => {
       setWanted(null);
       keep(USER, next);
@@ -241,6 +249,7 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
       setWanted(null);
       for (const t of TENDERS) keep(saved(t), EMPTY);
       keep(CHOSEN, "T1");
+      keep(WELCOMED, "");
       keep(USER, "");
     },
     finding: (bid, criterion) => findingOf(bundle, state, bid, criterion, replies),

@@ -94,6 +94,8 @@ test("US-39: every new visitor starts at step 1 as the evaluation officer", asyn
   await expect(page.getByTestId("person")).toContainText("Committee chair"); // a refresh loses nothing
 
   const fresh = async (p: Page) => {
+    await expect(p.getByRole("heading", { name: "How it works" })).toBeVisible();
+    await p.getByRole("button", { name: "Start the demo", exact: true }).click();
     await press(p, "Continue with single sign-on");
     await p
       .getByRole("button", { name: /^Sign in as / })
@@ -114,6 +116,9 @@ test("US-39: every new visitor starts at step 1 as the evaluation officer", asyn
 
   await press(page, "Start: Valves");
   await press(page, "Confirm all criteria");
+  await press(page, "How it works");
+  await press(page, "Back to the demo");
+  await expect(now(page)).toContainText("clear results together"); // reading it again loses nothing
   await press(page, "Sign out");
   await press(page, "Start the demo from the beginning");
   await page.goto("/");

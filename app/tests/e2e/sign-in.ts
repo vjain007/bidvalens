@@ -7,6 +7,9 @@ export async function signIn(page: Page, role: keyof typeof NAMES, address?: str
   if (address) await page.goto(address);
   const out = page.getByRole("button", { name: "Sign out" });
   const start = page.getByRole("button", { name: "Continue with single sign-on" });
+  const welcome = page.getByRole("button", { name: "Start the demo", exact: true });
+  await out.or(start).or(welcome).waitFor();
+  if (await welcome.isVisible()) await welcome.click();
   await out.or(start).waitFor();
   if (await out.isVisible()) await out.click();
   await start.click();

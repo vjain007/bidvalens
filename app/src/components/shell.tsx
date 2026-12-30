@@ -7,6 +7,7 @@ import { Guide } from "@/components/guide";
 import { MailWatch } from "@/components/mail";
 import { Menu, MENU_PLACE } from "@/components/menu";
 import { SignIn } from "@/components/sign-in";
+import { Welcome } from "@/components/welcome";
 import { mayOpen, SCREENS } from "@/lib/access";
 import { Notice } from "@/components/ui";
 import { finishReview } from "@/lib/demo";
@@ -48,6 +49,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     router.push(shared ? path : "/matrix/");
   }
 
+  if (!user.welcomed) return <Welcome back={!!person} onStart={() => user.setWelcomed(true)} />;
   if (!person)
     return (
       <SignIn
@@ -111,6 +113,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
+            <button
+              onClick={() => user.setWelcomed(false)}
+              className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
+            >
+              How it works
+            </button>
             {inTender && (
               <>
                 <button
