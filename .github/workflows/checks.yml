@@ -37,7 +37,7 @@ jobs:
       - name: Accuracy has not dropped, and every story has a test
         shell: bash
         run: |
-          uv run --project pipeline --directory pipeline python -m evals.quality --check
+          uv run --directory pipeline python -m evals.quality --check
           uv run --project pipeline python tools/traceability.py --check
       - name: App style and unit tests
         shell: bash
