@@ -4,6 +4,8 @@ A working prototype of AI-assisted tender evaluation for Indian public-sector bu
 
 When a government buyer asks for bids, officers may read hundreds of pages to find out who qualifies. BidVaLens reads the bids, checks them against the published rules and shows the exact place each finding came from. **The AI reads, ordinary code calculates, and a person decides.**
 
+**[Try the live demo](https://bidvalens.netlify.app/)**. It needs no account and nothing to install. The online copy has the two sample tenders. Uploading your own tender works only on your own computer.
+
 > Concept prototype. Every company, person, document and number in the sample tenders is invented. It is not a product, and its results are not legal or procurement advice.
 
 ## What it looks like
