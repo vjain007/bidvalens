@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phases 1 to 5 are done and on `main`.** Phase 6 (AI quality page) is next. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers.
+**All phases are built.** Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions.
 
@@ -27,6 +27,9 @@ uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # 
 (cd pipeline && uv run python -m evaluate --bids B03 --reader ai)  # read bids; --reader baseline uses no AI; --budget caps US dollars
 (cd pipeline && uv run python -m evaluate.prices)                 # read prices of bidders who can still qualify
 (cd pipeline && uv run python -m evals --split tuning)            # mark results against labels
+(cd pipeline && uv run python -m evals.quality)                   # refresh the accuracy page's summary (--check in CI)
+python tools/traceability.py                                      # refresh docs/15-traceability.md after changing tests
+(cd app && node scripts/walkthrough.mjs)                          # remake the video and picture guide (demo must be running)
 python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
 

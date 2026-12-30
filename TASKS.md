@@ -50,7 +50,7 @@ Working plan for BidVaLens. Details for each phase are in the owner's brief, whi
 - [x] Screens 1–4: tenders, setup, intake, matrix
 - [x] Screen 5: finding review with highlighted evidence
 - [x] Screens 6–8: clarifications, report and price bids, defensibility record and audit log
-- [ ] **Gate:** T1 end to end. A usable demo exists here.
+- [x] **Gate:** T1 end to end. A usable demo exists here.
 
 ## Phase 4b: Upload your own tender (local only)
 
@@ -61,7 +61,7 @@ Working plan for BidVaLens. Details for each phase are in the owner's brief, whi
 - [x] Three fixes, and a second real tender with 7 bids (24 of 49 weaknesses before the fixes, 20 after)
 - [x] Limit the ticked-agreement rule to terms, recognise more headings, flag "no experience"
 - [ ] Rerun both tenders to measure those changes (needs approval of the cost)
-- [ ] **Gate**
+- [x] **Gate**
 
 ## Phase 4c: Energy audit tender (QCBS) and guidance
 
@@ -72,7 +72,7 @@ Working plan for BidVaLens. Details for each phase are in the owner's brief, whi
 - [x] App: guidance on every screen, both tenders
 - [x] AI reading of the 6 bids: 24 of 24 on the first run, $0.016
 - [x] Owner's feedback: sign-in by role (US-33), security breach (US-34), cited preferences (US-35), own tender on the main screen (US-36)
-- [ ] **Gate**
+- [x] **Gate**
 
 Parked: private test on a real Indian tender.
 
@@ -80,18 +80,19 @@ Parked: private test on a real Indian tender.
 
 - [x] Savings by tender with unit tests and editable assumptions (replaces the ROI simulator, D54)
 - [x] README and `setup.cmd` for a new user (brought forward from Phase 7)
-- [ ] **Gate**
+- [x] **Gate**
 
 ## Phase 6: Quality (`v0.6.0`)
 
-- [ ] Metrics, calibration, edge-case breakdown, error browser
-- [ ] Regression thresholds in CI; Playwright officer flow; traceability matrix
+- [x] Accuracy page: metrics, confidence, difficult cases, every mistake
+- [x] Regression check, automatic tests on GitHub, story-to-test table (first GitHub run pending)
 - [ ] **Gate**
 
 ## Phase 7: Polish and deploy (`v1.0.0`)
 
-- [ ] Guided tour, "How this was built", demo script, one-pager, case study
-- [ ] Deploy, README, scan for real names, release
+- [x] "How this was built", demo script, one-pager, case study, video, picture guide
+- [x] README for a first-time reader; setup tested from a clean copy; real-name scan
+- [ ] Publish the update and release `v1.0.0`
 
 ## Questions for the owner
 
@@ -110,7 +111,7 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 ### Can wait
 
 6. **What is public?** The owner's brief stays private.
-7. **Hosting:** Vercel or Netlify? *Suggestion: Vercel, since the app is Next.js.*
+7. **Hosting:** Done: Netlify, uploaded by hand.
 8. **Profile link** for the README author section.
 
 ## Owner setup
@@ -118,5 +119,5 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 Only what was not found on this computer. If something is already installed, give its path instead of reinstalling it.
 
 - [ ] GitHub CLI: `winget install GitHub.cli`, then `gh auth login` (before the first push)
-- [ ] Tesseract with Hindi language data (before Phase 3)
-- [ ] Node 24 or 22.13+ (before Phase 4); the installed 23.3 is not supported by ESLint 10
+- [x] Tesseract with Hindi language data (before Phase 3)
+- [x] Node 24 or 22.13+ (before Phase 4); the installed 23.3 is not supported by ESLint 10
