@@ -1,10 +1,14 @@
 # BidVaLens
 
+[![Checks](https://github.com/vjain007/bidvalens/actions/workflows/checks.yml/badge.svg)](https://github.com/vjain007/bidvalens/actions/workflows/checks.yml)
+
 A working prototype of AI-assisted tender evaluation for Indian public-sector buyers.
 
 When a government buyer asks for bids, officers may read hundreds of pages to find out who qualifies. BidVaLens reads the bids, checks them against the published rules and shows the exact place each finding came from. **The AI reads, ordinary code calculates, and a person decides.**
 
 **[Try the live demo](https://bidvalens-879321992143.asia-south1.run.app/)**. It needs no account and nothing to install. The online copy has the two sample tenders. Uploading your own tender online needs an invite code.
+
+Short of time? Watch the [two-minute video](https://bidvalens.netlify.app/guide/walkthrough.mp4), or read the [one-page summary](docs/one-pager.md), the [picture guide](app/public/guide/picture-guide.pdf) or the [case study](docs/case-study.md).
 
 > Concept prototype. Every company, person, document and number in the sample tenders is invented. It is not a product, and its results are not legal or procurement advice.
 
@@ -108,7 +112,15 @@ To test email, open **Clarifications**, type an address you can open, press **Se
 
 ## How accurate is it?
 
-On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks it decided (175 of 178), and it wrongly passed none. It sent 7.3% of all checks to a person. **This does not predict accuracy on real bids**, which vary far more. The mistakes and limits are in the [accuracy report](docs/13-accuracy-report.md).
+On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks it decided (175 of 178), and it wrongly passed none. It sent 7.3% of all checks to a person.
+
+| First run, settings fixed beforehand | AI | Simple program, no AI |
+| --- | --- | --- |
+| Right when it decided | 175 of 178 | 150 of 151 |
+| Bidders wrongly passed | 0 | 0 |
+| Left to a person | 14 of 192 | 41 of 192 |
+
+Two of the eight rules missed the 95% target. **This does not predict accuracy on real bids**, which vary far more. The app's **AI accuracy** page shows every mistake. The full method is in the [accuracy report](docs/13-accuracy-report.md).
 
 ## Limits
 
@@ -126,6 +138,17 @@ On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks
 | The page does not open | Check that the black window is still open. Another program may be using port 4173 |
 | You want a clean start for a new visitor | Open the address in a new tab, or **Demo controls**, then **Start over for a new visitor**. Closing the tab clears the sample tenders, not your uploads |
 
+## What this project shows
+
+| Product skill | Where to look |
+| --- | --- |
+| Finding and framing the problem | [Discovery](docs/01-problem-and-discovery.md), [personas](docs/02-personas-and-jtbd.md) |
+| Requirements and scope | [Requirements](docs/03-prd.md), [user stories](docs/04-user-stories.md) |
+| Measuring an AI honestly | [Plan](docs/07-evaluation-plan.md), [results](docs/13-accuracy-report.md) |
+| Responsible AI | [Risks and safeguards](docs/09-risks-and-responsible-ai.md) |
+| Trade-offs and changes of mind | [Decision log](docs/decisions.md) |
+| Taking it to market | [Pilot plan](docs/10-pilot-and-gtm.md), [savings model](docs/08-roi-model.md), [roadmap](docs/11-roadmap.md) |
+
 ## For developers
 
 | Folder | What is in it |
@@ -135,4 +158,4 @@ On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks
 | `data/` | Rules for each tender, sample documents, answers and results |
 | `docs/` | Specifications, decisions and sources. Start with the [primer](docs/00-primer.md) |
 
-Commands for tests and development are in [CLAUDE.md](CLAUDE.md). The code is under the [MIT licence](LICENSE); fonts have their own licences beside them.
+[How it fits together](docs/06-architecture.md) has a diagram, and [this table](docs/15-traceability.md) links each user story to its tests. Commands for tests and development are in [CLAUDE.md](CLAUDE.md). The code is under the [MIT licence](LICENSE); fonts have their own licences beside them.

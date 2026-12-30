@@ -43,6 +43,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-37 | Email a clarification for real and see the reply | Should | Officer |
 | US-38 | Choose which AI reads my tender | Local only | Upload: Add files |
 | US-39 | Finish the sample without knowing tenders | Must | Guide |
+| US-40 | See how the product was made | Should | How this was built |
 
 ## Acceptance criteria
 
@@ -295,3 +296,7 @@ As a visitor who knows nothing about tenders, I want to try a few checks and mov
 5. **Given** an uploaded tender, **then** nothing can be filled in for me.
 6. **Given** a new browser tab, **then** both samples are at step 1 and the sign-in points to the evaluation officer. A refresh keeps my work.
 7. **Given** my first visit, **then** one screen explains what the software does, how it works, what I will do and how to find my way. I can open it again without losing work.
+
+### US-40 How this was built
+As a hiring manager, I want to see how the product was made so I can judge the thinking behind it.
+1. **Then** one screen shows each stage from the problem to the pilot plan, with a link to its document.

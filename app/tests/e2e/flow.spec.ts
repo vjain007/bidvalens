@@ -40,6 +40,14 @@ test("US-02, US-05, US-06, US-07: confirm, open evidence, accept, override", asy
   await expect(page.getByRole("button", { name: "Change decision" })).toHaveCount(0);
 });
 
+test("US-03: every bid shows its documents and how hard they were to read", async ({ page }) => {
+  await signIn(page, "officer", "/intake/");
+  await expect(page.getByText("36 bids with 464 documents. All have been read.")).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(36);
+  await page.getByLabel(/Only bids with warnings/).check();
+  await expect(page.locator("tbody tr")).toHaveCount(3);
+});
+
 test("US-04, US-06.3: hidden text is quoted and Hindi evidence is translated", async ({ page }) => {
   await confirmCriteria(page);
   await page.goto("/review/?bid=B19&criterion=C3");
@@ -72,7 +80,7 @@ test("US-09 to US-11: a missing document is supplied, and a new order is refused
   await expect(page.getByText("Nothing has been failed automatically")).toBeVisible();
 });
 
-test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", async ({ page }) => {
+test("US-12 to US-17, US-20, US-35: approve, open prices, compare, record, reset", async ({ page }) => {
   const prices: string[] = [];
   const broken: string[] = [];
   page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/api/status") && broken.push(r.url()));

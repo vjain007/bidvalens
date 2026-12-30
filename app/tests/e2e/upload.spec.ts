@@ -4,7 +4,7 @@ import { signIn } from "./sign-in";
 
 const SHOTS = process.env.SHOTS;
 
-test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points, open the right prices", async ({
+test("US-21 to US-25, US-36: upload bids, confirm criteria, check evidence, give points, open the right prices", async ({
   page,
 }) => {
   const shot = async (name: string) => {

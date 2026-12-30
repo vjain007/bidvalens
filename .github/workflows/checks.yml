@@ -1,0 +1,53 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    # Windows, because setup.cmd is what a new user runs. It needs no keys: the AI's answers are saved.
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      CI: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: astral-sh/setup-uv@v10.4.2
+      - name: Set up as a new user would
+        shell: cmd
+        run: .\setup.cmd
+      - name: Python style and tests
+        shell: bash
+        working-directory: pipeline
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run pytest -q
+      - name: Accuracy has not dropped, and every story has a test
+        shell: bash
+        run: |
+          uv run --project pipeline --directory pipeline python -m evals.quality --check
+          uv run --project pipeline python tools/traceability.py --check
+      - name: App style and unit tests
+        shell: bash
+        working-directory: app
+        run: |
+          npm run lint
+          npm run format:check
+          npm run typecheck
+          npm test
+      - name: Journeys in a real browser
+        shell: bash
+        working-directory: app
+        run: npx playwright test

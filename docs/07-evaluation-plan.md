@@ -57,4 +57,4 @@ A value close to a limit is not uncertain in itself: 98% of the limit is a clear
 
 ## Regression
 
-CI marks the saved results on every pull request and fails below the limits above. Changing a prompt, model or threshold needs a new run and a note in `decisions.md`.
+CI marks the saved first run on every pull request (`python -m evals.quality --check`) and fails if it misses the limits it met then, or if the summary shown in the app is out of date. It makes no AI calls, so it catches changes to the marking and the files, not to a live model. Changing a prompt, model or threshold needs a new run and a note in `decisions.md`.

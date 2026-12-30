@@ -2,6 +2,20 @@ import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { signIn } from "./sign-in";
 
+test("US-39: the first screen offers a video that plays and a picture guide", async ({ page }) => {
+  await page.goto("/");
+  const video = await page.getByRole("link", { name: /Watch it first/ }).getAttribute("href");
+  const guide = await page.getByRole("link", { name: /picture guide/ }).getAttribute("href");
+  expect((await page.request.get(guide!)).headers()["content-type"]).toBe("application/pdf");
+  const length = await page.evaluate(async (src) => {
+    const v = document.createElement("video");
+    v.src = src;
+    await new Promise((done, fail) => ((v.onloadedmetadata = done), (v.onerror = fail)));
+    return v.duration;
+  }, video!);
+  expect(length).toBeGreaterThan(90);
+});
+
 test("US-18: the accuracy page shows the first run, its mistakes and the documents behind them", async ({ page }) => {
   const q = JSON.parse(readFileSync("../data/results/quality.json", "utf8"));
   await signIn(page, "auditor", "/");

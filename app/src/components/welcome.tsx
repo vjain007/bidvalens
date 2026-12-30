@@ -46,7 +46,15 @@ export function Welcome({ back, onStart }: { back: boolean; onStart: () => void 
             <strong>bids</strong>. Officers must then read hundreds of pages to see who meets the rules. BidVaLens does
             the reading, and leaves the decisions to people.
           </p>
-          <div className="mt-5">{start}</div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+            {start}
+            <a className="underline" href="/guide/walkthrough.mp4" target="_blank" rel="noreferrer">
+              Watch it first (2 minutes, no sound)
+            </a>
+            <a className="underline" href="/guide/picture-guide.pdf" target="_blank" rel="noreferrer">
+              One-page picture guide
+            </a>
+          </div>
         </div>
       </header>
       <div className="mx-auto max-w-5xl space-y-7 px-5 py-7">

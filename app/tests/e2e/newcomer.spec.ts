@@ -26,7 +26,7 @@ async function chair(page: Page) {
 }
 
 for (const answer of ["Meets", "Does not meet"])
-  test(`US-39: the valve tender end to end with two decisions of my own (${answer})`, async ({ page }) => {
+  test(`US-08, US-39: the valve tender end to end with two decisions of my own (${answer})`, async ({ page }) => {
     await start(page, "Valves");
     await expect(now(page)).toContainText("Try it, 1 of 2. Ask B01");
     await guide(page).getByRole("link", { name: "Take me there" }).click();
@@ -86,7 +86,7 @@ test("US-39: the next step stays in sight when the guide is scrolled away", asyn
   await expect(bar).toContainText("Try it, 1 of 2");
 });
 
-test("US-39: every new visitor starts at step 1 as the evaluation officer", async ({ page, context }) => {
+test("US-01, US-39: every new visitor starts at step 1 as the evaluation officer", async ({ page, context }) => {
   await signIn(page, "officer", "/setup/");
   await press(page, "Confirm all criteria");
   await signIn(page, "chair");
