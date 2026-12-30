@@ -130,7 +130,7 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
   if (mailed)
     return {
       title: `Wait for the email reply about ${waiting.bid}, ${waiting.name}`,
-      text: `The letter went to ${mailed.to}. Reply to it from there. BidVaLens looks for the reply every 15 seconds.`,
+      text: `The letter went to ${mailed.to}. Open that mailbox and reply. Your answer appears here, usually within a minute.`,
       why: "The reply is shown to you, and you decide what it changes.",
       href: `/clarifications/?bid=${waiting.bid}`,
       role: officer,

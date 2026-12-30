@@ -9,8 +9,9 @@ import json
 import re
 import urllib.error
 import urllib.request
+from datetime import UTC, datetime
 from email.utils import parseaddr
-from urllib.parse import quote
+from urllib.parse import quote, urlencode
 
 from evaluate import adapter
 
@@ -18,8 +19,10 @@ URL = "https://api.agentmail.to/v0/inboxes/"
 ADDRESS = re.compile(r"[^\s@<>,;:\"()\[\]\\]+@[^\s@<>,;:\"()\[\]\\]+\.[A-Za-z]{2,}")
 NOTICE = (
     "THIS IS A TEST from BidVaLens, a demonstration of tender evaluation software. The buyer, the bidder and "
-    "the tender below are invented. Reply to this email and your answer will appear in the demonstration."
+    "the tender below are invented. To see your answer appear in the demonstration, reply to this email, or write "
+    "to {inbox} from this same address with {ref} in the subject."
 )
+REF = re.compile(r"T\d-B\d\d")
 LONGEST = 10_000
 
 
@@ -56,7 +59,7 @@ class Mail:
         except OSError:
             raise ValueError("The email service could not be reached") from None
 
-    def send(self, to: str, subject: str, letter: str) -> dict:
+    def send(self, to: str, subject: str, letter: str, ref: str) -> dict:
         to = to.strip()
         if not self.ready:
             raise ValueError("Email is not set up on this computer")
@@ -64,28 +67,47 @@ class Mail:
             raise ValueError("Type one full email address")
         if not letter.strip() or len(letter) > LONGEST:
             raise ValueError("The letter is empty or too long")
+        if not REF.fullmatch(ref):
+            raise ValueError("Unknown bid")
+        at = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")  # the service refuses +00:00
         subject = " ".join(subject.split())[:200]
         sent = self._call(
             "/messages/send",
-            {"to": [to], "subject": f"[Test] {subject}", "text": f"{NOTICE}\n\n{letter}"},
+            {
+                "to": [to],
+                "subject": f"[Test {ref}] {subject}",
+                "text": f"{NOTICE.format(inbox=self.inbox, ref=ref)}\n\n{letter}",
+            },
         )
-        return {"to": to, "thread": sent["thread_id"]}
+        return {"to": to, "thread": sent["thread_id"], "ref": ref, "at": at, "inbox": self.inbox}
 
-    def reply(self, thread: str) -> dict | None:
-        """The first message in the thread that we did not send, or None."""
+    def reply(self, thread: str, to: str = "", ref: str = "", at: str = "") -> dict | None:
+        """The first message in the thread that we did not send, or a new email about the same letter."""
         if not re.fullmatch(r"[\w-]{1,100}", thread):
             raise ValueError("Unknown email thread")
         for m in self._call(f"/threads/{thread}").get("messages", []):
             sender = parseaddr(m.get("from") or "")[1]
-            if sender.lower() == self.inbox.lower():
-                continue
-            text = (m.get("extracted_text") or m.get("text") or m.get("preview") or "").strip()
-            return {
-                "from": sender,
-                "at": m.get("timestamp") or "",
-                "text": text[:LONGEST],
-                "files": [str(a.get("filename") or "unnamed") for a in m.get("attachments") or []][
-                    :20
-                ],
-            }
+            if sender.lower() != self.inbox.lower():
+                return self._shown(m)
+        return self._new(to, ref, at) if to and REF.fullmatch(ref) and at else None
+
+    def _new(self, to: str, ref: str, at: str) -> dict | None:
+        """A separate email counts only from the address we wrote to, after we wrote, with the letter's code."""
+        query = urlencode(
+            {"from": to, "subject": ref, "after": at, "ascending": "true", "limit": 20}
+        )
+        for m in self._call(f"/messages?{query}").get("messages", []):
+            same = parseaddr(m.get("from") or "")[1].lower() == to.lower()
+            if same and ref.lower() in (m.get("subject") or "").lower():
+                return self._shown(self._call("/messages/" + quote(m["message_id"], safe="")))
         return None
+
+    @staticmethod
+    def _shown(m: dict) -> dict:
+        text = (m.get("extracted_text") or m.get("text") or m.get("preview") or "").strip()
+        return {
+            "from": parseaddr(m.get("from") or "")[1],
+            "at": m.get("timestamp") or "",
+            "text": text[:LONGEST],
+            "files": [str(a.get("filename") or "unnamed") for a in m.get("attachments") or []][:20],
+        }

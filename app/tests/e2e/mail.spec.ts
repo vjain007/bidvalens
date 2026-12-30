@@ -5,9 +5,13 @@ test("US-37: a letter is emailed, and the reply comes back into the app", async 
   await signIn(page, "officer", "http://localhost:4181/setup/");
   await page.getByRole("button", { name: "Confirm all criteria" }).click();
   await page.goto("http://localhost:4181/clarifications/?bid=B07");
-  await page.getByLabel("Email it for real").fill("bidder@example.com");
+  await expect(page.getByText("buyer@example.com")).toBeVisible();
+  await page.getByLabel("Your email address").fill("bidder@example.com");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/m1.png`, fullPage: true });
   await page.getByRole("button", { name: "Send by email" }).click();
   await expect(page.getByText("Emailed to bidder@example.com")).toBeVisible();
+  await expect(page.getByText("T1-B07", { exact: true })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/m2.png`, fullPage: true });
   const look = page.getByRole("button", { name: "Look for the reply now" });
   await look.click();
   await expect(page.getByText("No reply yet")).toBeVisible();
@@ -26,5 +30,5 @@ test("US-37: the public copy offers no real email", async ({ page }) => {
   await page.getByRole("button", { name: "Confirm all criteria" }).click();
   await page.goto("/clarifications/?bid=B07");
   await expect(page.getByRole("button", { name: /^Send, with/ })).toBeVisible();
-  await expect(page.getByLabel("Email it for real")).toHaveCount(0);
+  await expect(page.getByLabel("Your email address")).toHaveCount(0);
 });

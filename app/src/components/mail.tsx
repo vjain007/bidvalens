@@ -6,11 +6,11 @@ import type { EmailReply, SentEmail } from "@/lib/types";
 import { call } from "@/lib/upload";
 import { Notice } from "./ui";
 
-/** Whether this copy can send real email. Only the local program with an AgentMail key can. */
-export function useMail(): boolean {
-  const [ready, setReady] = useState(false);
+/** The buyer's real address, or "" if this copy cannot send. Only the local program with an AgentMail key can. */
+export function useMail(): string {
+  const [ready, setReady] = useState("");
   useEffect(() => {
-    call<{ mail: boolean }>("GET", "status").then(
+    call<{ mail: string }>("GET", "status").then(
       (s) => setReady(s.mail),
       () => {},
     );
@@ -18,16 +18,19 @@ export function useMail(): boolean {
   return ready;
 }
 
-export const sendMail = (to: string, subject: string, letter: string) =>
-  call<SentEmail>("POST", "mail", { to, subject, letter });
+export const sendMail = (to: string, subject: string, letter: string, ref: string) =>
+  call<SentEmail>("POST", "mail", { to, subject, letter, ref });
 
 /** Look for the reply to one bidder's letter, and record it. Returns what to tell the officer. */
 export function useLook() {
   const { act } = useStore();
   return useCallback(
-    async (bid: string, thread: string): Promise<string | null> => {
+    async (bid: string, { thread, to, ref, at }: SentEmail): Promise<string | null> => {
       try {
-        const { reply } = await call<{ reply: EmailReply | null }>("GET", `mail/${encodeURIComponent(thread)}`);
+        const { reply } = await call<{ reply: EmailReply | null }>(
+          "GET",
+          `mail/${encodeURIComponent(thread)}?${new URLSearchParams({ to, ref, at })}`,
+        );
         // The words in an email are not checked evidence, so they never change a finding by themselves.
         return reply
           ? act({ type: "reply_received", bid, updated: [], refused: [], email: reply })
@@ -48,7 +51,7 @@ export function MailWatch() {
   const awaited = Object.entries(state.clarifications).filter(([, c]) => c.status === "waiting" && c.email);
   const any = awaited.length > 0;
   const check = useEffectEvent(async () => {
-    for (const [bid, c] of awaited) if ((await look(bid, c.email!.thread)) === null) setArrived(bid);
+    for (const [bid, c] of awaited) if ((await look(bid, c.email!)) === null) setArrived(bid);
   });
   useEffect(() => {
     if (!any) return;

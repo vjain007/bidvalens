@@ -8,7 +8,7 @@ import { Notice, Page, StatusChip } from "@/components/ui";
 import { day } from "@/lib/format";
 import { changedBy, draftLetter, key, REPLY_DAYS } from "@/lib/logic";
 import { useStore } from "@/lib/store";
-import type { Bid, Criterion, CriterionId } from "@/lib/types";
+import type { Bid, Criterion, CriterionId, SentEmail } from "@/lib/types";
 
 function whyNot(c: Criterion): string {
   switch (c.rule) {
@@ -109,7 +109,8 @@ function OneBid({ bid }: { bid: Bid }) {
   const [picked, setPicked] = useState<CriterionId[]>(allowed);
   const [edited, setEdited] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const canMail = useMail();
+  const inbox = useMail();
+  const ref = `${bundle.tender.id}-${bid.bid}`;
   const look = useLook();
   const [to, setTo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -131,7 +132,7 @@ function OneBid({ bid }: { bid: Bid }) {
     setBusy(true);
     setMessage(null);
     try {
-      const email = await sendMail(to, `Clarification on tender ${bundle.tender.number}, bid ${bid.bid}`, letter);
+      const email = await sendMail(to, `Clarification on tender ${bundle.tender.number}, bid ${bid.bid}`, letter, ref);
       setMessage(act({ ...action, email }));
     } catch (problem) {
       setMessage((problem as Error).message);
@@ -140,9 +141,9 @@ function OneBid({ bid }: { bid: Bid }) {
     }
   }
 
-  async function lookNow(thread: string) {
+  async function lookNow(email: SentEmail) {
     setBusy(true);
-    setMessage(await look(bid.bid, thread));
+    setMessage(await look(bid.bid, email));
     setBusy(false);
   }
 
@@ -210,13 +211,17 @@ function OneBid({ bid }: { bid: Bid }) {
               {sent.email && (
                 <div className="space-y-2">
                   <p>
-                    Emailed to <strong>{sent.email.to}</strong>. Reply from there. This page looks for the reply every
-                    15 seconds.
+                    Emailed to <strong>{sent.email.to}</strong>. Now open that mailbox and{" "}
+                    <strong>reply to the letter</strong>. Check the spam folder if you can&apos;t see it.
+                  </p>
+                  <p>
+                    You can also write a new email from that address to <strong>{sent.email.inbox}</strong>, with{" "}
+                    <strong>{sent.email.ref}</strong> in the subject. This page looks for your answer every 15 seconds.
                   </p>
                   <button
                     className="btn-main"
                     disabled={busy || !!can({ type: "reply_received", bid: bid.bid, updated: [], refused: [] })}
-                    onClick={() => lookNow(sent.email!.thread)}
+                    onClick={() => lookNow(sent.email!)}
                   >
                     {busy ? "Looking…" : "Look for the reply now"}
                   </button>
@@ -306,21 +311,33 @@ function OneBid({ bid }: { bid: Bid }) {
                 value={letter}
                 onChange={(e) => setEdited(e.target.value)}
               />
-              {canMail && (
-                <label className="block max-w-xl">
-                  <strong>Email it for real (optional)</strong>
-                  <input
-                    type="email"
-                    className="field mt-1 block w-full"
-                    placeholder="Your own address, or a tester's"
-                    value={to}
-                    disabled={!!blocked || busy}
-                    onChange={(e) => setTo(e.target.value)}
-                  />
-                  <span className="mt-1 block text-xs text-muted">
-                    Goes to this address only, marked as a test. Leave it empty to simulate the letter and the reply.
-                  </span>
-                </label>
+              {inbox && (
+                <section aria-label="Test real email" className="rounded border border-brand/30 bg-brand-soft p-4">
+                  <h3 className="font-semibold">Want to check that email really works?</h3>
+                  <ol className="mt-1 list-inside list-decimal space-y-0.5">
+                    <li>Type your own email address, or a test address you can open.</li>
+                    <li>Press “Send by email”. The letter arrives there, marked as a test.</li>
+                    <li>Reply to it. Your reply appears on this page, usually within a minute.</li>
+                  </ol>
+                  <label className="mt-3 block max-w-xl font-semibold">
+                    Your email address (optional)
+                    <input
+                      type="email"
+                      className="field mt-1 block w-full font-normal"
+                      placeholder="name@example.com"
+                      value={to}
+                      disabled={!!blocked || busy}
+                      onChange={(e) => setTo(e.target.value)}
+                    />
+                  </label>
+                  <p className="mt-2">
+                    The letter comes from, and replies go to, {bundle.tender.buyer.name}&apos;s address:{" "}
+                    <strong>{inbox}</strong>
+                  </p>
+                  <p className="mt-1 text-xs text-muted">
+                    Leave the box empty to simulate the letter and the reply instead.
+                  </p>
+                </section>
               )}
               <button className="btn-main" data-guide="send" disabled={!!blocked || busy} onClick={send}>
                 {busy ? "Sending…" : `Send${to.trim() ? " by email" : ""}, with ${REPLY_DAYS} days to reply`}

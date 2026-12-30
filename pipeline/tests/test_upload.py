@@ -3,6 +3,7 @@
 import http.client
 import io
 import json
+import re
 import threading
 import zipfile
 
@@ -312,9 +313,11 @@ def test_email_goes_to_one_typed_address_and_reads_only_the_other_side(monkeypat
     monkeypatch.setattr(mail, "_call", call)
     for bad in ("", "nobody", "a@b.com, c@d.com", "a@b.com\nBcc: c@d.com", "A <a@b.com>"):
         with pytest.raises(ValueError):
-            mail.send(bad, "s", "letter")
+            mail.send(bad, "s", "letter", "T1-B07")
     assert not calls
-    assert mail.send(" a@b.com ", "Tender\nBcc: x", "letter") == {"to": "a@b.com", "thread": "t-1"}
+    out = mail.send(" a@b.com ", "Tender\nBcc: x", "letter", "T1-B07")
+    assert (out["to"], out["thread"], out["ref"]) == ("a@b.com", "t-1", "T1-B07")
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", out["at"])
     sent = calls[0][1]
     assert sent["to"] == ["a@b.com"] and "\n" not in sent["subject"]
     assert sent["text"].startswith("THIS IS A TEST") and sent["text"].endswith("letter")
@@ -331,3 +334,21 @@ def test_email_goes_to_one_typed_address_and_reads_only_the_other_side(monkeypat
     assert mail.reply("t-1") == {"from": "a@b.com", "at": "", "text": "Yes", "files": ["x.pdf"]}
     with pytest.raises(ValueError):
         mail.reply("../../messages")
+
+    # A new email counts only from the same address, with the letter's code in its subject
+    messages[:] = [
+        {"from": "c@d.com", "subject": "T1-B07", "message_id": "<1>"},
+        {"from": "a@b.com", "subject": "Hello", "message_id": "<2>"},
+    ]
+    monkeypatch.setattr(
+        mail,
+        "_call",
+        lambda path, body=None: (
+            {"messages": [] if path.startswith("/threads") else messages}
+            if "?" in path or path.startswith("/threads")
+            else {"from": "a@b.com", "text": path}
+        ),
+    )
+    assert mail.reply("t-1", "a@b.com", "T1-B07", "now") is None
+    messages.append({"from": "a@b.com", "subject": "Re t1-b07", "message_id": "<3@x>"})
+    assert mail.reply("t-1", "a@b.com", "T1-B07", "now")["text"] == "/messages/%3C3%40x%3E"

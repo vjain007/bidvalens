@@ -171,6 +171,11 @@ export interface Decision {
 export interface SentEmail {
   to: string;
   thread: string;
+  /** The code that ties a new email to this letter, such as T1-B07. */
+  ref: string;
+  at: string;
+  /** The buyer's address, which replies go to. */
+  inbox: string;
 }
 export interface EmailReply {
   from: string;

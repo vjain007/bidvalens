@@ -133,14 +133,23 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                     live = s.get("MODEL_PROVIDER") == "openai_compatible" and bool(
                         s.get("OPENAI_COMPATIBLE_API_KEY")
                     )
-                    return self._reply(200, {"local": True, "ai": live, "mail": mail.ready})
+                    return self._reply(
+                        200, {"local": True, "ai": live, "mail": mail.inbox if mail.ready else ""}
+                    )
                 case ("POST", "mail"):
                     body = self._json()
                     return self._reply(
-                        200, mail.send(str(body["to"]), str(body["subject"]), str(body["letter"]))
+                        200, mail.send(*(str(body[k]) for k in ("to", "subject", "letter", "ref")))
                     )
                 case ("GET", "mail", thread):
-                    return self._reply(200, {"reply": mail.reply(thread)})
+                    return self._reply(
+                        200,
+                        {
+                            "reply": mail.reply(
+                                thread, *(query.get(k, "") for k in ("to", "ref", "at"))
+                            )
+                        },
+                    )
                 case ("GET", "projects"):
                     return self._reply(
                         200,

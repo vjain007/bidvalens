@@ -122,14 +122,15 @@ class StandInMail:
     """Sends nothing. The bidder's answer is there the second time someone looks."""
 
     ready = True
+    inbox = "buyer@example.com"
 
     def __init__(self):
         self.looks = 0
 
-    def send(self, to, subject, letter):
-        return {"to": to, "thread": "thread-1"}
+    def send(self, to, subject, letter, ref):
+        return {"to": to, "thread": "thread-1", "ref": ref, "at": "now", "inbox": self.inbox}
 
-    def reply(self, thread):
+    def reply(self, thread, *_):
         self.looks += 1
         if self.looks < 2:
             return None

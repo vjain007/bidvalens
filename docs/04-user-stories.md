@@ -264,3 +264,4 @@ As an officer, I want to email a clarification to an address I choose so I can t
 3. **When** a reply arrives, **then** the app shows its text and lists its attachments by name, and the log records it.
 4. **Then** a reply never changes a finding by itself. The officer decides.
 5. **Given** the public copy, **then** no real email is offered.
+6. **Then** the screen explains how to test it and shows the buyer's address. A new email to that address counts if it comes from the same person and carries the letter's code.
