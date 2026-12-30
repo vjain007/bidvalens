@@ -8,6 +8,27 @@ import { position, stepsOf } from "@/lib/guide";
 import { progress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
+const MORE = [
+  {
+    href: "/accuracy/",
+    title: "How accurate is the AI?",
+    text: "Its score on bids it had not seen, and every mistake it made.",
+    link: "See the accuracy",
+  },
+  {
+    href: "/benefits/",
+    title: "How much time does this save?",
+    text: "The officer hours saved on each tender, and what they are worth.",
+    link: "See the time saved",
+  },
+  {
+    href: "/about/",
+    title: "How was this built?",
+    text: "The path from the problem to a plan for a real trial.",
+    link: "See how it was built",
+  },
+];
+
 export default function Tenders() {
   const { tenders, choose, role } = useStore();
   const router = useRouter();
@@ -93,14 +114,16 @@ export default function Tenders() {
           </Link>
         </section>
       )}
-      <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
-        <div>
-          <h2 className="font-bold">How much time does this save?</h2>
-          <p className="text-muted">See the officer hours saved on each tender, and what they are worth.</p>
-        </div>
-        <Link href="/benefits/" className="btn">
-          See the time saved
-        </Link>
+      <section aria-label="More about BidVaLens" className="grid gap-4 md:grid-cols-3">
+        {MORE.map((m) => (
+          <div key={m.href} className="card flex flex-col items-start p-5">
+            <h2 className="font-bold">{m.title}</h2>
+            <p className="mb-3 mt-1 text-muted">{m.text}</p>
+            <Link href={m.href} className="btn mt-auto">
+              {m.link}
+            </Link>
+          </div>
+        ))}
       </section>
     </Page>
   );

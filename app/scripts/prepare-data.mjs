@@ -73,6 +73,11 @@ function prepare(id) {
 
 rmSync(join(app, "public/data"), { recursive: true, force: true });
 for (const id of ["T1", "T2"]) prepare(id);
+// A summary with counts only. The answer key itself stays out of the site.
+save(join(app, "public/data/quality.json"), {
+  ...json(join(data, "results/quality.json")),
+  outside: json(join(data, "results/outside.json")),
+});
 const viewer = createRequire(createRequire(import.meta.url).resolve("react-pdf")).resolve(
   "pdfjs-dist/build/pdf.worker.min.mjs",
 );

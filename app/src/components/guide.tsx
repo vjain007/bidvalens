@@ -46,7 +46,7 @@ export function Guide() {
     }
   }
 
-  if (path === "/" || path === "/benefits") return null; // these screens carry their own introduction
+  if (["/", "/benefits", "/accuracy", "/about"].includes(path)) return null; // these screens carry their own introduction
   return (
     <GuideFrame
       steps={steps}
@@ -81,6 +81,9 @@ export function Guide() {
               </Link>
               <Link className="btn" href="/" onClick={() => choose(other.id)}>
                 Try the other tender: {other.bundle.tender.about.short}
+              </Link>
+              <Link className="btn" href="/accuracy/">
+                How accurate was the AI?
               </Link>
               <Link className="btn" href="/benefits/">
                 See the time saved

@@ -44,7 +44,15 @@ export default function Matrix() {
   return (
     <Page
       title="Evaluation"
-      intro="Light labels are suggestions from reading the documents. Solid labels are an officer's decisions. Select a cell to see the evidence."
+      intro={
+        <>
+          Light labels are suggestions from reading the documents. Solid labels are an officer&apos;s decisions. Select
+          a cell to see the evidence.{" "}
+          <Link href="/accuracy/" className="text-brand underline">
+            How accurate is this?
+          </Link>
+        </>
+      }
       actions={
         easy.length > 0 && (
           <button

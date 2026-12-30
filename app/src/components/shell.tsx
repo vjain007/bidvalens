@@ -14,6 +14,8 @@ import { finishReview } from "@/lib/demo";
 import { day } from "@/lib/format";
 import { useStore, type TenderId } from "@/lib/store";
 
+const ACROSS = ["/benefits", "/accuracy", "/about"];
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const { id, choose, tenders, bundle, state, reset, run, log, loadReply, ...user } = useStore();
   const { person, role } = user;
@@ -26,8 +28,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
     (href === "/matrix/" && path.startsWith("/review"));
 
   const own = path.startsWith("/upload");
-  /** Time saved covers every tender, so no single tender is open there. */
-  const across = path.startsWith("/benefits");
+  /** These screens cover every tender, so no single tender is open there. */
+  const across = ACROSS.some((p) => path.startsWith(p));
   const inTender = !own && !across;
   const nav = own
     ? [
@@ -35,7 +37,12 @@ export function Shell({ children }: { children: React.ReactNode }) {
         { href: "/", label: "Sample tenders" },
       ]
     : across
-      ? [{ href: "/", label: "Back to the tenders" }]
+      ? [
+          { href: "/", label: "Tenders" },
+          { href: "/accuracy/", label: "AI accuracy" },
+          { href: "/benefits/", label: "Time saved" },
+          { href: "/about/", label: "How this was built" },
+        ]
       : SCREENS.filter(
           (s) => s.roles.includes(role) && (s.href !== "/marks/" || bundle.tender.award.method === "QCBS"),
         );

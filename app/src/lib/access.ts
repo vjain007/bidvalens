@@ -61,6 +61,8 @@ const HIDDEN: typeof SCREENS = [
   { href: "/review/", label: "Evidence", roles: EVERYONE },
   { href: "/upload/", label: "Your own tender", roles: EVERYONE },
   { href: "/benefits/", label: "Time saved", roles: EVERYONE },
+  { href: "/accuracy/", label: "AI accuracy", roles: EVERYONE },
+  { href: "/about/", label: "How this was built", roles: EVERYONE },
 ];
 
 export function mayOpen(role: Role, path: string): boolean {

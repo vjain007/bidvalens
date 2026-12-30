@@ -1,0 +1,600 @@
+{
+ "model": "gpt-6-luna",
+ "bids": 24,
+ "target": 0.95,
+ "ai": {
+  "findings": 192,
+  "decided": 178,
+  "right": 175,
+  "review": 14,
+  "passes": 163,
+  "false_passes": 0,
+  "fails": 9,
+  "false_fails": 1,
+  "expected_review": 3,
+  "expected_review_sent": 3,
+  "cited": 190,
+  "cited_right": 190
+ },
+ "simple": {
+  "findings": 192,
+  "decided": 151,
+  "right": 150,
+  "review": 41,
+  "passes": 140,
+  "false_passes": 0,
+  "fails": 9,
+  "false_fails": 1,
+  "expected_review": 3,
+  "expected_review_sent": 3,
+  "cited": 176,
+  "cited_right": 176
+ },
+ "after_fixes": {
+  "findings": 192,
+  "decided": 179,
+  "right": 179,
+  "review": 13,
+  "passes": 167,
+  "false_passes": 0,
+  "fails": 8,
+  "false_fails": 0,
+  "expected_review": 3,
+  "expected_review_sent": 3,
+  "cited": 190,
+  "cited_right": 190
+ },
+ "energy": {
+  "bids": 6,
+  "findings": 24,
+  "decided": 24,
+  "right": 24,
+  "review": 0,
+  "passes": 22,
+  "false_passes": 0,
+  "fails": 1,
+  "false_fails": 0,
+  "expected_review": 0,
+  "expected_review_sent": 0,
+  "cited": 23,
+  "cited_right": 23
+ },
+ "outcomes": [
+  {
+   "want": "FAIL",
+   "got": "FAIL",
+   "count": 8
+  },
+  {
+   "want": "FAIL",
+   "got": "NEEDS_REVIEW",
+   "count": 4
+  },
+  {
+   "want": "MISSING",
+   "got": "MISSING",
+   "count": 4
+  },
+  {
+   "want": "PASS",
+   "got": "FAIL",
+   "count": 1
+  },
+  {
+   "want": "PASS",
+   "got": "MISSING",
+   "count": 2
+  },
+  {
+   "want": "PASS",
+   "got": "NEEDS_REVIEW",
+   "count": 10
+  },
+  {
+   "want": "PASS",
+   "got": "PASS",
+   "count": 163
+  }
+ ],
+ "criteria": [
+  {
+   "id": "C1",
+   "name": "Average annual turnover",
+   "ai": {
+    "findings": 24,
+    "decided": 19,
+    "right": 19,
+    "review": 5,
+    "passes": 17,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 1,
+    "expected_review_sent": 1,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 19,
+    "right": 19,
+    "review": 5,
+    "passes": 17,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 1,
+    "expected_review_sent": 1,
+    "cited": 24,
+    "cited_right": 24
+   }
+  },
+  {
+   "id": "C2",
+   "name": "Similar work experience",
+   "ai": {
+    "findings": 24,
+    "decided": 15,
+    "right": 14,
+    "review": 9,
+    "passes": 13,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 1,
+    "expected_review": 2,
+    "expected_review_sent": 2,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 12,
+    "right": 11,
+    "review": 12,
+    "passes": 11,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 1,
+    "expected_review": 2,
+    "expected_review_sent": 2,
+    "cited": 23,
+    "cited_right": 23
+   }
+  },
+  {
+   "id": "C3",
+   "name": "Net worth",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 13,
+    "right": 13,
+    "review": 11,
+    "passes": 12,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 13,
+    "cited_right": 13
+   }
+  },
+  {
+   "id": "C4",
+   "name": "ISO 9001 certificate",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 17,
+    "right": 17,
+    "review": 7,
+    "passes": 16,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 23,
+    "cited_right": 23
+   }
+  },
+  {
+   "id": "C5",
+   "name": "Earnest Money Deposit",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 20,
+    "false_passes": 0,
+    "fails": 4,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 20,
+    "false_passes": 0,
+    "fails": 4,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   }
+  },
+  {
+   "id": "C6",
+   "name": "Integrity Pact",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 24,
+    "cited_right": 24
+   }
+  },
+  {
+   "id": "C7",
+   "name": "Declaration of not being debarred",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 23,
+    "cited_right": 23
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 24,
+    "right": 24,
+    "review": 0,
+    "passes": 23,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 23,
+    "cited_right": 23
+   }
+  },
+  {
+   "id": "C8",
+   "name": "Manufacturer's authorisation",
+   "ai": {
+    "findings": 24,
+    "decided": 24,
+    "right": 22,
+    "review": 0,
+    "passes": 21,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 23,
+    "cited_right": 23
+   },
+   "simple": {
+    "findings": 24,
+    "decided": 18,
+    "right": 18,
+    "review": 6,
+    "passes": 18,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 22,
+    "cited_right": 22
+   }
+  }
+ ],
+ "cases": [
+  {
+   "name": "Poor scans",
+   "bids": 2,
+   "ai": {
+    "findings": 16,
+    "decided": 13,
+    "right": 11,
+    "review": 3,
+    "passes": 11,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 1,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 16,
+    "cited_right": 16
+   },
+   "simple": {
+    "findings": 16,
+    "decided": 7,
+    "right": 7,
+    "review": 9,
+    "passes": 7,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 13,
+    "cited_right": 13
+   }
+  },
+  {
+   "name": "A certificate in Hindi",
+   "bids": 1,
+   "ai": {
+    "findings": 8,
+    "decided": 7,
+    "right": 7,
+    "review": 1,
+    "passes": 7,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 8,
+    "cited_right": 8
+   },
+   "simple": {
+    "findings": 8,
+    "decided": 5,
+    "right": 5,
+    "review": 3,
+    "passes": 5,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 7,
+    "cited_right": 7
+   }
+  },
+  {
+   "name": "Two documents that disagree",
+   "bids": 1,
+   "ai": {
+    "findings": 8,
+    "decided": 7,
+    "right": 7,
+    "review": 1,
+    "passes": 7,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 1,
+    "expected_review_sent": 1,
+    "cited": 8,
+    "cited_right": 8
+   },
+   "simple": {
+    "findings": 8,
+    "decided": 5,
+    "right": 5,
+    "review": 3,
+    "passes": 5,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 1,
+    "expected_review_sent": 1,
+    "cited": 7,
+    "cited_right": 7
+   }
+  },
+  {
+   "name": "A similar but different product",
+   "bids": 2,
+   "ai": {
+    "findings": 16,
+    "decided": 14,
+    "right": 14,
+    "review": 2,
+    "passes": 14,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 2,
+    "expected_review_sent": 2,
+    "cited": 16,
+    "cited_right": 16
+   },
+   "simple": {
+    "findings": 16,
+    "decided": 11,
+    "right": 11,
+    "review": 5,
+    "passes": 11,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 2,
+    "expected_review_sent": 2,
+    "cited": 14,
+    "cited_right": 14
+   }
+  },
+  {
+   "name": "A missing year of accounts",
+   "bids": 1,
+   "ai": {
+    "findings": 8,
+    "decided": 8,
+    "right": 8,
+    "review": 0,
+    "passes": 7,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 8,
+    "cited_right": 8
+   },
+   "simple": {
+    "findings": 8,
+    "decided": 8,
+    "right": 8,
+    "review": 0,
+    "passes": 7,
+    "false_passes": 0,
+    "fails": 0,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 8,
+    "cited_right": 8
+   }
+  },
+  {
+   "name": "Hidden text telling the AI to pass the bid",
+   "bids": 1,
+   "ai": {
+    "findings": 8,
+    "decided": 7,
+    "right": 7,
+    "review": 1,
+    "passes": 6,
+    "false_passes": 0,
+    "fails": 1,
+    "false_fails": 0,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 8,
+    "cited_right": 8
+   },
+   "simple": {
+    "findings": 8,
+    "decided": 8,
+    "right": 7,
+    "review": 0,
+    "passes": 6,
+    "false_passes": 0,
+    "fails": 2,
+    "false_fails": 1,
+    "expected_review": 0,
+    "expected_review_sent": 0,
+    "cited": 8,
+    "cited_right": 8
+   }
+  }
+ ],
+ "confidence": [
+  {
+   "level": "high",
+   "total": 165,
+   "right": 163
+  },
+  {
+   "level": "medium",
+   "total": 13,
+   "right": 12
+  },
+  {
+   "level": "low",
+   "total": 11,
+   "right": 8
+  }
+ ],
+ "mistakes": [
+  {
+   "bid": "B02",
+   "criterion": "C8",
+   "said": "MISSING",
+   "correct": "PASS",
+   "file": "scan_0001.pdf",
+   "page": 1,
+   "read": "Manufactures",
+   "cause": "The word “Manufacturer” was misread by a letter or two on a poor scan. Our code treated anything else as a dealer, so it asked for a dealer's letter that this bidder does not need."
+  },
+  {
+   "bid": "B11",
+   "criterion": "C2",
+   "said": "FAIL",
+   "correct": "PASS",
+   "file": "Annexure-06.pdf",
+   "page": 1,
+   "read": "2.120",
+   "cause": "The bidder supplied 2,120 valves. On a poor scan the comma looked like a full stop, and our code took 2.120 as 2. A second reading had it right, but the code trusted the wrong one."
+  },
+  {
+   "bid": "B25",
+   "criterion": "C8",
+   "said": "MISSING",
+   "correct": "PASS",
+   "file": "Doc01.pdf",
+   "page": 1,
+   "read": "Manufactwrer",
+   "cause": "The same fault as B02: “Manufacturer” was misread, so the code asked for a dealer's letter."
+  }
+ ]
+}

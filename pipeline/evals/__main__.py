@@ -20,6 +20,10 @@ def pairs(tender, reader, split):
             yield label, json.loads(result.read_text(encoding="utf-8"))
 
 
+def load_label(tender, bid):
+    return json.loads((ROOT / "data/labels" / tender / f"{bid}.json").read_text(encoding="utf-8"))
+
+
 def mark(tender, reader, split):
     rows = []
     for label, result in pairs(tender, reader, split):
@@ -36,6 +40,7 @@ def mark(tender, reader, split):
                     "got": got["status"],
                     "suggested": got["suggested"],
                     "score": got["score"],
+                    "confidence": got["confidence"],
                     "reason": got["reason"],
                     "review_expected": want["review_expected"],
                     "evidence_ok": cited <= pages if cited and pages else None,
