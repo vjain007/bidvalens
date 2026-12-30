@@ -26,8 +26,8 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-20 | Reset the demo | Must | All |
 | US-21 | Upload a tender and its bids | Local only | Upload: Files |
 | US-22 | Confirm criteria the AI suggests for any tender | Local only | Upload: Criteria |
-| US-23 | See each bidder's answer with its page | Local only | Upload: Results |
-| US-24 | Give points and say who qualifies | Local only | Upload: Points |
+| US-23 | See each bidder's answer with its page | Local only | Upload: Evaluation, Evidence |
+| US-24 | Give points, recommend who qualifies, and get the chair's approval | Local only | Upload: Quality marks, Report |
 | US-25 | Keep private and price files closed | Local only | Upload: all |
 | US-26 | See and confirm how the winner is chosen | Must | 2 |
 | US-27 | Give quality marks | Must | New: Quality marks |
@@ -171,17 +171,24 @@ As a tester, I want to use my own documents so I can judge the product on work I
 3. **Given** a numbered part of the tender asks the bidder something and no criterion covers it, **then** the program adds it, marked, and tells me.
 
 ### US-23 Results
-1. **Then** each result is Answered, Gap, Not found or Check, with quotes highlighted on the page.
-2. **Given** the AI's quote is not printed in the bid, or the page is hard to read, **then** the result is Check.
+1. **Then** uploaded tenders use the same menu, table, evidence screen and words as the samples: Meets, Does not meet, Missing or Needs review. A quality question says Answered, because people judge it.
+2. **Given** the AI's quote is not printed in the bid, the page is hard to read, a document is only mentioned, or a scanned code may be misread, **then** the result is Needs review.
 3. **When** I change the AI's result, **then** I must give a reason, and both are logged.
+4. **Then** clear results can be accepted together, but quality questions outside a scored part, gaps and doubts are decided one by one.
+5. **Then** the screens say that the AI's accuracy on this tender has not been measured.
+6. **When** a bid has gaps, **then** I can write to the bidder and record the reply, which changes no result by itself.
 
 ### US-24 Points
 1. **Then** only people give points. The program adds them up and compares the total with the pass mark.
-2. **When** I finish, **then** every bidder who does not qualify has a reason.
+2. **Then** my recommendation is filled in from the decisions, and every bidder who does not qualify has a reason.
+3. **Given** an undecided result or a missing mark, **then** the report cannot be sent to the chair.
+4. **When** the chair returns the report, **then** I see why and can change it. While the chair has it, nothing can change.
+5. **Then** only the chair can approve the report and open the prices.
 
 ### US-25 Private and price files
 1. **Then** files whose names suggest medical, identity or confidential content are left out unless I choose otherwise.
-2. **Then** price files are never sent to the AI, and open only for bidders who qualify.
+2. **Then** price files are never sent to the AI, and open only for bidders who qualify, after the chair approves.
+3. **Then** the totals inside each opened file are compared on this computer, and a difference is flagged. Uploaded tenders are not ranked.
 
 ### US-26 How the winner is chosen
 As an officer, I want to see the selection method so the evaluation follows the published tender.

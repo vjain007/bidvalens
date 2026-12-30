@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ROLE_LABEL } from "@/lib/format";
 import { ABOUT, advise, stepsOf } from "@/lib/guide";
 import { useStore } from "@/lib/store";
+import type { Role } from "@/lib/types";
 
 const bare = (path: string) => (path.length > 1 ? path.replace(/\/$/, "") : path);
 
@@ -23,7 +24,6 @@ export function Guide() {
   const { id, choose, tenders, bundle, state, role, signOut, finding, prices } = useStore();
   const path = bare(usePathname());
   const query = useSearchParams().toString();
-  const [open, setOpen] = useState(true);
   const steps = stepsOf(bundle);
   const { at, now } = advise(bundle, state, finding, prices);
   const [wantPath, wantQuery = ""] = now.href.split("?");
@@ -33,6 +33,67 @@ export function Guide() {
   const wrongRole = !now.done && role !== now.role;
 
   if (path === "/" || path === "/benefits") return null; // these screens carry their own introduction
+  return (
+    <GuideFrame
+      steps={steps}
+      at={at}
+      now={now}
+      actions={
+        <>
+          {wrongRole ? (
+            <button className="btn-main" onClick={() => signOut(now.role)}>
+              Sign in as the {ROLE_LABEL[now.role].toLowerCase()}
+            </button>
+          ) : here ? (
+            now.target && (
+              <button className="btn" onClick={() => pointTo(now.target!)}>
+                Show me where
+              </button>
+            )
+          ) : (
+            <Link className="btn-main" href={now.href}>
+              Take me there
+            </Link>
+          )}
+          {now.done && (
+            <>
+              <Link className="btn" href="/records/">
+                See the records and log
+              </Link>
+              <Link className="btn" href="/" onClick={() => choose(other.id)}>
+                Try the other tender: {other.bundle.tender.about.short}
+              </Link>
+              <Link className="btn" href="/benefits/">
+                See the time saved
+              </Link>
+            </>
+          )}
+        </>
+      }
+      wrongRole={wrongRole ? [now.role, role] : undefined}
+      about={about}
+    />
+  );
+}
+
+/** The guide's look, shared with uploaded tenders. */
+export function GuideFrame({
+  steps,
+  at,
+  now,
+  actions,
+  wrongRole,
+  about,
+}: {
+  steps: { title: string; href: string }[];
+  at: number;
+  now: { title: string; text: string; why?: string; done?: boolean };
+  actions?: React.ReactNode;
+  /** The role this step needs, and the role that is signed in. */
+  wrongRole?: [Role, Role];
+  about?: { what: string; words: readonly (readonly [string, string])[] };
+}) {
+  const [open, setOpen] = useState(true);
   return (
     <section aria-label="Guide" className="mb-5 rounded-md border border-brand/30 bg-white print:hidden">
       <ol className="flex flex-wrap gap-x-1 gap-y-2 border-b border-line px-4 pb-2 pt-3">
@@ -62,34 +123,7 @@ export function Guide() {
             </h2>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            {wrongRole ? (
-              <button className="btn-main" onClick={() => signOut(now.role)}>
-                Sign in as the {ROLE_LABEL[now.role].toLowerCase()}
-              </button>
-            ) : here ? (
-              now.target && (
-                <button className="btn" onClick={() => pointTo(now.target!)}>
-                  Show me where
-                </button>
-              )
-            ) : (
-              <Link className="btn-main" href={now.href}>
-                Take me there
-              </Link>
-            )}
-            {now.done && (
-              <>
-                <Link className="btn" href="/records/">
-                  See the records and log
-                </Link>
-                <Link className="btn" href="/" onClick={() => choose(other.id)}>
-                  Try the other tender: {other.bundle.tender.about.short}
-                </Link>
-                <Link className="btn" href="/benefits/">
-                  See the time saved
-                </Link>
-              </>
-            )}
+            {actions}
             <button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>
               {open ? "Show less" : "Show more"}
             </button>
@@ -101,13 +135,15 @@ export function Guide() {
               <p>{now.text}</p>
               {wrongRole && (
                 <p className="font-semibold text-review">
-                  This step belongs to the {ROLE_LABEL[now.role].toLowerCase()}. You are signed in as the{" "}
-                  {ROLE_LABEL[role].toLowerCase()}.
+                  This step belongs to the {ROLE_LABEL[wrongRole[0]].toLowerCase()}. You are signed in as the{" "}
+                  {ROLE_LABEL[wrongRole[1]].toLowerCase()}.
                 </p>
               )}
-              <p className="text-muted">
-                <strong>Why:</strong> {now.why}
-              </p>
+              {now.why && (
+                <p className="text-muted">
+                  <strong>Why:</strong> {now.why}
+                </p>
+              )}
             </div>
             {about && (
               <div className="lg:border-l lg:border-line lg:pl-8">

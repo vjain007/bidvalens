@@ -40,7 +40,7 @@ export const PEOPLE: Person[] = [
     email: "leelanya.m@tejovan.example",
     role: "auditor",
     title: "Auditor",
-    can: "Reads every screen, record and log entry of the sample tenders",
+    can: "Reads every screen, record and log entry",
     cannot: "Cannot change anything",
   },
 ];
@@ -59,7 +59,7 @@ export const SCREENS: { href: string; label: string; roles: Role[] }[] = [
 ];
 const HIDDEN: typeof SCREENS = [
   { href: "/review/", label: "Evidence", roles: EVERYONE },
-  { href: "/upload/", label: "Your own tender", roles: ["officer"] },
+  { href: "/upload/", label: "Your own tender", roles: EVERYONE },
   { href: "/benefits/", label: "Time saved", roles: EVERYONE },
 ];
 

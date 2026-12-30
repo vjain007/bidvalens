@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { Guide } from "@/components/guide";
 import { MailWatch } from "@/components/mail";
+import { Menu, MENU_PLACE } from "@/components/menu";
 import { SignIn } from "@/components/sign-in";
 import { mayOpen, SCREENS } from "@/lib/access";
 import { Notice } from "@/components/ui";
@@ -47,16 +48,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     router.push(shared ? path : "/matrix/");
   }
 
-  if (!person)
-    return (
-      <SignIn
-        wanted={user.wanted}
-        onSignIn={(who) => {
-          user.signIn(who);
-          if (own && who !== "officer") router.push("/");
-        }}
-      />
-    );
+  if (!person) return <SignIn wanted={user.wanted} onSignIn={user.signIn} />;
 
   async function skip() {
     setBusy(true);
@@ -147,19 +139,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <nav aria-label="Main" className="border-b border-line bg-white print:hidden">
-        <ul className="mx-auto flex max-w-[1400px] flex-wrap gap-x-1 px-4">
-          {nav.map(({ href, label }) => (
-            <li key={href}>
-              <Link
-                href={href}
-                aria-current={active(href) ? "page" : undefined}
-                className={`block whitespace-nowrap border-b-2 px-3 py-2.5 font-semibold ${active(href) ? "border-brand text-brand" : "border-transparent text-muted hover:text-ink"}`}
-              >
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {path.startsWith("/upload/tender") ? (
+          <div id={MENU_PLACE} className="min-h-11" />
+        ) : (
+          <Menu items={nav.map((n) => ({ ...n, active: active(n.href) }))} />
+        )}
       </nav>
       <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
         <Suspense>{!own && <Guide />}</Suspense>

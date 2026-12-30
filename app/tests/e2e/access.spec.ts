@@ -18,10 +18,7 @@ test("US-33: nothing shows before sign-in, and each role gets its own screens", 
 
   await signIn(page, "chair");
   await expect(menu(page).getByRole("link", { name: "Clarifications" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: /Your own tender/ })).toHaveCount(0);
   await page.goto("/clarifications/");
-  await expect(page.getByText("This screen is not part of your role.")).toBeVisible();
-  await page.goto("/upload/");
   await expect(page.getByText("This screen is not part of your role.")).toBeVisible();
   await page.goto("/review/?bid=B29&criterion=C1");
   await expect(page.getByText("Only the evaluation officer can do this.")).toBeVisible();

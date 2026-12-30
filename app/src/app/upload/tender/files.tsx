@@ -1,13 +1,15 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Notice } from "@/components/ui";
+import { Notice, Page } from "@/components/ui";
 import { dollars, limitFor, type FileRole, type UploadFile } from "@/lib/upload";
 import type { StepProps } from "./page";
 
 const size = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` : `${(n / 1e6).toFixed(1)} MB`);
 
-export function FilesStep({ project, act, busy }: StepProps) {
+export function FilesStep({ project, act, busy, go }: StepProps) {
+  const router = useRouter();
   const [bidder, setBidder] = useState("");
   const [sending, setSending] = useState("");
   const tender = project.files.filter((f) => f.bidder === null);
@@ -29,7 +31,10 @@ export function FilesStep({ project, act, busy }: StepProps) {
   ];
 
   return (
-    <div className="space-y-4">
+    <Page
+      title="Add files"
+      intro="The tender and the bids it received. Price files stay closed, and private files are left out."
+    >
       <div className="grid gap-4 md:grid-cols-2">
         <section className="card p-4">
           <h2 className="font-bold">Tender documents</h2>
@@ -52,7 +57,8 @@ export function FilesStep({ project, act, busy }: StepProps) {
         <section className="card p-4">
           <h2 className="font-bold">Bids</h2>
           <p className="mb-3 mt-1 text-muted">
-            Add a zip with one folder or zip per bidder. For single files, type the bidder&apos;s name first.
+            Add one zip for each bidder, or one zip with a folder for each. For single files, type the bidder&apos;s
+            name first.
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2">
@@ -92,7 +98,13 @@ export function FilesStep({ project, act, busy }: StepProps) {
           ) : (
             readable && (
               <>
-                <button className="btn-main" disabled={busy} onClick={() => act("POST", "suggest", { limit })}>
+                <button
+                  className="btn-main"
+                  disabled={busy}
+                  onClick={async () => {
+                    if (await act("POST", "suggest", { limit })) router.push(go("criteria"));
+                  }}
+                >
                   {project.criteria.length ? "Suggest the criteria again" : "Suggest the criteria"}
                 </button>
                 <p className="max-w-3xl text-muted">
@@ -168,6 +180,6 @@ export function FilesStep({ project, act, busy }: StepProps) {
           </table>
         </section>
       ))}
-    </div>
+    </Page>
   );
 }

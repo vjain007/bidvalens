@@ -62,7 +62,7 @@ The lowest price wins, with legal preferences for small firms and local supplier
 
 ### 4. Test your own tender
 
-Open the **Your own tender** tab as the officer. Name the tender, then add its documents and a zip with one folder for each bidder. This needs an OpenAI key (see below). The app shows the expected cost and the spending limit before each AI step.
+Open the **Your own tender** tab as the officer. Name the tender, then add its documents and one zip for each bidder. From there the screens are the same as in the samples: check the results, send the report, then sign in as the chair to approve it and open the prices. Uploaded tenders are not ranked. This needs an OpenAI key (see below). The app shows the expected cost and the spending limit before each AI step.
 
 **Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI.
 

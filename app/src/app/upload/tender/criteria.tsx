@@ -1,17 +1,20 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Notice } from "@/components/ui";
+import { Notice, Page } from "@/components/ui";
 import { dollars, limitFor, type Quote, type UploadCriterion } from "@/lib/upload";
 import type { StepProps } from "./page";
 import { Viewer } from "./viewer";
 
 type Draft = Omit<UploadCriterion, "id"> & { id?: string; key: string };
 
-export function CriteriaStep({ project, act, busy }: StepProps) {
+export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
+  const router = useRouter();
   const scoring = project.scoring!;
   const [rows, setRows] = useState<Draft[]>(() => project.criteria.map((c) => ({ ...c, key: c.id })));
   const [threshold, setThreshold] = useState(scoring.threshold?.toString() ?? "");
+  const [due, setDue] = useState(scoring.due ?? "");
   const [groups, setGroups] = useState(scoring.groups);
   const [open, setOpen] = useState<string | null>(null);
   const [changed, setChanged] = useState(false);
@@ -54,18 +57,33 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
   async function confirm() {
     const body = {
       criteria: rows,
-      scoring: { threshold: threshold === "" ? null : Number(threshold), groups },
+      scoring: { threshold: threshold === "" ? null : Number(threshold), groups, due },
       confirm: true,
     };
     if (await act("POST", "criteria", body)) setChanged(false);
   }
 
   return (
-    <div className="space-y-4">
+    <Page
+      title="Evaluation criteria"
+      intro="Every bid is checked against this list. Select a criterion to see where the tender asks for it."
+    >
       <section className="card flex flex-wrap items-center gap-4 p-4">
-        {settled ? (
+        {role !== "officer" || project.submitted || project.technical_done ? (
+          <p className="text-muted">
+            {role !== "officer"
+              ? "Only the evaluation officer can change the criteria."
+              : "The report has gone to the chair, so the criteria are locked."}
+          </p>
+        ) : settled ? (
           <>
-            <button className="btn-main" disabled={busy} onClick={() => act("POST", "check", { limit })}>
+            <button
+              className="btn-main"
+              disabled={busy}
+              onClick={async () => {
+                if (await act("POST", "check", { limit })) router.push(go("evaluation"));
+              }}
+            >
               Check {project.bidders.length} bids
             </button>
             <p className="max-w-3xl text-muted">
@@ -101,6 +119,18 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
       )}
 
       <section className="card p-4">
+        <h2 className="font-bold">When bids were due</h2>
+        <input
+          className="field mt-1 w-full max-w-md"
+          aria-label="When bids were due"
+          placeholder="Not found in the tender. Type the date and time"
+          value={due}
+          onChange={(e) => {
+            setChanged(true);
+            setDue(e.target.value);
+          }}
+        />
+        <p className="mb-4 mt-1 text-xs text-muted">Late documents and guarantee periods are judged against this.</p>
         <h2 className="font-bold">How bids are scored</h2>
         {groups.length === 0 ? (
           <p className="mt-1 text-muted">No points were found in the tender, so each criterion is simply met or not.</p>
@@ -243,6 +273,6 @@ export function CriteriaStep({ project, act, busy }: StepProps) {
           <Viewer project={project} quotes={quote ? [quote] : []} selected={quote} />
         </section>
       </div>
-    </div>
+    </Page>
   );
 }

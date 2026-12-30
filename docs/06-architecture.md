@@ -78,7 +78,8 @@ Provider, model, configuration version, date, input file fingerprints, each find
 | `files.py` | Unpacks zips safely, sorts files by bidder, reads PDF, Word and Excel, recovers a shared form, finds quotes on the page |
 | `reader.py` | The three questions to the AI (scoring, criteria, findings) and the checks on its answers |
 | `work.py` | Background steps, costs, decisions and the rules on who may see prices |
+| `prices.py` | Finds the totals in opened price files and compares them, without AI |
 | `store.py` | One private folder per tender in `%LOCALAPPDATA%/bidvalens/uploads`; refuses a folder inside the repository |
 | `server.py` | Web server on 127.0.0.1. Rejects other host names, and changes not made by the app |
 
-Limits: price information inside a main proposal is not detected, private files are recognised by name only, and prices of uploaded tenders are not compared.
+Limits: price information inside a main proposal is not detected, private files are recognised by name only, and prices of uploaded tenders are checked for matching totals but not ranked.

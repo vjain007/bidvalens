@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bar, Page } from "@/components/ui";
-import { mayOpen } from "@/lib/access";
 import { day, rupees } from "@/lib/format";
 import { position, stepsOf } from "@/lib/guide";
 import { progress } from "@/lib/logic";
@@ -33,7 +32,7 @@ export default function Tenders() {
           </li>
         ))}
       </ul>
-      {mayOpen(role, "/upload/") && (
+      {role === "officer" && (
         <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
           <p>
             <strong>Have your own tender?</strong> Add its documents and the bids, and check them the same way.

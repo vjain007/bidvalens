@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice, Page } from "@/components/ui";
+import { useStore } from "@/lib/store";
 import { call } from "@/lib/upload";
 
 interface Listed {
@@ -17,12 +18,13 @@ interface Listed {
 const STEPS = [
   ["Add the documents", "The tender, and the bids it received."],
   ["Agree the criteria", "The AI lists what the tender asks for. You correct and confirm the list."],
-  ["Check the bids", "The AI finds each bidder's answer and marks the page. You agree or change it."],
-  ["Give points", "You give the points and say who qualifies. Only then can their prices be opened."],
+  ["Evaluate the bids", "The AI finds each bidder's answer and marks the page. You accept or override it."],
+  ["Approve and open prices", "The chair approves your report. Only then can the prices be opened."],
 ];
 
 export default function Uploads() {
   const router = useRouter();
+  const { role } = useStore();
   const [ready, setReady] = useState<"asking" | "yes" | "no">("asking");
   const [list, setList] = useState<Listed[]>([]);
   const [name, setName] = useState("");
@@ -110,44 +112,50 @@ export default function Uploads() {
           </li>
         ))}
       </ol>
-      <form onSubmit={create} className="card space-y-4 p-5" aria-label="Add a tender">
-        <h2 className="text-base font-bold">Add a tender</h2>
-        <label className="block max-w-xl font-semibold">
-          Tender name
-          <input
-            className="field mt-1 block w-full font-normal"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={200}
-          />
-        </label>
-        <div className="grid gap-4 md:grid-cols-2">
-          <label className="block rounded border border-dashed border-line p-4 font-semibold">
-            Tender documents
-            <span className="mb-3 mt-1 block font-normal text-muted">
-              The rules the bidders had to follow. PDF, Word, Excel or zip.
-            </span>
-            <input type="file" name="tender" multiple accept=".pdf,.docx,.xlsx,.zip" className="font-normal" />
+      {role !== "officer" && (
+        <Notice>Only the evaluation officer can add or delete a tender. Open one below to see it.</Notice>
+      )}
+      {role === "officer" && (
+        <form onSubmit={create} className="card space-y-4 p-5" aria-label="Add a tender">
+          <h2 className="text-base font-bold">Add a tender</h2>
+          <label className="block max-w-xl font-semibold">
+            Tender name
+            <input
+              className="field mt-1 block w-full font-normal"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={200}
+            />
           </label>
-          <label className="block rounded border border-dashed border-line p-4 font-semibold">
-            Bids
-            <span className="mb-3 mt-1 block font-normal text-muted">
-              One zip, with a folder for each bidder. Separate files can be added on the next screen.
-            </span>
-            <input type="file" name="bids" multiple accept=".zip" className="font-normal" />
-          </label>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="btn-main" disabled={!!sending}>
-            Create and add files
-          </button>
-          <p className="text-muted" role="status">
-            {sending ||
-              "Free. Files stay on this computer. Later, reading by the AI sends their text to OpenAI, and shows the cost first."}
-          </p>
-        </div>
-      </form>
+          <div className="grid gap-4 md:grid-cols-2">
+            <label className="block rounded border border-dashed border-line p-4 font-semibold">
+              Tender documents
+              <span className="mb-3 mt-1 block font-normal text-muted">
+                The rules the bidders had to follow. PDF, Word, Excel or zip.
+              </span>
+              <input type="file" name="tender" multiple accept=".pdf,.docx,.xlsx,.zip" className="font-normal" />
+            </label>
+            <label className="block rounded border border-dashed border-line p-4 font-semibold">
+              Bids
+              <span className="mb-3 mt-1 block font-normal text-muted">
+                One zip for each bidder, or one zip with a folder for each. Separate files can be added on the next
+                screen.
+              </span>
+              <input type="file" name="bids" multiple accept=".zip" className="font-normal" />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="btn-main" disabled={!!sending}>
+              Create and add files
+            </button>
+            <p className="text-muted" role="status">
+              {sending ||
+                "Free. Files stay on this computer. Later, reading by the AI sends their text to OpenAI, and shows the cost first."}
+            </p>
+          </div>
+        </form>
+      )}
       {error && (
         <Notice tone="stop">
           {error}{" "}
@@ -184,9 +192,11 @@ export default function Uploads() {
                   <td>{p.files}</td>
                   <td>{new Date(p.created).toLocaleDateString("en-IN", { dateStyle: "medium" })}</td>
                   <td className="text-right">
-                    <button className="btn px-2 py-0.5" onClick={() => remove(p)} aria-label={`Delete ${p.name}`}>
-                      Delete
-                    </button>
+                    {role === "officer" && (
+                      <button className="btn px-2 py-0.5" onClick={() => remove(p)} aria-label={`Delete ${p.name}`}>
+                        Delete
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -22,7 +22,7 @@ NOTICE = (
     "the tender below are invented. To see your answer appear in the demonstration, reply to this email, or write "
     "to {inbox} from this same address with {ref} in the subject."
 )
-REF = re.compile(r"T\d-B\d\d")
+REF = re.compile(r"(T\d|U[0-9a-f]{4})-B\d\d")  # a sample tender, or an uploaded one
 LONGEST = 10_000
 
 

@@ -23,7 +23,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Phase 1 specifications in `docs/`, with a plain-language primer.
 - Project brief, agent guidance, task list and repository tooling (Phase 0).
 
+### Changed (uploads)
+
+- Uploaded tenders now look and work like the samples: same menu, guide, results table, evidence screen and wording.
+- They also finish the same way: clarification letters, the officer's recommendation, the chair's approval, opened prices, a printed report, records and a log.
+
 ### Fixed (uploads)
+
+- Fewer false alarms: a document that is only mentioned, a code misread from a scan, and a guarantee period judged without the due date.
+- Opened price files are checked for totals that do not agree.
 
 - A tender with very large drawings took over half an hour to read and looked stuck. Drawings are now read at a sensible size, pages are shared between workers, and progress counts pages.
 - Bids zipped in one folder are sorted by the bidder's mark in the file names. If only one bidder is found, the page says so.

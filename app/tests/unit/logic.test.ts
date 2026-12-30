@@ -107,9 +107,9 @@ test("US-33 each role opens only its own screens", () => {
   expect(["/clarifications/", "/intake", "/upload/tender/"].map((p) => mayOpen("chair", p))).toEqual([
     false,
     false,
-    false,
+    true,
   ]);
   expect(["/report/", "/review/", "/"].every((p) => mayOpen("chair", p))).toBe(true);
   expect(mayOpen("officer", "/upload/")).toBe(true);
-  expect(mayOpen("auditor", "/upload/")).toBe(false);
+  expect(mayOpen("auditor", "/upload/")).toBe(true);
 });

@@ -31,23 +31,73 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await expect(page.getByTestId("highlight")).toBeInViewport();
   await shot("u2");
   await page.getByRole("button", { name: "Confirm 4 criteria" }).click();
+  await expect(page.getByLabel("When bids were due")).toHaveValue("1 March 2026, 3 pm");
   await page.getByRole("button", { name: "Check 2 bids" }).click();
 
-  const invented = page.getByRole("button", { name: "Birch Works, State your annual sales: Check" });
+  // The same menu, table and evidence screen as the sample tenders
+  const menu = page.getByRole("navigation", { name: "Main" });
+  await expect(menu.getByRole("link")).toHaveText([
+    "Your tenders",
+    "Add files",
+    "Criteria",
+    "Evaluation",
+    "Clarifications",
+    "Quality marks",
+    "Report and prices",
+    "Records and log",
+  ]);
+  const invented = page.getByRole("link", { name: "Birch Works, State your annual sales: Needs review" });
   await expect(invented).toBeVisible();
   await shot("u3");
   await invented.click();
   await expect(page.getByText("The AI gave no quote that is printed in the bid")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Gap", exact: true })).toBeDisabled();
-  await page.getByLabel(/^Reason/).fill("No figure is printed");
-  await page.getByRole("button", { name: "Gap", exact: true }).click();
-  await expect(page.getByText("Decided:")).toBeVisible();
-  await page.getByRole("button", { name: "All results" }).click();
-  await page.getByRole("button", { name: "Alder Works, Number of years in business: Answered" }).click();
+  await expect(page.getByRole("button", { name: /^Accept/ })).toHaveCount(0); // an unsure result has nothing to accept
+  await page.getByRole("link", { name: "Ask the bidder to clarify" }).click();
+  await expect(page.getByLabel("Letter", { exact: true })).toHaveValue(/State your annual sales/);
+  await shot("u3b");
+  await page.getByRole("button", { name: "Record the letter as sent" }).click();
+  await page.getByLabel("Record the bidder's reply").fill("Our sales were 5 crore");
+  await page.getByRole("button", { name: "Save the reply" }).click();
+  await page
+    .getByRole("region", { name: "Letter and reply" })
+    .getByRole("link", { name: "State your annual sales" })
+    .click();
+  await expect(page.getByText("Our sales were 5 crore")).toBeVisible();
+  const decision = page.getByRole("region", { name: "Decision" });
+  await decision.getByLabel("Does not meet").check();
+  await decision.getByLabel("Reason (required)").selectOption({ index: 2 });
+  await decision.getByRole("button", { name: "Save decision" }).click();
+  await expect(page.getByTestId("decision")).toContainText("Anvita Solmarkar");
+
+  await menu.getByRole("link", { name: "Report and prices" }).click();
+  await expect(page.getByText(/results are still undecided/)).toBeVisible();
+  await menu.getByRole("link", { name: "Evaluation" }).click();
+  await page.getByRole("link", { name: "Alder Works, Number of years in business: Meets" }).click();
   await expect(page.getByTestId("highlight")).toBeInViewport();
   await shot("u4");
+  await page.getByRole("link", { name: "All bidders" }).click();
+  await page.getByRole("button", { name: /^Accept \d+ clear results$/ }).click();
+  await expect(page.getByRole("button", { name: /clear results$/ })).toHaveCount(0);
+  // What is left has to be decided one by one
+  while (!(await page.getByTestId("guide-now").textContent())!.includes("quality marks")) {
+    const left = page
+      .locator("tbody a")
+      .filter({ hasText: /Missing|Needs review|Answered/ })
+      .first();
+    await left.click();
+    await expect(decision).toBeVisible();
+    const accept = decision.getByRole("button", { name: /^Accept/ });
+    if (await accept.isVisible()) await accept.click();
+    else {
+      await decision.getByLabel("Does not meet").check();
+      await decision.getByLabel("Reason (required)").selectOption({ index: 2 });
+      await decision.getByRole("button", { name: "Save decision" }).click();
+    }
+    await expect(page.getByTestId("decision")).toBeVisible();
+    await page.getByRole("link", { name: "All bidders" }).click();
+  }
 
-  await page.getByRole("button", { name: "4. Points" }).click();
+  await menu.getByRole("link", { name: "Quality marks" }).click();
   for (const [name, value] of [
     ["Alder Works, points for Company", "55"],
     ["Alder Works, points for Plan", "35"],
@@ -59,13 +109,35 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
     await expect(page.getByLabel(name)).toBeEnabled();
   }
   await expect(page.getByRole("cell", { name: "90 Reaches 80" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Qualifies", exact: true }).nth(1)).toBeDisabled();
-  await page.getByRole("radio", { name: "Qualifies", exact: true }).first().check();
-  await page.getByRole("radio", { name: "Does not qualify" }).nth(1).check();
-  await page.getByLabel("Reason Birch Works does not qualify").fill("35 points; 80 are needed");
+
+  await page.getByRole("link", { name: "Take me there" }).click();
+  await expect(page.getByLabel("Birch Works qualifies")).toBeDisabled(); // below the marks needed
+  await expect(page.getByLabel("Reason Birch Works does not qualify")).toHaveValue(/35, below the 80 needed/);
+  await page.getByLabel("Alder Works qualifies").check();
   await shot("u5");
-  await page.getByRole("button", { name: "Finish the technical check" }).click();
+  await page.getByRole("button", { name: "Send to the chair" }).click();
+  await expect(page.getByText("With the chair for approval")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Open the prices/ })).toBeDisabled();
+
+  // The chair can return the report, then approves it and opens the prices
+  await page.getByRole("button", { name: "Sign in as the committee chair" }).click();
+  await page.getByRole("button", { name: /^Sign in as .*, Committee chair$/ }).click();
+  await page.getByLabel(/^Or return it/).fill("Check the plan again");
+  await page.getByRole("button", { name: "Return the report" }).click();
+  await signIn(page, "officer");
+  await expect(page.getByText("Check the plan again")).toBeVisible();
+  await page.getByLabel("Alder Works qualifies").check();
+  await page.getByRole("button", { name: "Send to the chair" }).click();
+  await signIn(page, "chair");
+  await page.getByRole("button", { name: "Approve technical report" }).click();
+  await page.getByRole("button", { name: "Open the prices of 1 bidders" }).click();
   await expect(page.getByRole("link", { name: "Schedule B Pricing.pdf" })).toHaveCount(1);
+  await expect(page.getByText("BidVaLens does not rank uploaded tenders")).toBeVisible();
+  await shot("u5b");
+  await menu.getByRole("link", { name: "Records and log" }).click();
+  await expect(page.getByRole("row", { name: /Devrath Kunthal.*Opened the prices of Alder Works/ })).toBeVisible();
+  await shot("u5c");
+  await menu.getByRole("link", { name: "Report and prices" }).click();
 
   // US-19.4: the uploaded tender joins the savings
   await page.getByTestId("time-saved").getByRole("link", { name: "How this is estimated" }).click();

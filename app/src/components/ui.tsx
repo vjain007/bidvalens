@@ -11,13 +11,13 @@ const TONE: Record<Status, string> = {
 };
 const MARK: Record<Status, string> = { PASS: "✓", FAIL: "✕", MISSING: "–", NEEDS_REVIEW: "?" };
 
-export function StatusChip({ status }: { status: Status }) {
+export function StatusChip({ status, label }: { status: Status; label?: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-xs font-semibold ${TONE[status]}`}
     >
       <span aria-hidden>{MARK[status]}</span>
-      {STATUS_LABEL[status]}
+      {label ?? STATUS_LABEL[status]}
     </span>
   );
 }
