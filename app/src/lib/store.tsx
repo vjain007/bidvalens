@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { PEOPLE, type Person } from "./access";
 import { derive, findingOf, refusal, startOf, type State } from "./logic";
 import type { Action, Bid, Bundle, CriterionId, Entry, Explanation, Finding, Price, Reply, Role } from "./types";
 
@@ -8,14 +9,14 @@ export const TENDERS = ["T1", "T2"] as const;
 export type TenderId = (typeof TENDERS)[number];
 
 const CHOSEN = "bidvalens:tender";
+const USER = "bidvalens:user";
 const saved = (id: TenderId) => `bidvalens:${id}:v1`;
 
 interface Saved {
-  role: Role;
   log: Entry[];
 }
 
-const EMPTY: Saved = { role: "officer", log: [] };
+const EMPTY: Saved = { log: [] };
 const listeners = new Set<() => void>();
 /** What was last read from the browser's storage, so that unchanged values keep their identity. */
 const current = new Map<string, unknown>();
@@ -46,6 +47,11 @@ function keep(name: string, value: unknown) {
 
 const read = (id: TenderId) => recall(saved(id), EMPTY, (text) => ({ ...EMPTY, ...JSON.parse(text) }) as Saved);
 const readChosen = () => recall<TenderId>(CHOSEN, "T1", (text) => TENDERS.find((t) => t === text) ?? "T1");
+
+const readUser = () => recall<string>(USER, "", (text) => text);
+const personOf = (id: string) => PEOPLE.find((p) => p.id === id) ?? null;
+/** Someone who is not signed in has the fewest rights. */
+const roleNow = (): Role => personOf(readUser())?.role ?? "auditor";
 
 function subscribe(listener: () => void) {
   const other = (e: StorageEvent) => {
@@ -101,9 +107,14 @@ interface Store {
   bundle: Bundle;
   state: State;
   log: Entry[];
+  /** Who is signed in, or null. */
+  person: Person | null;
   role: Role;
+  /** The role the next step needs, so that the sign-in screen can point to it. */
+  wanted: Role | null;
+  signIn: (person: string) => void;
+  signOut: (wanted?: Role) => void;
   prices: Record<string, Price | null>;
-  setRole: (role: Role) => void;
   act: (action: Action) => string | null;
   can: (action: Action) => string | null;
   run: (steps: [Role, Action][]) => void;
@@ -156,7 +167,10 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
     [first.log, second.log, bundles],
   );
   const logs = { T1: first.log, T2: second.log };
-  const { role, log } = id === "T1" ? first : second;
+  const person = personOf(useSyncExternalStore(subscribe, readUser, () => ""));
+  const role = person?.role ?? "auditor";
+  const [wanted, setWanted] = useState<Role | null>(null);
+  const { log } = id === "T1" ? first : second;
   const bundle = bundles[id];
   const state = states[id];
   const start = startOf(bundle.tender);
@@ -189,8 +203,8 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
   const act = useCallback(
     (a: Action) => {
       const now = read(id);
-      const no = refusal(derive(now.log, start), now.role, a);
-      if (!no) keep(saved(id), { ...now, log: step(now.log, a, now.role, start) });
+      const no = refusal(derive(now.log, start), roleNow(), a);
+      if (!no) keep(saved(id), { log: step(now.log, a, roleNow(), start) });
       return no;
     },
     [id, start],
@@ -206,13 +220,21 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
     bundle,
     state,
     log,
+    person,
     role,
+    wanted,
+    signIn: (next) => {
+      setWanted(null);
+      keep(USER, next);
+    },
+    signOut: (next) => {
+      setWanted(next ?? null);
+      keep(USER, "");
+    },
     prices,
-    setRole: (next) => keep(saved(id), { ...read(id), role: next }),
     act,
     can,
-    run: (steps) =>
-      keep(saved(id), { ...read(id), log: steps.reduce((l, [r, a]) => step(l, a, r, start), read(id).log) }),
+    run: (steps) => keep(saved(id), { log: steps.reduce((l, [r, a]) => step(l, a, r, start), read(id).log) }),
     reset: () => {
       setPrices({});
       keep(saved(id), EMPTY);

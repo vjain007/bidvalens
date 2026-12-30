@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { Notice } from "@/components/ui";
-import { csv, day, download, moment, ROLE_LABEL, rupees } from "@/lib/format";
+import { csv, day, download, moment, rupees } from "@/lib/format";
 import { lowBids } from "@/lib/guide";
 import { ACCEPT_REASONS, checksOf, priceLetter, REJECT_REASONS, totalMarks } from "@/lib/logic";
 import { rankQuality, type QualityOffer } from "@/lib/qcbs";
+import { Sources } from "@/components/sources";
+import { whoIs } from "@/lib/access";
 import { useStore } from "@/lib/store";
 import type { Explanation, QualityRules } from "@/lib/types";
 
@@ -166,7 +168,7 @@ function LowPriceCase({ bid, rules }: { bid: string; rules: QualityRules }) {
                   {p.decision.reason}
                   {p.decision.note && `. ${p.decision.note}`}
                   <span className="block text-xs text-muted">
-                    {ROLE_LABEL[p.decision.by]}, {moment(p.decision.at)}
+                    {whoIs(p.decision.by)}, {moment(p.decision.at)}
                     {p.earlier.length > 0 && `. Decided ${p.earlier.length + 1} times; all are in the log`}
                   </span>
                 </p>
@@ -293,7 +295,7 @@ function Statement({
     ["Rank", "Bid", "Bidder", "Marks", "Technical score", "Price before tax", "Price score", "Combined score"],
     ...ranking.map((r, i) => [`H-${i + 1}`, r.bid, nameOf(r.bid), r.marks, r.technical, r.price, r.cost, r.combined]),
     ...out.map((x) => ["Not ranked", x.bid, nameOf(x.bid), x.why]),
-    ...rules.preferences.map((x) => [x.name, x.note]),
+    ...rules.preferences.map((x) => [x.name, x.note, ...x.sources.map((s) => `${s.name}, PDF page ${s.page}`)]),
     ...Object.entries(state.lowPrice).map(([bid, p]) => [
       "Low price check",
       bid,
@@ -431,6 +433,7 @@ function Statement({
             {rules.preferences.map((x) => (
               <li key={x.name}>
                 {x.name}: <span className="text-muted">{x.note}</span>
+                <Sources items={x.sources} />
               </li>
             ))}
           </ul>

@@ -1,5 +1,5 @@
 import { rupees } from "./format";
-import { checksOf, easyItems, key, resultOf, type State } from "./logic";
+import { breachOpen, checksOf, easyItems, key, resultOf, type State } from "./logic";
 import { isLow } from "./qcbs";
 import type { Bid, Bundle, CriterionId, Finding, Price, Role } from "./types";
 
@@ -48,7 +48,7 @@ export function position(b: Bundle, s: State, low?: string[]): number {
   const at = (title: string) => titles.indexOf(title);
   if (!s.confirmed) return 0;
   if (!s.approvedAt) {
-    if (b.bids.some((bid) => checksOf(s, bid) === "open")) return 1;
+    if (b.bids.some((bid) => checksOf(s, bid) === "open" || breachOpen(s, bid, b.tender))) return 1;
     return b.bids.some((bid) => resultOf(s, bid, b.tender) === "open") ? 2 : at("Approve the report");
   }
   if (!s.opened) return at("Open prices");
@@ -101,6 +101,23 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
       role: officer,
       target: "bulk",
     };
+
+  const breach = b.bids.find((bid) => breachOpen(s, bid, b.tender));
+  if (breach) {
+    const c = s.integrity[breach.bid];
+    return {
+      title: `Security breach in ${breach.bid}, ${breach.name}`,
+      text: !c
+        ? "This bid hides a message telling the AI to pass it. Read it in the red box, then press “Ask the bidder to explain”."
+        : !c.replied
+          ? "Press “Simulate the bidder's explanation”."
+          : "Read the explanation. Then reject the bid or keep it, give a reason and press “Save security decision”.",
+      why: "The AI ignored the message, but trying to trick the evaluation is a matter of honesty. The rules allow rejection only after the bidder has had a chance to answer.",
+      href: review(breach, b.tender.criteria[0].id),
+      role: officer,
+      target: "security",
+    };
+  }
 
   const waiting = b.bids.find((bid) => s.clarifications[bid.bid]?.status === "waiting");
   if (waiting) {

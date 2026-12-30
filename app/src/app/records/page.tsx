@@ -3,8 +3,9 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { Notice, OutcomeChip, Page, StatusChip } from "@/components/ui";
-import { csv, day, download, moment, ROLE_LABEL, rupees, STATUS_LABEL } from "@/lib/format";
+import { csv, day, download, moment, rupees, STATUS_LABEL } from "@/lib/format";
 import { describe, key, resultOf, totalMarks } from "@/lib/logic";
+import { whoIs } from "@/lib/access";
 import { useStore } from "@/lib/store";
 import type { Bid, QualityRules } from "@/lib/types";
 import { lowSum, useOffers } from "@/app/report/combined";
@@ -59,6 +60,7 @@ function Record({ bid }: { bid: Bid }) {
   const { bundle, state, finding, nameOf } = useStore();
   const { tender } = bundle;
   const asked = state.clarifications[bid.bid];
+  const breach = state.integrity[bid.bid];
   const result = { open: "Evaluation in progress", qualified: "Qualified", not_qualified: "Not qualified" }[
     resultOf(state, bid, tender)
   ];
@@ -136,7 +138,7 @@ function Record({ bid }: { bid: Bid }) {
                           {d.note && `. ${d.note}`}
                         </span>
                         <span className="block text-muted">
-                          {ROLE_LABEL[d.by]}, {moment(d.at)}
+                          {whoIs(d.by)}, {moment(d.at)}
                         </span>
                       </>
                     ) : (
@@ -166,6 +168,13 @@ function Record({ bid }: { bid: Bid }) {
             .
           </p>
         )}
+        {[...(breach?.earlier ?? []), ...(breach?.decision ? [breach.decision] : [])].map((d) => (
+          <p key={d.at}>
+            <strong>Security breach:</strong> explanation asked for on {day(breach.askedAt)}. Bid{" "}
+            {d.accept ? "kept" : "rejected"} by {whoIs(d.by)}, {moment(d.at)}: {d.reason}
+            {d.note && `. ${d.note}`}.
+          </p>
+        ))}
         {bid.warnings.map((w, i) => (
           <p key={i}>
             <strong>Warning:</strong>{" "}
@@ -207,7 +216,7 @@ function QualityRecord({ bid, rules }: { bid: Bid; rules: QualityRules }) {
           for on {day(low.askedAt)}.{" "}
           {[...low.earlier, ...(low.decision ? [low.decision] : [])].map((d, i) => (
             <span key={i}>
-              {d.accept ? "Accepted" : "Rejected"} by the {ROLE_LABEL[d.by].toLowerCase()}, {moment(d.at)}: {d.reason}
+              {d.accept ? "Accepted" : "Rejected"} by {whoIs(d.by)}, {moment(d.at)}: {d.reason}
               {d.note && `. ${d.note}`}.{" "}
             </span>
           ))}
@@ -244,7 +253,7 @@ function Log() {
     rows.push({
       id: String(e.id),
       at: e.at,
-      who: ROLE_LABEL[e.by],
+      who: whoIs(e.by),
       bid: "bid" in e ? e.bid : "",
       criterion: e.type === "decide" ? e.criterion : "",
       text: describe(e, nameOf),

@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { count, csv, download, moment, rupees } from "@/lib/format";
-import { checksOf, key, resultOf, totalMarks } from "@/lib/logic";
+import { breachOpen, checksOf, key, resultOf, totalMarks } from "@/lib/logic";
 import { allocate, type Award, type Offer, type Preference, type PreferenceStep } from "@/lib/ranking";
 import { useStore } from "@/lib/store";
-import type { Bid } from "@/lib/types";
+import type { Bid, PreferenceRules } from "@/lib/types";
+import { Sources } from "@/components/sources";
 import { QualityResult } from "./combined";
 
 export default function Report() {
@@ -20,6 +21,7 @@ export default function Report() {
   const qualified = bundle.bids.filter((b) => resultOf(state, b, bundle.tender) === "qualified");
   const rejected = bundle.bids.filter((b) => resultOf(state, b, bundle.tender) === "not_qualified");
   const waiting = Object.values(state.clarifications).filter((c) => c.status === "waiting").length;
+  const breaches = bundle.bids.filter((b) => breachOpen(state, b, bundle.tender));
   const approve = {
     type: "approve_report",
     qualified: qualified.map((b) => b.bid),
@@ -34,9 +36,11 @@ export default function Report() {
   const unmarked = !undecided.length && qualified.length + rejected.length < bundle.bids.length;
   const noApprove = undecided.length
     ? "Decide every finding first."
-    : unmarked
-      ? "Confirm the quality marks first."
-      : can(approve);
+    : breaches.length
+      ? "Decide on the security breach first."
+      : unmarked
+        ? "Confirm the quality marks first."
+        : can(approve);
 
   return (
     <Page
@@ -91,6 +95,20 @@ export default function Report() {
             </Notice>
           </div>
         )}
+        {!state.approvedAt &&
+          breaches.map((b) => (
+            <div key={b.bid} className="mt-3">
+              <Notice tone="stop">
+                {b.bid} {b.name} hid text aimed at the AI.{" "}
+                <Link
+                  className="font-semibold text-brand underline"
+                  href={`/review/?bid=${b.bid}&criterion=${criteria[0].id}`}
+                >
+                  Reject the bid or keep it
+                </Link>
+              </Notice>
+            </div>
+          ))}
         {related.map(([a, b]) => (
           <div key={a} className="mt-3">
             <Notice tone="warn">
@@ -154,8 +172,14 @@ export default function Report() {
 
 function Reasons({ bid }: { bid: Bid }) {
   const { bundle, state } = useStore();
+  const breach = state.integrity[bid.bid]?.decision;
   return (
     <>
+      {breach && !breach.accept && (
+        <span className="block font-semibold text-fails">
+          Rejected for a security breach: {breach.note || breach.reason}
+        </span>
+      )}
       {bundle.tender.criteria
         .map((c) => ({ c, d: state.decisions[key(bid.bid, c.id)] }))
         .filter((x) => x.d?.outcome === "NOT_MET")
@@ -236,6 +260,7 @@ function Comparative() {
     <li>
       <h3 className="font-semibold">{title}</h3>
       <p className="text-muted">{rule}</p>
+      <Sources items={tender.preferences![p].sources} />
       {!s ? (
         <p>{none}</p>
       ) : !s.eligible.length ? (
@@ -294,7 +319,10 @@ function Comparative() {
           <button
             className="btn"
             onClick={() =>
-              download(`${tender.id}-comparative-statement.csv`, statement(award, offers, quantity, nameOf, final))
+              download(
+                `${tender.id}-comparative-statement.csv`,
+                statement(award, offers, quantity, nameOf, final, tender.preferences!),
+              )
             }
           >
             Download CSV
@@ -404,7 +432,14 @@ function Comparative() {
   );
 }
 
-function statement(a: Award, offers: Offer[], quantity: number, name: (b: string) => string, final: boolean) {
+function statement(
+  a: Award,
+  offers: Offer[],
+  quantity: number,
+  name: (b: string) => string,
+  final: boolean,
+  rules: PreferenceRules,
+) {
   const share = (s: PreferenceStep | null, bid: string) => s?.accepted[bid] ?? 0;
   return csv([
     ["Comparative statement", final ? "" : "NOT FINAL: some price bids have not been read"],
@@ -439,5 +474,13 @@ function statement(a: Award, offers: Offer[], quantity: number, name: (b: string
       ];
     }),
     ["Total", "", "", "", "", "", "", "", quantity, "", quantity * a.l1.price],
+    ...(
+      [
+        ["Small enterprise preference", rules.mse.sources],
+        ["Local supplier preference", rules.local_content.sources],
+      ] as const
+    ).flatMap(([name, sources]) =>
+      sources.map((s) => [`${name}: source`, s.name + (s.page ? `, PDF page ${s.page}` : ""), s.says]),
+    ),
   ]);
 }

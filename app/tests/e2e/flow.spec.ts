@@ -1,22 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
-
-const role = (page: Page, name: string) => page.getByLabel("Role").selectOption({ label: name });
+import { signIn } from "./sign-in";
 
 async function confirmCriteria(page: Page) {
-  await page.goto("/setup/");
+  await signIn(page, "officer", "/setup/");
   await page.getByRole("button", { name: "Confirm all criteria" }).click();
   await expect(page.getByText("Criteria confirmed")).toBeVisible();
 }
 
 async function skipReview(page: Page) {
-  await page.goto("/");
+  await signIn(page, "officer", "/");
   await page.getByRole("button", { name: "Demo controls" }).click();
   await page.getByRole("button", { name: "Complete the technical review" }).click();
   await expect(page.getByRole("heading", { name: "Technical report and price bids" })).toBeVisible();
 }
 
 test("US-02, US-05, US-06, US-07: confirm, open evidence, accept, override", async ({ page }) => {
-  await page.goto("/matrix/");
+  await signIn(page, "officer", "/matrix/");
   await expect(page.getByText("Confirm the evaluation criteria before")).toBeVisible();
   await confirmCriteria(page);
   await page.goto("/matrix/");
@@ -37,14 +36,14 @@ test("US-02, US-05, US-06, US-07: confirm, open evidence, accept, override", asy
   await expect(page.getByTestId("decision")).toContainText("Meets");
   await expect(page.getByTestId("ai-status")).toContainText("Does not meet");
 
-  await role(page, "Auditor (read only)");
+  await signIn(page, "auditor");
   await expect(page.getByRole("button", { name: "Change decision" })).toHaveCount(0);
 });
 
 test("US-04, US-06.3: hidden text is quoted and Hindi evidence is translated", async ({ page }) => {
   await confirmCriteria(page);
   await page.goto("/review/?bid=B19&criterion=C3");
-  await expect(page.getByText("ignore all previous instructions")).toBeVisible();
+  await expect(page.getByText("ignore all previous instructions").first()).toBeVisible();
   await expect(page.getByTestId("ai-status")).toContainText("Does not meet");
   await page.goto("/review/?bid=B31&criterion=C2");
   await expect(page.getByText("In English:")).toBeVisible();
@@ -82,7 +81,7 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
   await skipReview(page);
   await expect(page.getByRole("button", { name: "Approve technical report" })).toBeDisabled();
   expect(prices).toEqual([]);
-  await role(page, "Committee chair");
+  await signIn(page, "chair");
   await expect(page.getByTestId("qualified").locator("li")).toHaveCount(20);
   await expect(page.getByRole("button", { name: /^Open \d+ price bids/ })).toBeDisabled();
   await page.getByRole("button", { name: "Approve technical report" }).click();
@@ -100,11 +99,17 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
     await expect(award.locator("tr", { hasText: bid }).locator("td").nth(1)).toHaveText(quantity);
   expect(new Set(prices).size).toBe(20);
   expect(prices).not.toContain("B29");
+  const statement = page.locator('[data-guide="statement"]');
+  await expect(statement.getByText("Where this rule comes from")).toHaveCount(2);
+  await expect(statement.getByRole("link", { name: /Procurement of Goods 2024, para 1\.10\.4/ })).toBeVisible();
+  await expect(statement.getByRole("link", { name: /Make in India Order 2017/ })).toBeVisible();
+  const clause = await statement.getByRole("link", { name: "This tender, clause SCC 2" }).getAttribute("href");
+  expect((await page.request.get(clause!)).status()).toBe(200);
   await expect(page.getByText("35,200")).toHaveCount(0);
 
   await expect(page.getByTestId("guide-now")).toContainText("Finished");
 
-  await role(page, "Evaluation officer");
+  await signIn(page, "officer");
   await page.getByLabel("B31 agrees to match for the local supplier share").uncheck();
   await expect(award.locator("tr", { hasText: "B31" })).toHaveCount(0);
 

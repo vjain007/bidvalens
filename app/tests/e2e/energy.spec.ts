@@ -1,12 +1,20 @@
 import { expect, test, type Page } from "@playwright/test";
+import { signIn } from "./sign-in";
 
-/** Follow the guide: change role or screen if it says so, until its advice is on this screen. */
+/** Follow the guide: change person or screen if it says so, until its advice is on this screen. */
 async function follow(page: Page) {
   const guide = page.getByRole("region", { name: "Guide" });
-  const role = guide.getByRole("button", { name: /^Act as the/ });
+  const role = guide.getByRole("button", { name: /^Sign in as the/ });
   const go = guide.getByRole("link", { name: "Take me there" });
   await expect(guide).toBeVisible();
-  if (await role.isVisible()) await role.click();
+  if (await role.isVisible()) {
+    await role.click();
+    await page
+      .getByRole("button", { name: /^Sign in as / })
+      .filter({ hasText: "Needed for the next step" })
+      .click();
+    await expect(guide).toBeVisible();
+  }
   if (await go.isVisible()) {
     await go.click();
     await expect(go).toHaveCount(0);
@@ -22,7 +30,7 @@ test("US-26 to US-30, US-32: the whole energy audit, doing only what the guide s
   page.on("pageerror", (e) => broken.push(e.message));
   page.on("request", (r) => r.url().includes("/prices/") && prices.push(r.url().match(/B\d\d/)![0]));
 
-  await page.goto("/");
+  await signIn(page, "officer", "/");
   await press(page, "Start: Energy audit");
   await expect(now(page)).toHaveText("Read the rules, then confirm them");
   await expect(page.getByText("A bid needs at least 70 marks")).toBeVisible();
@@ -118,7 +126,7 @@ test("US-26 to US-30, US-32: the whole energy audit, doing only what the guide s
 });
 
 test("US-26.3: one button switches tenders, and each keeps its own work", async ({ page }) => {
-  await page.goto("/setup/");
+  await signIn(page, "officer", "/setup/");
   await expect(page.getByText("The lowest price wins")).toBeVisible();
   await press(page, "Confirm all criteria");
   const tenders = page.getByRole("group", { name: "Choose a tender" });
@@ -134,6 +142,7 @@ test("US-26.3: one button switches tenders, and each keeps its own work", async 
 });
 
 test("US-32: the guide explains every screen and can do the checking", async ({ page }) => {
+  await signIn(page, "officer", "/");
   for (const path of ["setup", "intake", "matrix", "review", "clarifications", "report", "records"]) {
     await page.goto(`/${path}/`);
     await expect(now(page)).toBeVisible();

@@ -69,6 +69,7 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] App: tender button, quality marks, combined ranking, low-price decision
 - [x] App: guidance on every screen, both tenders
 - [x] AI reading of the 6 bids: 24 of 24 on the first run, $0.016
+- [x] Owner's feedback: sign-in by role (US-33), security breach (US-34), cited preferences (US-35), own tender on the main screen (US-36)
 - [ ] **Gate**
 
 Parked: private test on a real Indian tender.

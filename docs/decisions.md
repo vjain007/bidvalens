@@ -47,3 +47,7 @@
 | D43 | 2026-12-30 | The new checks appear only in T2 | T1's bids and blind score stay unchanged |
 | D44 | 2026-12-30 | Guidance is worked out from the tender's state, on every screen | The app must explain itself to someone new to tenders |
 | D45 | 2026-12-30 | The real Indian tender test is parked | The demo journey comes first |
+| D46 | 2026-12-30 | Sign-in is simulated: three invented people, no password | Real sign-on needs a server and an identity service. A static site cannot keep anyone out, and the app says so |
+| D47 | 2026-12-30 | The chair does not see the bid intake, clarification or upload screens | Separates checking from approving. `[ASSUMPTION]` Real buyers set their own roles |
+| D48 | 2026-12-30 | A bid may be rejected for hidden text aimed at the AI, only after the bidder is asked | S1 3.2.4 allows rejection; S5 Rule 175(2) requires a hearing |
+| D49 | 2026-12-30 | One program serves the demo and uploads, at port 4173. `start-upload.cmd` is removed | Uploads must work from the main screen |

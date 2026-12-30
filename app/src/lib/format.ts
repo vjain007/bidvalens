@@ -30,11 +30,10 @@ export const STATUS_LABEL: Record<Status, string> = {
 
 export const OUTCOME_LABEL: Record<Outcome, string> = { MEETS: "Meets", NOT_MET: "Does not meet" };
 
-export const ROLE_LABEL: Record<Role | "system", string> = {
+export const ROLE_LABEL: Record<Role, string> = {
   officer: "Evaluation officer",
   chair: "Committee chair",
-  auditor: "Auditor (read only)",
-  system: "System",
+  auditor: "Auditor",
 };
 
 export const DOCUMENT_LABEL: Record<string, string> = {

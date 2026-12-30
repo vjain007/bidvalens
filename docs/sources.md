@@ -10,7 +10,7 @@ Public documents behind each domain rule, read on 27 to 29 December 2026. Rules 
 | S2 | [Manual for Procurement of Non-Consultancy Services, 2025](https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfponcs_2025.pdf), Department of Expenditure | Relevant clauses read, including Annexure 21 |
 | S3 | [Public Procurement (Preference to Make in India) Order 2017, revised 19 July 2024](https://www.dot.gov.in/static/uploads/2026/05/2dcea4c9d16dac8330428634a661b440.pdf), DPIIT | Read, paragraphs 1–9 |
 | S4 | [FAQs on the Public Procurement Policy for MSEs Order 2012](https://www.dcmsme.gov.in/NewFAQs01022022.pdf), Ministry of MSME, 2022 | Relevant answers read |
-| S5 | [General Financial Rules 2017, amended to 31 July 2024](https://iitk.ac.in/centralstores/data/GFR_2017_Amended_upto_31-07-2024.pdf) | Rules 163, 170, 173 and 192 read |
+| S5 | [General Financial Rules 2017, amended to 31 July 2024](https://iitk.ac.in/centralstores/data/GFR_2017_Amended_upto_31-07-2024.pdf) | Rules 163, 170, 173, 175 and 192 read |
 | S6 | [CVC Office Order 68/10/05, 25 October 2005](https://newmangaloreport.gov.in/index.php/sites/default/files/docs/tenders%20and%20procurement/25.10.2005%20Tender%20negotiations%20with%20L1%20.pdf), negotiation with L1 | Read. A later circular, 4/3/07, exists and was not read in full |
 | S7 | Department of Expenditure OM F.1/4/2021-PPD, 18 May 2023, on applying both preferences together | **Original not obtained.** Used through S2 Annexure 21, which cites and explains it |
 | S2a | [Manual for Procurement of Consultancy Services, second edition, 2025](https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfpocs_2025_0.pdf), Department of Expenditure | Paragraphs 1.10, 4.2.2, 5.5.1, 8.3.1, 8.4.2, 8.5.3 and 8.5.7 read |
@@ -42,7 +42,7 @@ Public documents behind each domain rule, read on 27 to 29 December 2026. Rules 
 | Common control, or a relationship between bidders, may be a conflict of interest | — | S1, conflict of interest clause |
 | Negotiation with L1 only, exceptional and with recorded reasons | — | S6; S1 7.5.9 |
 
-## Rules for the proposed steps (`14-indian-evaluation-steps.md`)
+## Rules for the energy audit (`14-indian-evaluation-steps.md`)
 
 | Rule | Value | Source |
 | --- | --- | --- |
@@ -61,6 +61,16 @@ Public documents behind each domain rule, read on 27 to 29 December 2026. Rules 
 | Abnormally low bid: rejection | Never automatic. Only after a written explanation fails to show the bidder can deliver | S8 |
 | Abnormally low bid: extra guarantee | Not to be asked for, except with higher approval | S8 |
 | Abnormally low bid: next step after rejection | Evaluate the next bidder at its own quoted price | S8 |
+
+## Rules for a security breach (hidden text aimed at the AI)
+
+| Rule | Value | Source |
+| --- | --- | --- |
+| Misrepresentation that attempts to mislead for a benefit is a fraudulent practice | — | S1 3.2.2(ii); S5 Rule 175(1)(i)(b) |
+| The bid may be rejected and the bidder excluded | — | S1 3.2.4(i)(c) |
+| The bidder must first be heard | "A reasonable opportunity" | S5 Rule 175(2) |
+
+No source names text aimed at an AI. Treating it as misrepresentation is our reading. `[ASSUMPTION]` A legal adviser should confirm it before real use.
 
 ## Where sources disagree or are unclear
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bar, Page } from "@/components/ui";
+import { mayOpen } from "@/lib/access";
 import { day, rupees } from "@/lib/format";
 import { position, stepsOf } from "@/lib/guide";
 import { progress } from "@/lib/logic";
@@ -15,17 +16,12 @@ const HOW = [
 ];
 
 export default function Tenders() {
-  const { tenders, choose } = useStore();
+  const { tenders, choose, role } = useStore();
   const router = useRouter();
   return (
     <Page
       title="Choose a tender to start"
       intro="A government refinery is buying two things. Companies have sent bids, and you are on the committee that checks them. Every screen tells you what to do next. New here? Start with the energy audit, which has only 6 bids."
-      actions={
-        <Link href="/upload/" className="btn">
-          Test your own tender
-        </Link>
-      }
     >
       <ul className="grid gap-3 md:grid-cols-3">
         {HOW.map(([title, text]) => (
@@ -34,6 +30,16 @@ export default function Tenders() {
           </li>
         ))}
       </ul>
+      {mayOpen(role, "/upload/") && (
+        <section className="card flex flex-wrap items-center justify-between gap-3 p-4">
+          <p>
+            <strong>Have your own tender?</strong> Add its documents and the bids, and check them the same way.
+          </p>
+          <Link href="/upload/" className="btn">
+            Test your own tender
+          </Link>
+        </section>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {tenders.map(({ id: tid, bundle, state, started }) => {
           const { tender: t, bids } = bundle;

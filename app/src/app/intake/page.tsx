@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Fragment, useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { DOCUMENT_LABEL } from "@/lib/format";
+import { hiddenText } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 import type { Warning } from "@/lib/types";
 
@@ -93,6 +94,14 @@ export default function Intake() {
                         b.warnings.map((w, i) => (
                           <Notice key={i} tone="warn">
                             <WarningText warning={w} />
+                            {w === hiddenText(bundle.tender, b) && (
+                              <Link
+                                className="block font-semibold text-brand underline"
+                                href={`/review/?bid=${b.bid}&criterion=${bundle.tender.criteria[0].id}`}
+                              >
+                                Decide on this security breach
+                              </Link>
+                            )}
                           </Notice>
                         ))
                       ) : (

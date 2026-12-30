@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import { signIn } from "./sign-in";
 
 const SHOTS = process.env.SHOTS;
 
@@ -10,11 +11,13 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
     if (SHOTS) await page.screenshot({ path: join(SHOTS, `${name}.png`) });
   };
   page.on("dialog", (d) => d.accept());
-  await page.goto("http://localhost:4181/upload/");
+  await signIn(page, "officer", "http://localhost:4181/");
+  await page.getByRole("button", { name: /Your own tender/ }).click();
+  await shot("u0");
   await page.getByLabel("Tender name").fill("Test tender");
-  await page.getByRole("button", { name: "Create" }).click();
-
-  await page.getByLabel("Add bids").setInputFiles(join(process.env.UPLOAD_TEST_FOLDER!, "bids.zip"));
+  await page.getByLabel("Bids").setInputFiles(join(process.env.UPLOAD_TEST_FOLDER!, "bids.zip"));
+  await page.getByRole("button", { name: "Create and add files" }).click();
+  await expect(page.getByTestId("guide-now")).toHaveText("Read the files");
   await expect(page.getByRole("heading", { name: "Alder Works" })).toBeVisible();
   await expect(page.getByLabel("Use of Medical letter.pdf")).toHaveValue("skip");
   await page.getByRole("button", { name: "Read 2 files" }).click();
@@ -66,7 +69,7 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
 });
 
 test("the public copy explains that uploading needs your own computer", async ({ page }) => {
-  await page.goto("/");
+  await signIn(page, "officer", "/");
   await page.getByRole("link", { name: "Test your own tender" }).click();
   await expect(page.getByText("Uploading works only when BidVaLens runs on your own computer")).toBeVisible();
 });

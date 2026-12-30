@@ -1,7 +1,8 @@
 import { expect, test } from "vitest";
 import { csv } from "@/lib/format";
-import { derive, refusal, START, withLimit } from "@/lib/logic";
-import type { Action, Entry, Finding, Role } from "@/lib/types";
+import { mayOpen } from "@/lib/access";
+import { derive, refusal, resultOf, START, withLimit } from "@/lib/logic";
+import type { Action, Bid, Entry, Finding, Role, Tender } from "@/lib/types";
 
 const log = (...actions: Action[]): Entry[] =>
   actions.map((a, i) => ({ ...a, id: i + 1, at: START, by: "officer" as Role }));
@@ -78,4 +79,37 @@ test("correcting the C1 limit recalculates clear results only", () => {
 
 test("CSV export cannot carry a spreadsheet formula", () => {
   expect(csv([["=1+1", 'a "b", c', -5]])).toBe('\uFEFF\'=1+1,"a ""b"", c",-5');
+});
+
+test("US-34 a security breach is decided only after the bidder is heard, and a rejection settles the bid", () => {
+  const ask: Action = { type: "ask_integrity", bid: "B19", letter: "" };
+  const reply: Action = { type: "integrity_reply", bid: "B19" };
+  const settle = (accept: boolean): Action => ({ type: "decide_integrity", bid: "B19", accept, reason: "r" });
+  const no = (s: ReturnType<typeof derive>, a: Action, role: Role = "officer") => refusal(s, role, a);
+  expect(no(derive(log(confirm)), settle(false))).toMatch(/explain first/);
+  expect(no(derive(log(confirm, ask)), settle(false))).toMatch(/Wait/);
+  const heard = derive(log(confirm, ask, reply));
+  expect(no(heard, settle(false))).toBeNull();
+  expect(no(heard, settle(false), "chair")).toMatch(/officer/);
+  expect(no(derive(log(confirm, ask, reply, approve)), settle(false))).toMatch(/locked/);
+
+  const tender = { integrity: {}, award: { method: "L1" } } as unknown as Tender;
+  const bid = { bid: "B19", findings: { C1: {} }, warnings: [{ type: "hidden_instruction" }] } as unknown as Bid;
+  const met = decide({ bid: "B19" });
+  expect(resultOf(derive(log(confirm, met)), bid, tender)).toBe("open");
+  expect(resultOf(derive(log(confirm, met, ask, reply, settle(true))), bid, tender)).toBe("qualified");
+  const s = derive(log(confirm, met, ask, reply, settle(true), settle(false)));
+  expect(resultOf(s, bid, tender)).toBe("not_qualified");
+  expect(s.integrity.B19.earlier).toHaveLength(1);
+});
+
+test("US-33 each role opens only its own screens", () => {
+  expect(["/clarifications/", "/intake", "/upload/tender/"].map((p) => mayOpen("chair", p))).toEqual([
+    false,
+    false,
+    false,
+  ]);
+  expect(["/report/", "/review/", "/"].every((p) => mayOpen("chair", p))).toBe(true);
+  expect(mayOpen("officer", "/upload/")).toBe(true);
+  expect(mayOpen("auditor", "/upload/")).toBe(false);
 });

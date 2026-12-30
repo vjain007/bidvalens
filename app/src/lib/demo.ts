@@ -1,4 +1,15 @@
-import { changedBy, draftLetter, key, limitOf, NOT_ACCEPTED, REPLY_DAYS, startOf } from "./logic";
+import {
+  changedBy,
+  draftLetter,
+  hiddenText,
+  INTEGRITY_REASONS,
+  integrityLetter,
+  key,
+  limitOf,
+  NOT_ACCEPTED,
+  REPLY_DAYS,
+  startOf,
+} from "./logic";
 import type { Action, Bundle, CriterionId, Finding, Marks, Reply, Role } from "./types";
 
 /** A presenter's shortcut: the decisions a careful officer would make, so later screens can be shown quickly. */
@@ -46,6 +57,13 @@ export async function finishReview(b: Bundle, loadReply: (bid: string) => Promis
     const finding = who.findings[criterion];
     const letter = draftLetter(b.tender, who, [{ id: criterion, finding }], startOf(b.tender));
     officer({ type: "send_clarification", bid, items: [criterion], letter, days: REPLY_DAYS });
+  }
+  const planted = b.bids.filter((bid) => hiddenText(b.tender, bid));
+  for (const bid of planted)
+    officer({ type: "ask_integrity", bid: bid.bid, letter: integrityLetter(b.tender, bid, startOf(b.tender)) });
+  for (const { bid } of planted) {
+    officer({ type: "integrity_reply", bid });
+    officer({ type: "decide_integrity", bid, accept: false, reason: INTEGRITY_REASONS.reject[0] });
   }
   for (const [bid, criterion] of asks) {
     const reply = await loadReply(bid);

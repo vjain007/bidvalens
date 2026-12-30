@@ -33,8 +33,18 @@ award:
   preferences:
     - name: Make in India price matching
       note: Not applied. The government's 2025 manuals say it covers only bids judged on price alone.
+      sources:
+        - name: "Manual for Procurement of Consultancy Services 2025, para 1.10.2"
+          says: "The Make in India preference is not applied to QCBS selections."
+          url: https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfpocs_2025_0.pdf
+          page: 33
     - name: Small enterprise (MSE) price matching
       note: Not applied. The rule is written around the lowest price, and no source we found says how it would work here. An expert should confirm this before real use.
+      sources:
+        - name: "Manual for Procurement of Consultancy Services 2025, para 1.10.1"
+          says: "Describes the small enterprise policy around the lowest price, L1."
+          url: https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfpocs_2025_0.pdf
+          page: 27
 files:
   criteria: 02-request-for-proposal.pdf
 criteria:

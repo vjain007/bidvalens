@@ -1,4 +1,4 @@
-"""python -m upload: test your own tender on this computer. Opens http://localhost:4180/upload/"""
+"""python -m upload: the whole app on this computer, with uploads. Opens http://localhost:4173/"""
 
 import argparse
 import contextlib
@@ -11,12 +11,12 @@ from .work import Work
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--port", type=int, default=4180)
+    parser.add_argument("--port", type=int, default=4173)
     parser.add_argument("--folder", type=Path, default=DEFAULT, help="where uploads are kept")
     parser.add_argument("--no-browser", action="store_true")
     args = parser.parse_args()
     running = server.make(Work(Store(args.folder)), args.port)
-    address = f"http://localhost:{args.port}/upload/"
+    address = f"http://localhost:{args.port}/"
     print(
         f"BidVaLens is running at {address}\nUploads are kept in {args.folder}\nPress Ctrl+C to stop.",
         flush=True,

@@ -4,49 +4,16 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { Guide } from "@/components/guide";
+import { SignIn } from "@/components/sign-in";
+import { mayOpen, SCREENS } from "@/lib/access";
+import { Notice } from "@/components/ui";
 import { finishReview } from "@/lib/demo";
-import { day, ROLE_LABEL } from "@/lib/format";
+import { day } from "@/lib/format";
 import { useStore, type TenderId } from "@/lib/store";
-import type { Role } from "@/lib/types";
-
-const NAV = [
-  ["/", "Tenders"],
-  ["/setup/", "Criteria"],
-  ["/intake/", "Bids received"],
-  ["/matrix/", "Evaluation"],
-  ["/clarifications/", "Clarifications"],
-  ["/marks/", "Quality marks"],
-  ["/report/", "Report and prices"],
-  ["/records/", "Records and log"],
-] as const;
-
-/** For documents the user brings: no demo clock, no roles, and no claim that the data is invented. */
-function UploadShell({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="flex min-h-screen flex-col">
-      <header className="bg-ink text-white print:hidden">
-        <div className="mx-auto flex max-w-[1400px] items-center gap-5 px-5 py-2.5">
-          <Link href="/upload/" className="text-lg font-bold">
-            BidVaLens
-          </Link>
-          <span className="text-sm text-white/75">Your own tenders, kept on this computer</span>
-          <Link href="/" className="ml-auto text-sm underline">
-            Sample tenders
-          </Link>
-        </div>
-      </header>
-      <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
-        {children}
-      </main>
-      <footer className="border-t border-line px-5 py-3 text-center text-xs text-muted">
-        Concept prototype. These are documents you added, not sample data. The AI reads and suggests; people decide.
-      </footer>
-    </div>
-  );
-}
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { id, choose, tenders, bundle, state, role, setRole, act, reset, run, log, loadReply } = useStore();
+  const { id, choose, tenders, bundle, state, act, reset, run, log, loadReply, ...user } = useStore();
+  const { person, role } = user;
   const path = usePathname();
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -55,17 +22,33 @@ export function Shell({ children }: { children: React.ReactNode }) {
     (href === "/" ? path === "/" : path.startsWith(href.slice(0, -1))) ||
     (href === "/matrix/" && path.startsWith("/review"));
 
-  const nav = NAV.filter(([href]) => href !== "/marks/" || bundle.tender.award.method === "QCBS");
+  const own = path.startsWith("/upload");
+  const nav = own
+    ? [
+        { href: "/upload/", label: "Your tenders" },
+        { href: "/", label: "Sample tenders" },
+      ]
+    : SCREENS.filter((s) => s.roles.includes(role) && (s.href !== "/marks/" || bundle.tender.award.method === "QCBS"));
 
   /** Stay on the same screen where both tenders have it, without the bidder that was open. */
   function change(next: TenderId) {
-    if (next === id) return;
+    if (next === id && !own) return;
     choose(next);
+    if (own) return router.push("/setup/");
     const shared = !["/review", "/marks"].some((p) => path.startsWith(p));
     router.push(shared ? path : "/matrix/");
   }
 
-  if (path.startsWith("/upload")) return <UploadShell>{children}</UploadShell>;
+  if (!person)
+    return (
+      <SignIn
+        wanted={user.wanted}
+        onSignIn={(who) => {
+          user.signIn(who);
+          if (own && who !== "officer") router.push("/");
+        }}
+      />
+    );
 
   async function skip() {
     setBusy(true);
@@ -98,9 +81,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {tenders.map((t) => (
               <button
                 key={t.id}
-                aria-pressed={t.id === id}
+                aria-pressed={!own && t.id === id}
                 onClick={() => change(t.id)}
-                className={`px-3 py-1 text-left text-sm ${t.id === id ? "bg-white text-ink" : "hover:bg-white/15"}`}
+                className={`px-3 py-1 text-left text-sm ${!own && t.id === id ? "bg-white text-ink" : "hover:bg-white/15"}`}
               >
                 <span className="block font-semibold">{t.bundle.tender.about.short}</span>
                 <span className="block text-xs">
@@ -108,46 +91,56 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </span>
               </button>
             ))}
+            {mayOpen(role, "/upload/") && (
+              <button
+                aria-pressed={own}
+                onClick={() => router.push("/upload/")}
+                className={`border-l border-white/40 px-3 py-1 text-left text-sm ${own ? "bg-white text-ink" : "hover:bg-white/15"}`}
+              >
+                <span className="block font-semibold">Your own tender</span>
+                <span className="block text-xs">Upload and test</span>
+              </button>
+            )}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2 text-sm" data-guide="clock">
-            <span title="The demo runs on its own clock">
-              Demo date: <strong data-testid="clock">{day(state.now)}</strong>
-            </span>
-            {[1, 7].map((n) => (
-              <button
-                key={n}
-                onClick={() => act({ type: "advance_clock", days: n })}
-                className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
-              >
-                +{n} {n === 1 ? "day" : "days"}
-              </button>
-            ))}
-            <label className="ml-2 flex items-center gap-1.5">
-              Role
-              <select
-                value={role}
-                onChange={(e) => setRole(e.target.value as Role)}
-                className="rounded bg-white px-2 py-1 text-ink"
-              >
-                {(["officer", "chair", "auditor"] as const).map((r) => (
-                  <option key={r} value={r}>
-                    {ROLE_LABEL[r]}
-                  </option>
+            {!own && (
+              <>
+                <span title="The demo runs on its own clock">
+                  Demo date: <strong data-testid="clock">{day(state.now)}</strong>
+                </span>
+                {[1, 7].map((n) => (
+                  <button
+                    key={n}
+                    onClick={() => act({ type: "advance_clock", days: n })}
+                    className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
+                  >
+                    +{n} {n === 1 ? "day" : "days"}
+                  </button>
                 ))}
-              </select>
-            </label>
+                <button
+                  onClick={() => dialog.current?.showModal()}
+                  className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
+                >
+                  Demo controls
+                </button>
+              </>
+            )}
+            <span className="ml-2 leading-tight" data-testid="person">
+              <strong className="block">{person.name}</strong>
+              <span className="block text-xs text-white/75">{person.title}</span>
+            </span>
             <button
-              onClick={() => dialog.current?.showModal()}
+              onClick={() => user.signOut()}
               className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
             >
-              Demo controls
+              Sign out
             </button>
           </div>
         </div>
       </header>
       <nav aria-label="Main" className="border-b border-line bg-white print:hidden">
         <ul className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4">
-          {nav.map(([href, label]) => (
+          {nav.map(({ href, label }) => (
             <li key={href}>
               <Link
                 href={href}
@@ -161,14 +154,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
       <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
-        <Suspense>
-          <Guide onFinishForMe={skip} busy={busy} />
-        </Suspense>
-        {children}
+        <Suspense>{!own && <Guide onFinishForMe={skip} busy={busy} />}</Suspense>
+        {mayOpen(role, path) ? (
+          children
+        ) : (
+          <Notice tone="warn">
+            <strong>This screen is not part of your role.</strong> You are signed in as {person.name},{" "}
+            {person.title.toLowerCase()}. {person.can}.{" "}
+            <Link href="/" className="font-semibold text-brand underline">
+              Go to the tenders
+            </Link>
+          </Notice>
+        )}
       </main>
       <footer className="border-t border-line px-5 py-3 text-center text-xs text-muted">
-        Concept prototype. Every company, person, document and number is invented. The AI reads and suggests; people
-        decide.
+        Concept prototype.{" "}
+        {own
+          ? "These are documents you added, kept on this computer."
+          : "Every company, person, document and number is invented."}{" "}
+        The AI reads and suggests; people decide.
       </footer>
       <dialog
         ref={dialog}
@@ -181,10 +185,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
         <p className="mt-2 text-muted">For presenting only. A real product would not have these.</p>
         <div className="mt-4 space-y-3">
           <div>
-            <button className="btn-main" disabled={busy} onClick={skip}>
+            <button className="btn-main" disabled={busy || role !== "officer"} onClick={skip}>
               Complete the technical review
             </button>
             <p className="mt-1 text-xs text-muted">
+              {role !== "officer" && "Sign in as the evaluation officer to use this. "}
               Starts this tender over, then fills in a careful officer&apos;s decisions, so you can go straight to
               approval and prices.
             </p>

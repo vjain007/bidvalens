@@ -20,7 +20,7 @@ function pointTo(target: string) {
 
 /** Shown at the top of every screen: the steps, what to do now, and what this screen is. */
 export function Guide({ onFinishForMe, busy }: { onFinishForMe: () => void; busy: boolean }) {
-  const { id, choose, tenders, bundle, state, role, setRole, finding, prices } = useStore();
+  const { id, choose, tenders, bundle, state, role, signOut, finding, prices } = useStore();
   const path = bare(usePathname());
   const query = useSearchParams().toString();
   const [open, setOpen] = useState(true);
@@ -63,8 +63,8 @@ export function Guide({ onFinishForMe, busy }: { onFinishForMe: () => void; busy
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {wrongRole ? (
-              <button className="btn-main" onClick={() => setRole(now.role)}>
-                Act as the {ROLE_LABEL[now.role].toLowerCase()}
+              <button className="btn-main" onClick={() => signOut(now.role)}>
+                Sign in as the {ROLE_LABEL[now.role].toLowerCase()}
               </button>
             ) : here ? (
               now.target && (
@@ -98,24 +98,26 @@ export function Guide({ onFinishForMe, busy }: { onFinishForMe: () => void; busy
               <p>{now.text}</p>
               {wrongRole && (
                 <p className="font-semibold text-review">
-                  This step belongs to the {ROLE_LABEL[now.role].toLowerCase()}. You are now the{" "}
+                  This step belongs to the {ROLE_LABEL[now.role].toLowerCase()}. You are signed in as the{" "}
                   {ROLE_LABEL[role].toLowerCase()}.
                 </p>
               )}
               <p className="text-muted">
                 <strong>Why:</strong> {now.why}
               </p>
-              {state.confirmed && at < steps.findIndex((s) => s.title === "Approve the report") && (
-                <p>
-                  In a hurry?{" "}
-                  <button className="font-semibold text-brand underline" disabled={busy} onClick={onFinishForMe}>
-                    Do the checking for me
-                  </button>{" "}
-                  <span className="text-muted">
-                    and go straight to the approval. This replaces your decisions so far.
-                  </span>
-                </p>
-              )}
+              {role === "officer" &&
+                state.confirmed &&
+                at < steps.findIndex((s) => s.title === "Approve the report") && (
+                  <p>
+                    In a hurry?{" "}
+                    <button className="font-semibold text-brand underline" disabled={busy} onClick={onFinishForMe}>
+                      Do the checking for me
+                    </button>{" "}
+                    <span className="text-muted">
+                      and go straight to the approval. This replaces your decisions so far.
+                    </span>
+                  </p>
+                )}
             </div>
             {about && (
               <div className="lg:border-l lg:border-line lg:pl-8">

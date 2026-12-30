@@ -76,12 +76,13 @@ npm run lint && npm run typecheck && npm run format:check
 
 - `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
 - `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
+- `src/lib/access.ts` holds the people and the screens each role may open. The sign-in is simulated and protects nothing.
 - A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
 
 ## Upload (local only)
 
 ```bash
-(cd pipeline && uv run python -m upload)   # http://localhost:4180/upload/ ; needs app/out, so build the app first
+(cd pipeline && uv run python -m upload)   # http://localhost:4173, the whole app with uploads; needs app/out, so build the app first
 ```
 
 - Uploads are real and confidential. They live in `%LOCALAPPDATA%/bidvalens/uploads`, never here. Do not copy their text, names or results into this repository; record only scores.

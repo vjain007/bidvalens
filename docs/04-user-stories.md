@@ -36,6 +36,10 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-30 | Decide on an abnormally low price | Must | 7, 8 |
 | US-31 | Test a real Indian QCBS tender privately | Parked | None |
 | US-32 | Be guided on every screen | Must | All |
+| US-33 | Sign in and see only what my role allows | Must | All |
+| US-34 | Reject a bid for a security breach | Must | Officer |
+| US-35 | See where each price preference comes from | Must | All |
+| US-36 | Add my own tender from the main screen | Must | Officer |
 
 ## Acceptance criteria
 
@@ -219,7 +223,34 @@ Parked by the owner on 30 December 2026.
 ### US-32 Guidance on every screen
 As someone who has never seen a tender, I want each screen to tell me where I am and what to do so I can finish without help.
 1. **Then** every screen shows the steps, the current one, what to do now and why it matters.
-2. **When** the next action is on another screen, **then** a button takes me there. When it needs another role, a button switches it.
+2. **When** the next action is on another screen, **then** a button takes me there. When it needs another role, a button leads to that person's sign-in.
 3. **Then** new terms are explained on the screen that uses them.
 4. **When** I complete a step, **then** the guidance moves on by itself.
 5. **When** I finish a tender, **then** I am offered its record and the other tender.
+
+### US-33 Sign-in and roles
+As a member of the committee, I want to sign in as myself so I can only see and do what my role allows.
+1. **Given** nobody is signed in, **then** no tender is shown.
+2. **When** I sign in, **then** the menu shows only my screens, and other addresses refuse to open.
+3. **Given** an action outside my role, **then** it is refused, not only hidden.
+4. **Then** the log and records name the person who decided.
+5. **Then** the sign-in never asks for a password and says that it is a demonstration.
+
+### US-34 Security breach
+As an officer, I want to reject a bid that hides text aimed at the AI.
+1. **Given** hidden text, **then** a red box shows it, its page and the rules that apply.
+2. **Given** the bidder has not been heard, **then** the bid cannot be rejected for it.
+3. **When** I reject or keep the bid, **then** a reason is required and both the report and the record show it.
+4. **Given** an undecided breach, **then** the report cannot be approved.
+
+### US-35 Sources of price preferences
+As an auditor, I want each preference to cite its source.
+1. **Then** the comparative statement links the tender clause and the government document, with the page.
+2. **Then** the downloaded statement lists the same sources.
+
+### US-36 My own tender
+As an officer, I want to add my tender and bids from the main screen.
+1. **Then** "Your own tender" stands beside the sample tenders.
+2. **When** I give a name and choose files, **then** one button creates the tender and adds them.
+3. **Then** each step says what to do now.
+4. **Given** the public copy, **then** it explains why uploading is not possible there.

@@ -1,6 +1,5 @@
 @echo off
-rem Opens the demo with both sample tenders. Keep this window open; close it to stop.
-cd /d "%~dp0app"
-start "" http://localhost:4173
-"%LOCALAPPDATA%\bidvalens\node24\node.exe" scripts\serve.mjs
+rem Opens BidVaLens with the sample tenders and uploads. Keep this window open; close it to stop.
+cd /d "%~dp0pipeline"
+uv run -q python -m upload
 if errorlevel 1 pause

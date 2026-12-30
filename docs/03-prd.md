@@ -40,6 +40,10 @@
 | F14 | Check the tender fee and bid validity before eligibility | US-29 |
 | F15 | Flag an abnormally low price for the committee to decide | US-30 |
 | F16 | Guide the user through every step on every screen | US-32 |
+| F17 | Sign-in with a role for each person (simulated) | US-33 |
+| F18 | Ask about, then reject or keep, a bid that hides text for the AI | US-34 |
+| F19 | Cite the source of each price preference | US-35 |
+| F20 | Add your own tender from the main screen | US-36 |
 
 F13 to F16 are specified in `14-indian-evaluation-steps.md`.
 

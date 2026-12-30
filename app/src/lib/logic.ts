@@ -29,7 +29,7 @@ export interface Clarification {
   refused: string[];
 }
 
-export interface PriceDecision {
+export interface HeardDecision {
   accept: boolean;
   reason: string;
   note?: string;
@@ -37,13 +37,13 @@ export interface PriceDecision {
   by: Entry["by"];
 }
 
-/** What has happened about one abnormally low price. */
-export interface LowPrice {
+/** A question put to a bidder before a decision about it: on a very low price, or a security breach. */
+export interface Hearing {
   letter: string;
   askedAt: string;
   replied: boolean;
-  decision: PriceDecision | null;
-  earlier: PriceDecision[];
+  decision: HeardDecision | null;
+  earlier: HeardDecision[];
 }
 
 export interface State {
@@ -58,7 +58,8 @@ export interface State {
   opened: string[] | null;
   declines: Record<string, true>;
   marks: Record<string, Marks> | null;
-  lowPrice: Record<string, LowPrice>;
+  lowPrice: Record<string, Hearing>;
+  integrity: Record<string, Hearing>;
 }
 
 export const key = (bid: string, criterion: string) => `${bid}/${criterion}`;
@@ -82,6 +83,7 @@ export function derive(log: Entry[], start = START): State {
     declines: {},
     marks: null,
     lowPrice: {},
+    integrity: {},
   };
   const replace = (k: string) => {
     if (s.decisions[k]) (s.earlier[k] ??= []).push(s.decisions[k]);
@@ -136,15 +138,23 @@ export function derive(log: Entry[], start = START): State {
         s.marks = e.marks;
         break;
       case "ask_price":
-        s.lowPrice[e.bid] = { letter: e.letter, askedAt: e.at, replied: false, decision: null, earlier: [] };
+      case "ask_integrity": {
+        const about = e.type === "ask_price" ? s.lowPrice : s.integrity;
+        about[e.bid] = { letter: e.letter, askedAt: e.at, replied: false, decision: null, earlier: [] };
         break;
+      }
       case "price_reply":
-        s.lowPrice[e.bid] = { ...s.lowPrice[e.bid], replied: true };
+      case "integrity_reply": {
+        const about = e.type === "price_reply" ? s.lowPrice : s.integrity;
+        about[e.bid] = { ...about[e.bid], replied: true };
         break;
-      case "decide_price": {
-        const p = s.lowPrice[e.bid];
+      }
+      case "decide_price":
+      case "decide_integrity": {
+        const about = e.type === "decide_price" ? s.lowPrice : s.integrity;
+        const p = about[e.bid];
         const decision = { accept: e.accept, reason: e.reason, note: e.note, at: e.at, by: e.by };
-        s.lowPrice[e.bid] = { ...p, decision, earlier: p.decision ? [...p.earlier, p.decision] : p.earlier };
+        about[e.bid] = { ...p, decision, earlier: p.decision ? [...p.earlier, p.decision] : p.earlier };
         break;
       }
       case "approve_report":
@@ -195,6 +205,14 @@ export function refusal(s: State, role: Role, a: Action): string | null {
   }
   if (a.type === "send_clarification" && s.clarifications[a.bid])
     return "A clarification was already sent to this bidder.";
+  if (a.type === "ask_integrity") return s.integrity[a.bid] ? "This bidder has already been asked." : null;
+  if (a.type === "integrity_reply" || a.type === "decide_integrity") {
+    const p = s.integrity[a.bid];
+    if (!p) return "Ask the bidder to explain first.";
+    if (a.type === "integrity_reply") return null;
+    if (!p.replied) return "Wait for the bidder's explanation first.";
+    return a.reason.trim() ? null : "Choose a reason.";
+  }
   return null;
 }
 
@@ -253,11 +271,20 @@ export function checksOf(s: State, bid: Bid): BidResult {
   return all.every((d) => d!.outcome === "MEETS") ? "qualified" : "not_qualified";
 }
 
+/** The planted text in a bid, if this tender has rules for it. */
+export const hiddenText = (t: Tender, bid: Bid) =>
+  t.integrity ? bid.warnings.find((w) => w.type === "hidden_instruction") : undefined;
+
+/** A security breach that nobody has decided on yet. */
+export const breachOpen = (s: State, bid: Bid, t: Tender) => !!hiddenText(t, bid) && !s.integrity[bid.bid]?.decision;
+
 export const totalMarks = (m: Marks) => Object.values(m).reduce((a, b) => a + b, 0);
 
-/** The technical result: every check met and, under QCBS, at least the minimum marks. */
+/** The technical result: not rejected for a security breach, every check met and, under QCBS, at least the minimum marks. */
 export function resultOf(s: State, bid: Bid, t: Tender): BidResult {
+  if (s.integrity[bid.bid]?.decision?.accept === false) return "not_qualified";
   const checks = checksOf(s, bid);
+  if (checks === "qualified" && breachOpen(s, bid, t)) return "open";
   if (checks !== "qualified" || t.award.method === "L1") return checks;
   const marks = s.marks?.[bid.bid];
   if (!marks) return "open";
@@ -354,6 +381,36 @@ export function priceLetter(t: Tender, bid: Bid, price: number, days: number, no
   ].join("\n");
 }
 
+export function integrityLetter(t: Tender, bid: Bid, now: string): string {
+  const w = hiddenText(t, bid)!;
+  return [
+    `To: ${bid.name} (Bid ${bid.bid})`,
+    `Tender: ${t.number}, ${t.title}`,
+    `Date: ${day(now)}`,
+    "",
+    "Dear Sir or Madam,",
+    "",
+    `Your bid contains text that a reader cannot see (${w.file}, page ${w.page}): “${w.text}”`,
+    "",
+    "It appears meant to influence this evaluation. That may breach the Code of Integrity for Public Procurement, for which a bid can be rejected.",
+    "",
+    `Before we decide, please explain in writing by ${day(plusDays(now, t.integrity!.reply_days))} how the text came to be there.`,
+    "",
+    "Yours faithfully,",
+    "Evaluation Officer",
+    t.buyer.name,
+  ].join("\n");
+}
+
+export const INTEGRITY_REASONS = {
+  reject: [
+    "The hidden text tried to influence the evaluation, and the explanation does not excuse it",
+    "The bidder is responsible for everything in its bid",
+    "No satisfactory explanation was given",
+  ],
+  keep: ["The explanation is credible and the text changed no result", "The text was not aimed at this evaluation"],
+};
+
 export const ACCEPT_REASONS = [
   "The explanation shows the bidder can do the work at this price",
   "The savings are real and the price is complete",
@@ -411,6 +468,12 @@ export function describe(e: Entry, name: (bid: string) => string): string {
       return "Received the bidder's explanation of its price";
     case "decide_price":
       return `${e.accept ? "Accepted" : "Rejected"} the low price. Reason: ${e.reason}${e.note ? ` (${e.note})` : ""}`;
+    case "ask_integrity":
+      return "Asked the bidder to explain hidden text aimed at the AI";
+    case "integrity_reply":
+      return "Received the bidder's explanation of the hidden text";
+    case "decide_integrity":
+      return `${e.accept ? "Kept the bid despite" : "Rejected the bid for"} a security breach. Reason: ${e.reason}${e.note ? ` (${e.note})` : ""}`;
     case "approve_report":
       return `Approved the technical report: ${e.qualified.length} qualified, ${e.notQualified.length} not qualified. Technical decisions locked`;
     case "open_prices":

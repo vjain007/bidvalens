@@ -72,6 +72,15 @@ export interface Criterion {
   clarify: Record<"MISSING" | "FAIL" | "NEEDS_REVIEW", boolean>;
 }
 
+/** A document that a rule comes from: one of this tender's files, or a public address. */
+export interface Source {
+  name: string;
+  says: string;
+  file?: string;
+  url?: string;
+  page?: number;
+}
+
 export interface PreferenceRules {
   mse: {
     margin_percent: number;
@@ -79,8 +88,14 @@ export interface PreferenceRules {
     distribution: "equal" | "lowest_only";
     categories: string[];
     activities: string[];
+    sources: Source[];
   };
-  local_content: { margin_percent: number; share_percent: number; class_1_min_percent: number };
+  local_content: {
+    margin_percent: number;
+    share_percent: number;
+    class_1_min_percent: number;
+    sources: Source[];
+  };
 }
 
 export interface MarkItem {
@@ -97,7 +112,7 @@ export interface QualityRules {
   minimum_marks: number;
   marks: MarkItem[];
   low_price: { below_estimate_percent: number; reply_days: number };
-  preferences: { name: string; note: string }[];
+  preferences: { name: string; note: string; sources: Source[] }[];
 }
 
 export type Marks = Record<string, number>;
@@ -122,6 +137,8 @@ export interface Tender {
   as_issued?: { due: string; c1_threshold: number; clause_c1: string };
   criteria: Criterion[];
   preferences?: PreferenceRules;
+  /** What applies to a bid with text planted to steer an AI, with the invented bidder's answer. */
+  integrity?: { reply_days: number; replies: Record<string, string>; sources: Source[] };
 }
 
 export interface Bundle {
@@ -164,6 +181,9 @@ export type Action =
   | { type: "ask_price"; bid: string; letter: string }
   | { type: "price_reply"; bid: string }
   | { type: "decide_price"; bid: string; accept: boolean; reason: string; note?: string }
+  | { type: "ask_integrity"; bid: string; letter: string }
+  | { type: "integrity_reply"; bid: string }
+  | { type: "decide_integrity"; bid: string; accept: boolean; reason: string; note?: string }
   | { type: "approve_report"; qualified: string[]; notQualified: string[] }
   | { type: "open_prices"; bids: string[] }
   | { type: "decline"; bid: string; preference: "mse" | "local_content"; declined: boolean };

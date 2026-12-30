@@ -5,9 +5,11 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useEffectEvent, useState } from "react";
 import { WarningText } from "@/app/intake/page";
+import { SecurityCase } from "@/components/security";
 import { Confidence, Notice, OutcomeChip, StatusChip } from "@/components/ui";
-import { DOCUMENT_LABEL, fieldLabel, moment, OUTCOME_LABEL, ROLE_LABEL } from "@/lib/format";
-import { key, NOT_ACCEPTED, OVERRIDE_REASONS } from "@/lib/logic";
+import { DOCUMENT_LABEL, fieldLabel, moment, OUTCOME_LABEL } from "@/lib/format";
+import { hiddenText, key, NOT_ACCEPTED, OVERRIDE_REASONS } from "@/lib/logic";
+import { whoIs } from "@/lib/access";
 import { useStore } from "@/lib/store";
 import type { Bid, CriterionId, Outcome } from "@/lib/types";
 
@@ -139,11 +141,14 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
             );
           })}
         </nav>
-        {bid.warnings.map((w, i) => (
-          <Notice key={i} tone="warn">
-            <WarningText warning={w} />
-          </Notice>
-        ))}
+        {hiddenText(bundle.tender, bid) && <SecurityCase bid={bid} />}
+        {bid.warnings
+          .filter((w) => w !== hiddenText(bundle.tender, bid))
+          .map((w, i) => (
+            <Notice key={i} tone="warn">
+              <WarningText warning={w} />
+            </Notice>
+          ))}
         <section className="card p-4" aria-label="Finding">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold">
@@ -223,7 +228,7 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
               <OutcomeChip outcome={decision.outcome} /> {decision.reason}
               {decision.note && `. ${decision.note}`}
               <span className="block text-xs text-muted">
-                {ROLE_LABEL[decision.by]}, {moment(decision.at)}
+                {whoIs(decision.by)}, {moment(decision.at)}
               </span>
             </p>
           )}
