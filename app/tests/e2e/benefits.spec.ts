@@ -19,17 +19,13 @@ test("US-19: savings for each sample tender, without the software cost, and edit
   await expect(total).toHaveText(before!);
 });
 
-test("Time saved can be found from the first screen, a narrow window and the upload tab", async ({ page }) => {
-  await page.setViewportSize({ width: 700, height: 900 });
+test("Time saved opens from the first screen, keeps its assumptions and leads back to a tender", async ({ page }) => {
   await signIn(page, "officer", "/");
-  const item = page.getByRole("banner").getByRole("link", { name: "Time saved" });
-  await expect(item).toBeInViewport({ ratio: 1 });
   await page.getByRole("link", { name: "See the time saved" }).click();
   await expect(page.getByRole("heading", { name: "Time and effort saved" })).toBeVisible();
-  await page.goto("/upload/");
-  await item.click();
-  await expect(page.getByRole("heading", { name: "Time and effort saved" })).toBeVisible();
-  // A tender button leads back into that tender, even the one open before
+  await page.getByLabel("Officers who check every bid").fill("2");
+  await page.reload();
+  await expect(page.getByLabel("Officers who check every bid")).toHaveValue("2");
   await page.getByRole("button", { name: /^Valves/ }).click();
   await expect(page).toHaveURL(/setup/);
 });

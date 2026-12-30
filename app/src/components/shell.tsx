@@ -133,13 +133,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </button>
               </>
             )}
-            <Link
-              href="/benefits/"
-              aria-current={across ? "page" : undefined}
-              className={`ml-2 rounded border border-white/40 px-2 py-0.5 ${across ? "bg-white font-semibold text-ink" : "hover:bg-white/15"}`}
-            >
-              Time saved
-            </Link>
             <span className="ml-2 leading-tight" data-testid="person">
               <strong className="block">{person.name}</strong>
               <span className="block text-xs text-white/75">{person.title}</span>

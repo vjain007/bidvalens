@@ -132,3 +132,9 @@ export function total(scoring: Scoring, points: Record<string, number>, bidder: 
 /** The most a step may spend: half as much again as the estimate, so an honest run is not cut off. */
 export const limitFor = (estimate: number) => Math.min(5, Math.max(0.05, Math.ceil(estimate * 150) / 100));
 export const dollars = (n: number) => `$${n.toFixed(2)}`;
+
+/** How many checks the AI did on an uploaded tender, and how many came back answered. */
+export function workOfUpload(p: Pick<Project, "findings">) {
+  const all = Object.values(p.findings).flatMap((b) => Object.values(b));
+  return { checks: all.length, clear: all.filter((f) => f.status === "FOUND").length };
+}

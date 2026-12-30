@@ -2,23 +2,32 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { money, one } from "@/components/time-saved";
 import { Page } from "@/components/ui";
 import { mayOpen } from "@/lib/access";
-import { count, rupees } from "@/lib/format";
-import { ASSUMPTIONS, DEFAULTS, saving, workOf, type Assumptions, type Work } from "@/lib/savings";
+import { count } from "@/lib/format";
+import {
+  ASSUMPTIONS,
+  DEFAULTS,
+  keepAssumptions,
+  savedAssumptions,
+  saving,
+  usable,
+  workOf,
+  type Assumptions,
+  type Work,
+} from "@/lib/savings";
 import { useStore } from "@/lib/store";
 import { call } from "@/lib/upload";
 
-const one = (n: number) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 }).format(n);
-const money = (n: number) => (n <= -0.5 ? `−${rupees(Math.round(-n))}` : rupees(Math.round(Math.abs(n))));
-const fresh = () => Object.fromEntries(Object.entries(DEFAULTS).map(([k, v]) => [k, String(v)])) as Typed;
+const asTyped = (a: Assumptions) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)])) as Typed;
 type Typed = Record<keyof Assumptions, string>;
 type Row = Work & { own?: boolean };
 
 export default function Savings() {
   const { tenders, role } = useStore();
   const [own, setOwn] = useState<Row[]>([]);
-  const [typed, setTyped] = useState(fresh);
+  const [typed, setTyped] = useState(() => asTyped(savedAssumptions()));
   const uploads = mayOpen(role, "/upload/");
 
   useEffect(() => {
@@ -33,9 +42,16 @@ export default function Savings() {
     );
   }, [uploads]);
 
-  const wrong = ASSUMPTIONS.filter(
-    ({ id }) => !typed[id].trim() || !(Number(typed[id]) >= 0 && Number(typed[id]) < 1e7),
-  );
+  const isWrong = (text: string) => !text.trim() || !usable(Number(text));
+  const wrong = ASSUMPTIONS.filter(({ id }) => isWrong(typed[id]));
+  function change(next: Assumptions | Typed) {
+    const text = asTyped(next as Assumptions);
+    setTyped(text);
+    if (!Object.values(text).some(isWrong))
+      keepAssumptions(
+        Object.fromEntries(Object.entries(text).map(([k, v]) => [k, Number(v)])) as unknown as Assumptions,
+      );
+  }
   const a = Object.fromEntries(Object.entries(typed).map(([k, v]) => [k, Number(v)])) as unknown as Assumptions;
   const rows: Row[] = [...tenders.map((t) => workOf(t.id, t.bundle)), ...(uploads ? own : [])];
   const checked = rows.filter((r) => r.checks > 0);
@@ -147,14 +163,14 @@ export default function Savings() {
                   aria-label={f.label}
                   aria-invalid={wrong.includes(f)}
                   value={typed[f.id]}
-                  onChange={(e) => setTyped({ ...typed, [f.id]: e.target.value })}
+                  onChange={(e) => change({ ...typed, [f.id]: e.target.value })}
                 />
                 <span className="w-14 text-muted">{f.unit !== "₹" && f.unit}</span>
               </span>
             </label>
           ))}
         </div>
-        <button type="button" className="btn mt-4" onClick={() => setTyped(fresh())}>
+        <button type="button" className="btn mt-4" onClick={() => change(DEFAULTS)}>
           Restore the assumptions
         </button>
         <p className="mt-4 text-muted">

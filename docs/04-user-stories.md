@@ -152,6 +152,7 @@ As a procurement head, I want to see the rupees saved on each tender so I can ju
 2. **Then** every input is labelled "illustrative assumption" and can be changed.
 3. **Then** I see a total for all tenders.
 4. **When** the bids of an uploaded tender have been checked, **then** it is added to the list and the total.
+5. **When** every finding of a tender is decided, **then** the sign-off screen shows its estimated time, and the printed report ends with a note that calls it an estimate and not part of the evaluation.
 
 ### US-20 Reset
 As a presenter, I want a clean start so each demo is the same.

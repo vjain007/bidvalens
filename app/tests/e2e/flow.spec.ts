@@ -84,6 +84,8 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
   await signIn(page, "chair");
   await expect(page.getByTestId("qualified").locator("li")).toHaveCount(20);
   await expect(page.getByRole("button", { name: /^Open \d+ price bids/ })).toBeDisabled();
+  await expect(page.getByTestId("time-saved")).toContainText("69 hours, against 216 by hand");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/t1.png` });
   await page.getByRole("button", { name: "Approve technical report" }).click();
   await page.getByRole("button", { name: "Open 20 price bids" }).click();
 
@@ -108,6 +110,12 @@ test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", asyn
   await expect(page.getByText("35,200")).toHaveCount(0);
 
   await expect(page.getByTestId("guide-now")).toContainText("Finished");
+  await expect(page.getByTestId("time-note")).toBeHidden();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByTestId("time-note")).toContainText("An estimate, not part of the evaluation");
+  await expect(page.getByTestId("time-saved")).toBeHidden();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/t2.png`, fullPage: true });
+  await page.emulateMedia({ media: "screen" });
 
   await signIn(page, "officer");
   await page.getByLabel("B31 agrees to match for the local supplier share").uncheck();

@@ -57,3 +57,4 @@
 | D53 | 2026-12-30 | A yearly ROI simulator was built for Phase 5, then replaced (commit 7651f24 has it) | See D54 |
 | D54 | 2026-12-30 | The Savings page shows rupees saved on each sample and uploaded tender, without the software's cost. The yearly ROI case stays in `08-roi-model.md` only | Owner's request: a simulated scenario looked out of place beside real tenders |
 | D55 | 2026-12-30 | The page is now "Time saved", opened from the top right, with hours before rupees | It covers all tenders, so it does not belong in one tender's menu. The evidence and the decision log are the main selling point |
+| D56 | 2026-12-30 | Time saved appears where a tender is signed off, and as a closing note in the printed report. The header button from D55 is removed; the page behind it stays | It matters most at the decision. The report calls it an estimate and not part of the evaluation, because an audit record must not present an assumption as a fact |

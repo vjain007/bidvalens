@@ -68,8 +68,7 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await expect(page.getByRole("link", { name: "Schedule B Pricing.pdf" })).toHaveCount(1);
 
   // US-19.4: the uploaded tender joins the savings
-  await page.getByRole("button", { name: /Your own tender/ }).click();
-  await page.getByRole("link", { name: "Time saved" }).click();
+  await page.getByTestId("time-saved").getByRole("link", { name: "How this is estimated" }).click();
   await expect(page.getByRole("row", { name: /^Test tender/ })).toContainText("Your own tender");
   await expect(page.getByText("across 3 tenders")).toBeVisible();
   await shot("u6");

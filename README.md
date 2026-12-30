@@ -68,7 +68,7 @@ Open the **Your own tender** tab as the officer. Name the tender, then add its d
 
 ### 5. See the time saved
 
-**Time saved**, at the top right, shows the officer hours saved on each tender and what they are worth. It adds your own tenders once their bids are checked. It leaves out the cost of the software. The times and hourly cost are assumptions that you can change.
+When a tender is ready for sign-off, the report screen shows the estimated officer time saved, and the printed report ends with the same note. **How this is estimated** opens every tender side by side. It adds your own tenders once their bids are checked. It leaves out the cost of the software. The times and hourly cost are assumptions that you can change.
 
 ## Optional settings
 

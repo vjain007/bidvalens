@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { TimeSaved } from "@/components/time-saved";
 import { Notice } from "@/components/ui";
-import { decided, READ_LABEL, total, type ReadStatus } from "@/lib/upload";
+import { decided, READ_LABEL, total, workOfUpload, type ReadStatus } from "@/lib/upload";
 import type { StepProps } from "./page";
 
 export function PointsStep({ project, act, busy }: StepProps) {
@@ -167,6 +168,11 @@ export function PointsStep({ project, act, busy }: StepProps) {
           </div>
         )}
       </section>
+      {project.technical_done && (
+        <section className="card px-4 pb-4 pt-2">
+          <TimeSaved work={workOfUpload(project)} />
+        </section>
+      )}
       <section className="card space-y-2 p-4">
         <h2 className="font-bold">Prices</h2>
         <p className="text-muted">

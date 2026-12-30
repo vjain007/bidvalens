@@ -45,3 +45,22 @@ export function saving(w: Pick<Work, "checks" | "clear">, a: Assumptions) {
   const after = ((w.clear * a.clear + (w.checks - w.clear) * a.byHand) / 60) * a.officers + a.setup;
   return { before, after, hours: before - after, rupees: (before - after) * a.rate };
 }
+
+const KEY = "bidvalens-time";
+export const usable = (v: unknown) => typeof v === "number" && v >= 0 && v < 1e7;
+
+/** The assumptions last typed in this browser, so the report and the Time saved page agree. */
+export function savedAssumptions(): Assumptions {
+  try {
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? "{}");
+    const good = Object.entries(kept).filter(([k, v]) => k in DEFAULTS && usable(v));
+    return { ...DEFAULTS, ...Object.fromEntries(good) };
+  } catch {
+    return DEFAULTS;
+  }
+}
+export function keepAssumptions(a: Assumptions) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(a));
+  } catch {} // private windows may refuse; the page still works
+}

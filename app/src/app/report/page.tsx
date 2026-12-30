@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { TimeSaved } from "@/components/time-saved";
 import { Notice, Page } from "@/components/ui";
 import { count, csv, download, moment, rupees } from "@/lib/format";
 import { breachOpen, checksOf, key, resultOf, totalMarks } from "@/lib/logic";
 import { allocate, type Award, type Offer, type Preference, type PreferenceStep } from "@/lib/ranking";
+import { workOf } from "@/lib/savings";
 import { useStore } from "@/lib/store";
 import type { Bid, PreferenceRules } from "@/lib/types";
 import { Sources } from "@/components/sources";
@@ -68,6 +70,7 @@ export default function Report() {
             </span>
           )}
         </div>
+        {!undecided.length && <TimeSaved work={workOf(bundle.tender.id, bundle)} />}
         {message && (
           <p role="alert" className="mt-2 text-fails">
             {message}
@@ -166,6 +169,7 @@ export default function Report() {
         <Prices />
       </section>
       {state.opened && (award.method === "QCBS" ? <QualityResult rules={award} /> : <Comparative />)}
+      {!undecided.length && <TimeSaved work={workOf(bundle.tender.id, bundle)} report />}
     </Page>
   );
 }
