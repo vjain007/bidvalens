@@ -42,6 +42,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-36 | Add my own tender from the main screen | Must | Officer |
 | US-37 | Email a clarification for real and see the reply | Should | Officer |
 | US-38 | Choose which AI reads my tender | Local only | Upload: Add files |
+| US-39 | Finish the sample without knowing tenders | Must | Guide |
 
 ## Acceptance criteria
 
@@ -284,3 +285,11 @@ As an officer, I want to choose which AI reads my tender so I control where the 
 4. **Given** the local choice, **then** nothing leaves the computer, and models that run elsewhere are refused.
 5. **Given** a text longer than the AI can read at once, **then** it is split, never cut off without saying so.
 6. **Then** the log records which AI and model were used.
+
+### US-39 Finish the sample
+As a visitor who knows nothing about tenders, I want to try a few checks and move on so I can see the whole process.
+1. **Given** the clear results are accepted in the valve tender, **then** the guide leads me through two checks: a missing paper and a judgement.
+2. **Given** checks are still open in a sample tender, **when** I press "Fill in the other N for me", **then** sample decisions are added, mine are kept, and I land on the next step.
+3. **Then** the screen says that in a real tender an officer decides each of them, and the report, records and log mark the sample ones.
+4. **Given** the guide is scrolled out of sight, **then** the next step stays at the bottom of the screen.
+5. **Given** an uploaded tender, **then** nothing can be filled in for me.

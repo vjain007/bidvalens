@@ -138,7 +138,7 @@ function Record({ bid }: { bid: Bid }) {
                           {d.note && `. ${d.note}`}
                         </span>
                         <span className="block text-muted">
-                          {whoIs(d.by)}, {moment(d.at)}
+                          {d.demo ? "Sample decision filled in by the demo" : whoIs(d.by)}, {moment(d.at)}
                         </span>
                       </>
                     ) : (

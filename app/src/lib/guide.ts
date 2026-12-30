@@ -14,7 +14,21 @@ export interface Advice {
   /** The part of the screen that "Show me" points to. */
   target?: string;
   done?: boolean;
+  /** Checks still open, which the demo can fill in. `main` once the visitor has tried enough. */
+  rest?: { count: number; main?: boolean };
 }
+
+/** Two checks to try by hand in the large tender: a missing paper, and a judgement. Either answer leads to a full ending. */
+const TRY: Record<string, [bid: string, check: CriterionId, plain?: string][]> = {
+  T1: [
+    ["B01", "C1"],
+    [
+      "B10",
+      "C2",
+      "The tender wants past supply of cast steel valves. This bidder supplied the same kind of valve in cast iron, a different metal. Is that similar enough? You decide, and either answer works here. Choose one, pick a reason, then press “Save decision”.",
+    ],
+  ],
+};
 
 const LOW = "Decide on the low price";
 const LAST = "Compare and save";
@@ -71,9 +85,19 @@ export function advise(
   if (at === 1) {
     const now = check(b, s, finding);
     const total = b.bids.length * b.tender.criteria.length;
-    const left = total - Object.keys(s.decisions).length - easyItems(b, s, finding).length;
-    const need = left ? ` ${left} ${left === 1 ? "check needs" : "checks need"} your own decision.` : "";
-    return { at, now: { ...now, text: now.text + need } };
+    const easy = easyItems(b, s, finding).length;
+    const left = total - Object.keys(s.decisions).length - (easy > 1 ? easy : 0);
+    if (easy > 1) {
+      const tries = TRY[b.tender.id]?.length ?? left;
+      const more =
+        tries < left
+          ? ` ${left} checks need a person. You will try ${tries} of them, and the demo can fill in the rest.`
+          : left
+            ? ` ${left} ${left === 1 ? "check needs" : "checks need"} your own decision.`
+            : "";
+      return { at, now: { ...now, text: now.text + more } };
+    }
+    return { at, now: left ? { ...now, rest: { count: left, main: now.rest?.main } } : now };
   }
   if (title === "Give quality marks") return { at, now: marks(b) };
   if (title === "Approve the report") return { at, now: approve(b, s) };
@@ -101,29 +125,12 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
   if (easy.length > 1)
     return {
       title: `Accept the ${easy.length} clear results together`,
-      text: `Press the button that starts “Accept ${easy.length} high-confidence”. Click any cell first if you want to see its evidence.`,
+      text: `Press the button that starts “Accept ${easy.length} high-confidence”. Then press OK. Click any cell first if you want to see its evidence.`,
       why: "The AI found no gap in these and was very sure. You accept them in one step, and spend your time where something is missing, wrong or unclear.",
       href: "/matrix/",
       role: officer,
       target: "bulk",
     };
-
-  const breach = b.bids.find((bid) => breachOpen(s, bid, b.tender));
-  if (breach) {
-    const c = s.integrity[breach.bid];
-    return {
-      title: `Security breach in ${breach.bid}, ${breach.name}`,
-      text: !c
-        ? "This bid hides a message telling the AI to pass it. Read it in the red box, then press “Ask the bidder to explain”."
-        : !c.replied
-          ? "Press “Simulate the bidder's explanation”."
-          : "Read the explanation. Then reject the bid or keep it, give a reason and press “Save security decision”.",
-      why: "The AI ignored the message, but trying to trick the evaluation is a matter of honesty. The rules allow rejection only after the bidder has had a chance to answer.",
-      href: review(breach, b.tender.criteria[0].id),
-      role: officer,
-      target: "security",
-    };
-  }
 
   const waiting = b.bids.find((bid) => s.clarifications[bid.bid]?.status === "waiting");
   const mailed = waiting && s.clarifications[waiting.bid].email;
@@ -153,36 +160,75 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
   const open = b.bids.flatMap((bid) =>
     b.tender.criteria.filter((c) => !s.decisions[key(bid.bid, c.id)]).map((c) => ({ bid, id: c.id })),
   );
-  const gap = open.find(({ bid, id }) => {
+  const ask = (bid: Bid, id: CriterionId): Advice => ({
+    title: `Ask ${bid.bid}, ${bid.name}, about: ${name(id)}`,
+    text: `${finding(bid, id).reason}. Read the letter that has been drafted, then press “Send”.`,
+    why: "A good bid should not be lost over a paper left out by mistake. The bidder may send a document that already existed, but may not improve the bid.",
+    href: `/clarifications/?bid=${bid.bid}`,
+    role: officer,
+    target: "send",
+  });
+  const decide = (bid: Bid, id: CriterionId): Advice => {
+    const f = finding(bid, id);
+    const unsure = f.status === "NEEDS_REVIEW";
+    return {
+      title: `Decide on ${bid.bid}, ${bid.name}: ${name(id)}`,
+      text: unsure
+        ? `${f.reason.replace(/\.$/, "")}. Look at the marked place in the document, choose an answer and a reason, then press “Save decision”.`
+        : `${f.reason}. Check the marked place in the document, then press “Accept” if you agree, or “Override” if you do not.`,
+      why: unsure
+        ? "The reading is not certain enough to rely on, so a person has to look."
+        : "The computer never rejects or passes a bidder. A person does, and the reason is kept.",
+      href: review(bid, id),
+      role: officer,
+      target: "decide",
+    };
+  };
+  const missing = (bid: Bid, id: CriterionId) => {
     const f = finding(bid, id);
     return f.can_clarify && f.status !== "NEEDS_REVIEW" && !s.clarifications[bid.bid];
-  });
-  if (gap)
-    return {
-      title: `Ask ${gap.bid.bid}, ${gap.bid.name}, about: ${name(gap.id)}`,
-      text: `${finding(gap.bid, gap.id).reason}. Read the letter that has been drafted, then press “Send”.`,
-      why: "A good bid should not be lost over a paper left out by mistake. The bidder may send a document that already existed, but may not improve the bid.",
-      href: `/clarifications/?bid=${gap.bid.bid}`,
-      role: officer,
-      target: "send",
-    };
-
-  const next = open.find(({ bid, id }) => finding(bid, id).status === "NEEDS_REVIEW") ?? open[0];
-  if (!next) return approve(b, s);
-  const f = finding(next.bid, next.id);
-  const unsure = f.status === "NEEDS_REVIEW";
-  return {
-    title: `Decide on ${next.bid.bid}, ${next.bid.name}: ${name(next.id)}`,
-    text: unsure
-      ? `${f.reason}. Look at the marked place in the document, choose an answer and a reason, then press “Save decision”.`
-      : `${f.reason}. Check the marked place in the document, then press “Accept” if you agree, or “Override” if you do not.`,
-    why: unsure
-      ? "The reading is not certain enough to rely on, so a person has to look."
-      : "The computer never rejects or passes a bidder. A person does, and the reason is kept.",
-    href: review(next.bid, next.id),
-    role: officer,
-    target: "decide",
   };
+
+  const tries = TRY[b.tender.id];
+  if (tries && open.length) {
+    const i = tries.findIndex(([bid, id]) => !s.decisions[key(bid, id)]);
+    if (i < 0 || s.own >= tries.length) {
+      const n = open.length;
+      return {
+        title: `You have seen how it works. Fill in the other ${n} checks`,
+        text: `Press “Fill in the other ${n} for me”. The demo adds sample decisions and keeps yours. You can also open any cell and decide it yourself.`,
+        why: `In a real tender, an officer opens and decides each of these ${n} checks. Here you can move on and see how the winner is chosen.`,
+        href: "/matrix/",
+        role: officer,
+        rest: { count: n, main: true },
+      };
+    }
+    const bid = b.bids.find((x) => x.bid === tries[i][0])!;
+    const now = missing(bid, tries[i][1]) ? ask(bid, tries[i][1]) : decide(bid, tries[i][1]);
+    return { ...now, text: tries[i][2] ?? now.text, title: `Try it, ${i + 1} of ${tries.length}. ${now.title}` };
+  }
+
+  const breach = b.bids.find((bid) => breachOpen(s, bid, b.tender));
+  if (breach) {
+    const c = s.integrity[breach.bid];
+    return {
+      title: `Security breach in ${breach.bid}, ${breach.name}`,
+      text: !c
+        ? "This bid hides a message telling the AI to pass it. Read it in the red box, then press “Ask the bidder to explain”."
+        : !c.replied
+          ? "Press “Simulate the bidder's explanation”."
+          : "Read the explanation. Then reject the bid or keep it, give a reason and press “Save security decision”.",
+      why: "The AI ignored the message, but trying to trick the evaluation is a matter of honesty. The rules allow rejection only after the bidder has had a chance to answer.",
+      href: review(breach, b.tender.criteria[0].id),
+      role: officer,
+      target: "security",
+    };
+  }
+
+  const gap = open.find(({ bid, id }) => missing(bid, id));
+  if (gap) return ask(gap.bid, gap.id);
+  const next = open.find(({ bid, id }) => finding(bid, id).status === "NEEDS_REVIEW") ?? open[0];
+  return next ? decide(next.bid, next.id) : approve(b, s);
 }
 
 function marks(b: Bundle): Advice {

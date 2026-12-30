@@ -66,3 +66,4 @@
 | D62 | 2026-12-30 | A tender's marks and due date are read from the whole tender in parts. Different due dates are all shown | Text after 800,000 characters was ignored without notice, which could miss a late amendment |
 | D63 | 2026-12-30 | Tesseract stays the only OCR | It is already free and open source, and gives the position of each word, which the highlight and the quote check need. An AI can invent text that looks right |
 | D64 | 2026-12-30 | The demo date and its +1 and +7 day buttons left the top bar. One button in Clarifications skips to the reply deadline | They confused the owner, and matter only while a reply is awaited |
+| D65 | 2026-12-30 | In the sample tenders, the visitor tries two checks and the demo can fill in the rest. Each one is marked as a sample in the log and records (reverses D50) | A first-time visitor could not finish 52 checks. Uploaded tenders get no such button, because a real evaluation must not contain invented decisions |

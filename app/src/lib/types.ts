@@ -165,6 +165,8 @@ export interface Decision {
   kind: "accept" | "override" | "review";
   reason: string;
   note?: string;
+  /** Filled in by the demo, not chosen by the visitor. */
+  demo?: true;
 }
 
 /** A letter that really went out by email. The thread finds its reply. */
@@ -185,7 +187,7 @@ export interface EmailReply {
 }
 
 /** Everything a person does is one of these. The state of the tender is always worked out from the list. */
-export type Action =
+export type Action = { demo?: true } & (
   | { type: "confirm_criteria"; c1Limit: number; criterion?: CriterionId }
   | { type: "reopen_criteria" }
   | ({ type: "decide"; bid: string; criterion: CriterionId; ai: Status } & Decision)
@@ -203,6 +205,7 @@ export type Action =
   | { type: "decide_integrity"; bid: string; accept: boolean; reason: string; note?: string }
   | { type: "approve_report"; qualified: string[]; notQualified: string[] }
   | { type: "open_prices"; bids: string[] }
-  | { type: "decline"; bid: string; preference: "mse" | "local_content"; declined: boolean };
+  | { type: "decline"; bid: string; preference: "mse" | "local_content"; declined: boolean }
+);
 
 export type Entry = Action & { id: number; at: string; by: Role | "system" };

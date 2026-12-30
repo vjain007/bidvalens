@@ -148,7 +148,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </Notice>
         )}
       </main>
-      <footer className="border-t border-line px-5 py-3 text-center text-xs text-muted">
+      <footer className="border-t border-line px-5 pb-16 pt-3 text-center text-xs text-muted">
         Concept prototype.{" "}
         {own
           ? "These are documents you added, kept on this computer."

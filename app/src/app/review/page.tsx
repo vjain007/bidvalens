@@ -229,7 +229,7 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
               <OutcomeChip outcome={decision.outcome} /> {decision.reason}
               {decision.note && `. ${decision.note}`}
               <span className="block text-xs text-muted">
-                {whoIs(decision.by)}, {moment(decision.at)}
+                {decision.demo ? "Sample decision filled in by the demo" : whoIs(decision.by)}, {moment(decision.at)}
               </span>
             </p>
           )}

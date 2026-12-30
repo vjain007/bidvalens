@@ -58,7 +58,7 @@ Quality counts for 70% and price for 30%.
 
 ### 3. Then the valve tender (36 bids)
 
-The lowest price wins, with legal preferences for small firms and local suppliers. Look out for B19, which hides a message telling the AI to pass it. To skip ahead, use **Demo controls**, then **Complete the technical review**.
+The lowest price wins, with legal preferences for small firms and local suppliers. Look out for B19, which hides a message telling the AI to pass it. The guide leads you through two checks, then **Fill in the other checks for me** adds sample decisions so you can go on. Uploaded tenders have no such button.
 
 ### 4. Test your own tender
 

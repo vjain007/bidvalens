@@ -67,6 +67,8 @@ export interface State {
   marks: Record<string, Marks> | null;
   lowPrice: Record<string, Hearing>;
   integrity: Record<string, Hearing>;
+  /** How many checks the visitor decided one at a time. */
+  own: number;
 }
 
 export const key = (bid: string, criterion: string) => `${bid}/${criterion}`;
@@ -91,6 +93,7 @@ export function derive(log: Entry[], start = START): State {
     marks: null,
     lowPrice: {},
     integrity: {},
+    own: 0,
   };
   const replace = (k: string) => {
     if (s.decisions[k]) (s.earlier[k] ??= []).push(s.decisions[k]);
@@ -111,13 +114,22 @@ export function derive(log: Entry[], start = START): State {
       case "decide": {
         const k = key(e.bid, e.criterion);
         replace(k);
-        s.decisions[k] = { outcome: e.outcome, kind: e.kind, reason: e.reason, note: e.note, at: e.at, by: e.by };
+        const { outcome, kind, reason, note, at, by, demo } = e;
+        s.decisions[k] = { outcome, kind, reason, note, at, by, demo };
+        if (!demo) s.own++;
         break;
       }
       case "bulk_accept":
         for (const i of e.items) {
           const reason = "Accepted with other high-confidence findings";
-          s.decisions[key(i.bid, i.criterion)] = { outcome: "MEETS", kind: "accept", reason, at: e.at, by: e.by };
+          s.decisions[key(i.bid, i.criterion)] = {
+            outcome: "MEETS",
+            kind: "accept",
+            reason,
+            at: e.at,
+            by: e.by,
+            demo: e.demo,
+          };
         }
         break;
       case "send_clarification":
@@ -446,7 +458,10 @@ export const OVERRIDE_REASONS = [
   "No satisfactory reply to the clarification",
 ];
 
-export function describe(e: Entry, name: (bid: string) => string): string {
+export const describe = (e: Entry, name: (bid: string) => string) =>
+  `${e.demo ? "Sample step filled in by the demo. " : ""}${say(e, name)}`;
+
+function say(e: Entry, name: (bid: string) => string): string {
   switch (e.type) {
     case "confirm_criteria":
       return `Confirmed the evaluation criteria. ${e.criterion ?? "C1"} limit ${rupees(e.c1Limit)}`;

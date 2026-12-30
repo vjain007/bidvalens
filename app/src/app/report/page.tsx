@@ -30,6 +30,7 @@ export default function Report() {
     notQualified: rejected.map((b) => b.bid),
   } as const;
   const open = { type: "open_prices", bids: qualified.map((b) => b.bid) } as const;
+  const samples = Object.values(state.decisions).filter((d) => d.demo).length;
   const related = qualified.flatMap((b) =>
     b.warnings
       .filter((w) => w.type === "related_bidders" && b.bid < w.bid! && qualified.some((x) => x.bid === w.bid))
@@ -70,6 +71,14 @@ export default function Report() {
             </span>
           )}
         </div>
+        {samples > 0 && (
+          <div className="mt-3" data-testid="samples">
+            <Notice>
+              <strong>Demo note.</strong> {samples} of {bundle.bids.length * criteria.length} checks here are sample
+              decisions filled in by the demo. In a real tender, an officer decides them. The log marks each one.
+            </Notice>
+          </div>
+        )}
         {!undecided.length && <TimeSaved work={workOf(bundle.tender.id, bundle)} />}
         {message && (
           <p role="alert" className="mt-2 text-fails">
