@@ -68,7 +68,7 @@ Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Pha
 - [x] Fee and validity checks, QCBS ranking, low-price flag
 - [x] App: tender button, quality marks, combined ranking, low-price decision
 - [x] App: guidance on every screen, both tenders
-- [ ] AI reading of the 6 bids (needs approval of the cost). Until then the no-AI reader's results are shown and labelled
+- [x] AI reading of the 6 bids: 24 of 24 on the first run, $0.016
 - [ ] **Gate**
 
 Parked: private test on a real Indian tender.

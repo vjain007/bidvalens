@@ -76,3 +76,16 @@ In the two differences, the report prints the AI's figure as "Total income" and 
 - Prices are read for bidders awaiting a committee decision (such as B10), so the app must keep them hidden until approval.
 - Confidence scores are rule-based estimates and have not been calibrated. That is Phase 6.
 - Only OpenAI-compatible models and replay work today. The Anthropic adapter is not built.
+
+## Energy audit tender (T2), 30 December 2026
+
+One AI run with frozen code and prompts, on 6 bids it had not seen. First score, unchanged.
+
+| | AI | Simple reader |
+| --- | --- | --- |
+| Checks correct | 24 of 24 | 24 of 24 |
+| Evidence on the right page | 23 of 23 | 23 of 23 |
+| Prices read correctly | 4 of 4 | 4 of 4 |
+| Cost | $0.016 | None |
+
+**How much this shows: little.** There are only 6 bids and 4 simple checks, only two of the 24 findings are gaps, and we wrote both the documents and the rules. One hard scan was also moved to another document after the simple reader missed it, before the AI ran. T1 stays the main test.
