@@ -20,6 +20,7 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await expect(page.getByTestId("guide-now")).toHaveText("Read the files");
   await expect(page.getByRole("heading", { name: "Alder Works" })).toBeVisible();
   await expect(page.getByLabel("Use of Medical letter.pdf")).toHaveValue("skip");
+  await expect(page.getByRole("group", { name: "Which AI reads this tender?" })).toBeVisible(); // before reading
   await page.getByRole("button", { name: "Read 2 files" }).click();
   // US-38: choose the AI
   await expect(page.getByRole("radio", { name: /OpenAI \(closed source\)/ })).toBeChecked();
@@ -38,6 +39,7 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await shot("u2");
   await page.getByRole("button", { name: "Confirm 4 criteria" }).click();
   await expect(page.getByLabel("When bids were due")).toHaveValue("1 March 2026, 3 pm");
+  await expect(page.getByRole("link", { name: "Change which AI reads" })).toBeVisible();
   await page.getByRole("button", { name: "Check 2 bids" }).click();
 
   // The same menu, table and evidence screen as the sample tenders

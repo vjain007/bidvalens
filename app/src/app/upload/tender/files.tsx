@@ -85,7 +85,7 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
           </div>
         </section>
       </div>
-      {readable && <ChooseAi project={project} act={act} busy={busy} />}
+      <ChooseAi project={project} act={act} busy={busy} />
       {sending && <p role="status">Adding {sending}…</p>}
 
       {project.files.length > 0 && (

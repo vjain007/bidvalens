@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
@@ -89,7 +90,10 @@ export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
             </button>
             <p className="max-w-3xl text-muted">
               Criteria confirmed.{" "}
-              <Sending project={project} what="The text of the bids marked “Read”" cost={project.cost.findings} />
+              <Sending project={project} what="The text of the bids marked “Read”" cost={project.cost.findings} />{" "}
+              <Link href={go("files")} className="text-brand underline">
+                Change which AI reads
+              </Link>
             </p>
           </>
         ) : (
