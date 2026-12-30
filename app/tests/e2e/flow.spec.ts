@@ -68,8 +68,7 @@ test("US-09 to US-11: a missing document is supplied, and a new order is refused
 
   await page.goto("/clarifications/?bid=B08");
   await page.getByRole("button", { name: /^Send/ }).click();
-  await page.getByRole("button", { name: "+7 days" }).click();
-  await page.getByRole("button", { name: "+1 day" }).click();
+  await page.getByRole("button", { name: /^Skip to the reply deadline/ }).click();
   await expect(page.getByText("Nothing has been failed automatically")).toBeVisible();
 });
 

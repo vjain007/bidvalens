@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { Answer, sendMail, useLook, useMail } from "@/components/mail";
 import { Notice, Page, StatusChip } from "@/components/ui";
 import { day } from "@/lib/format";
-import { changedBy, draftLetter, key, REPLY_DAYS } from "@/lib/logic";
+import { changedBy, daysPast, draftLetter, key, REPLY_DAYS } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 import type { Bid, Criterion, CriterionId, SentEmail } from "@/lib/types";
 
@@ -149,7 +149,7 @@ function OneBid({ bid }: { bid: Bid }) {
 
   async function reply() {
     const r = await loadReply(bid.bid);
-    if (!r) return setMessage("This bidder does not reply. Move the demo clock past the deadline to continue.");
+    if (!r) return setMessage("This bidder does not reply. Press “Skip to the reply deadline” to continue.");
     const updated = r.refused.length ? [] : changedBy(bid.findings, r, sent.items);
     setMessage(act({ type: "reply_received", bid: bid.bid, updated, refused: r.refused.map((x) => x.file) }));
   }
@@ -235,6 +235,19 @@ function OneBid({ bid }: { bid: Bid }) {
               >
                 Simulate the bidder&apos;s reply
               </button>
+              <div>
+                <button
+                  className="btn"
+                  data-guide="skip"
+                  disabled={!!can({ type: "reply_received", bid: bid.bid, updated: [], refused: [] })}
+                  onClick={() => setMessage(act({ type: "advance_clock", days: daysPast(state.now, sent.dueAt) }))}
+                >
+                  Skip to the reply deadline (demo only)
+                </button>
+                <p className="mt-1 text-xs text-muted">
+                  Shows what happens when a bidder never answers. The date moves for every open letter in this tender.
+                </p>
+              </div>
             </>
           )}
           {sent.status === "no_reply" && (

@@ -65,3 +65,4 @@
 | D61 | 2026-12-30 | The local AI uses Ollama's own address, asks for a 16,384-token window, and stops if a text does not fit | Ollama's usual window without a large graphics card is 4,096 tokens. A bid cut without notice would look like missing documents |
 | D62 | 2026-12-30 | A tender's marks and due date are read from the whole tender in parts. Different due dates are all shown | Text after 800,000 characters was ignored without notice, which could miss a late amendment |
 | D63 | 2026-12-30 | Tesseract stays the only OCR | It is already free and open source, and gives the position of each word, which the highlight and the quote check need. An AI can invent text that looks right |
+| D64 | 2026-12-30 | The demo date and its +1 and +7 day buttons left the top bar. One button in Clarifications skips to the reply deadline | They confused the owner, and matter only while a reply is awaited |

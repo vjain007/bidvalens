@@ -142,11 +142,11 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
       title: `Get the reply from ${waiting.bid}, ${waiting.name}`,
       text: answers
         ? "Press “Simulate the bidder's reply”."
-        : "This bidder will not reply. Press “+7 days” and then “+1 day” at the top of the screen to pass the deadline.",
+        : "This bidder will not reply. Press “Skip to the reply deadline”, then decide without the document.",
       why: "A real bidder would have a week to answer. The demo skips the wait.",
       href: `/clarifications/?bid=${waiting.bid}`,
       role: officer,
-      target: answers ? "reply" : "clock",
+      target: answers ? "reply" : "skip",
     };
   }
 

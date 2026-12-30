@@ -14,7 +14,7 @@ import { day } from "@/lib/format";
 import { useStore, type TenderId } from "@/lib/store";
 
 export function Shell({ children }: { children: React.ReactNode }) {
-  const { id, choose, tenders, bundle, state, act, reset, run, log, loadReply, ...user } = useStore();
+  const { id, choose, tenders, bundle, state, reset, run, log, loadReply, ...user } = useStore();
   const { person, role } = user;
   const path = usePathname();
   const router = useRouter();
@@ -102,21 +102,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
               </button>
             )}
           </div>
-          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm" data-guide="clock">
+          <div className="ml-auto flex flex-wrap items-center gap-2 text-sm">
             {inTender && (
               <>
-                <span title="The demo runs on its own clock">
-                  Demo date: <strong data-testid="clock">{day(state.now)}</strong>
-                </span>
-                {[1, 7].map((n) => (
-                  <button
-                    key={n}
-                    onClick={() => act({ type: "advance_clock", days: n })}
-                    className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
-                  >
-                    +{n} {n === 1 ? "day" : "days"}
-                  </button>
-                ))}
                 <button
                   onClick={() => dialog.current?.showModal()}
                   className="rounded border border-white/40 px-2 py-0.5 hover:bg-white/15"
@@ -176,6 +164,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
           Demo controls
         </h2>
         <p className="mt-2 text-muted">For presenting only. A real product would not have these.</p>
+        <p className="mt-3">
+          Demo date: <strong data-testid="clock">{day(state.now)}</strong>
+          <span className="block text-xs text-muted">
+            The sample tenders have their own date, so that a bidder&apos;s week to reply can be skipped in
+            Clarifications.
+          </span>
+        </p>
         <div className="mt-4 space-y-3">
           <div>
             <button className="btn-main" disabled={busy || role !== "officer"} onClick={skip}>
@@ -199,7 +194,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               Reset this tender
             </button>
             <p className="mt-1 text-xs text-muted">
-              Clears {log.length} recorded actions and returns the clock to the start.
+              Clears {log.length} recorded actions and returns the demo date to the start.
             </p>
           </div>
         </div>

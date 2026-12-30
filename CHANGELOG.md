@@ -25,6 +25,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 - Choice of AI for uploaded tenders: OpenAI, an open source model at a hosting company, or one on this computer (Ollama).
 
+### Changed
+
+- The demo date and its day buttons left the top bar. Clarifications now has one button that skips to the reply deadline.
+
 ### Changed (uploads)
 
 - Uploaded tenders now look and work like the samples: same menu, guide, results table, evidence screen and wording.

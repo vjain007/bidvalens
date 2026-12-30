@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { csv } from "@/lib/format";
 import { mayOpen } from "@/lib/access";
-import { derive, refusal, resultOf, START, withLimit } from "@/lib/logic";
+import { derive, refusal, resultOf, START, withLimit, daysPast } from "@/lib/logic";
 import type { Action, Bid, Entry, Finding, Role, Tender } from "@/lib/types";
 
 const log = (...actions: Action[]): Entry[] =>
@@ -112,4 +112,13 @@ test("US-33 each role opens only its own screens", () => {
   expect(["/report/", "/review/", "/"].every((p) => mayOpen("chair", p))).toBe(true);
   expect(mayOpen("officer", "/upload/")).toBe(true);
   expect(mayOpen("auditor", "/upload/")).toBe(true);
+});
+
+test("skipping to a deadline lands just after it, never before", () => {
+  const due = "2026-11-30T10:00:00.000Z";
+  for (const now of ["2026-11-23T10:00:00.000Z", "2026-11-25T18:00:00.000Z", due]) {
+    const landed = Date.parse(now) + daysPast(now, due) * 86_400_000;
+    expect(landed).toBeGreaterThan(Date.parse(due));
+    expect(landed - Date.parse(due)).toBeLessThanOrEqual(86_400_000);
+  }
 });

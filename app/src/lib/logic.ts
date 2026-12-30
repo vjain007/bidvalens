@@ -21,6 +21,8 @@ import type {
 export const START = "2026-11-23T10:00:00Z";
 export const startOf = (t: Tender) => plusDays(`${t.dates.due}T10:00:00Z`, 7);
 export const REPLY_DAYS = 7;
+/** Whole days to move the demo date so that a reply deadline has just passed. */
+export const daysPast = (now: string, due: string) => Math.floor((Date.parse(due) - Date.parse(now)) / 86_400_000) + 1;
 
 export interface Clarification {
   items: CriterionId[];

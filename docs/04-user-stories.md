@@ -99,7 +99,7 @@ As an officer, I want requests drafted so I can send them quickly and fairly.
 
 ### US-10 Track clarifications
 As an officer, I want deadlines tracked so none are missed.
-1. **Given** a sent request, **then** I see the time left on the simulated clock.
+1. **Given** a sent request, **then** I see the time left on the demo date, and one button skips to the deadline.
 2. **When** the deadline passes without a reply, **then** the finding returns to me for a decision and is not failed automatically.
 
 ### US-11 Re-evaluate a reply
