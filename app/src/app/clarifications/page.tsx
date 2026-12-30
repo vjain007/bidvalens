@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
+import { Answer, sendMail, useLook, useMail } from "@/components/mail";
 import { Notice, Page, StatusChip } from "@/components/ui";
 import { day } from "@/lib/format";
 import { changedBy, draftLetter, key, REPLY_DAYS } from "@/lib/logic";
@@ -108,6 +109,10 @@ function OneBid({ bid }: { bid: Bid }) {
   const [picked, setPicked] = useState<CriterionId[]>(allowed);
   const [edited, setEdited] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
+  const canMail = useMail();
+  const look = useLook();
+  const [to, setTo] = useState("");
+  const [busy, setBusy] = useState(false);
   const items = picked.filter((id) => allowed.includes(id));
   const letter =
     edited ??
@@ -118,6 +123,28 @@ function OneBid({ bid }: { bid: Bid }) {
       state.now,
     );
   const blocked = can({ type: "send_clarification", bid: bid.bid, items, letter, days: REPLY_DAYS });
+
+  /** Send for real if an address is given. A letter that did not go out is not recorded as sent. */
+  async function send() {
+    const action = { type: "send_clarification", bid: bid.bid, items, letter, days: REPLY_DAYS } as const;
+    if (!to.trim()) return setMessage(act(action));
+    setBusy(true);
+    setMessage(null);
+    try {
+      const email = await sendMail(to, `Clarification on tender ${bundle.tender.number}, bid ${bid.bid}`, letter);
+      setMessage(act({ ...action, email }));
+    } catch (problem) {
+      setMessage((problem as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function lookNow(thread: string) {
+    setBusy(true);
+    setMessage(await look(bid.bid, thread));
+    setBusy(false);
+  }
 
   async function reply() {
     const r = await loadReply(bid.bid);
@@ -180,8 +207,23 @@ function OneBid({ bid }: { bid: Bid }) {
               <p>
                 Reply due {day(sent.dueAt)}. <strong>{daysLeft(state.now, sent.dueAt)} left.</strong>
               </p>
+              {sent.email && (
+                <div className="space-y-2">
+                  <p>
+                    Emailed to <strong>{sent.email.to}</strong>. Reply from there. This page looks for the reply every
+                    15 seconds.
+                  </p>
+                  <button
+                    className="btn-main"
+                    disabled={busy || !!can({ type: "reply_received", bid: bid.bid, updated: [], refused: [] })}
+                    onClick={() => lookNow(sent.email!.thread)}
+                  >
+                    {busy ? "Looking…" : "Look for the reply now"}
+                  </button>
+                </div>
+              )}
               <button
-                className="btn-main"
+                className={sent.email ? "btn" : "btn-main"}
                 data-guide="reply"
                 disabled={!!can({ type: "reply_received", bid: bid.bid, updated: [], refused: [] })}
                 onClick={reply}
@@ -216,7 +258,24 @@ function OneBid({ bid }: { bid: Bid }) {
               </span>
             </Notice>
           )}
-          {sent.status === "replied" && !sent.refused.length && (
+          {sent.status === "replied" && sent.answer && (
+            <>
+              <Answer reply={sent.answer} />
+              <p>
+                Now decide on{" "}
+                {sent.items.map((id) => (
+                  <Link
+                    key={id}
+                    className="mr-2 font-semibold text-brand underline"
+                    href={`/review/?bid=${bid.bid}&criterion=${id}`}
+                  >
+                    {id}
+                  </Link>
+                ))}
+              </p>
+            </>
+          )}
+          {sent.status === "replied" && !sent.answer && !sent.refused.length && (
             <Notice>
               Reply received and checked.{" "}
               {sent.items.map((id) => (
@@ -247,15 +306,24 @@ function OneBid({ bid }: { bid: Bid }) {
                 value={letter}
                 onChange={(e) => setEdited(e.target.value)}
               />
-              <button
-                className="btn-main"
-                data-guide="send"
-                disabled={!!blocked}
-                onClick={() =>
-                  setMessage(act({ type: "send_clarification", bid: bid.bid, items, letter, days: REPLY_DAYS }))
-                }
-              >
-                Send, with {REPLY_DAYS} days to reply
+              {canMail && (
+                <label className="block max-w-xl">
+                  <strong>Email it for real (optional)</strong>
+                  <input
+                    type="email"
+                    className="field mt-1 block w-full"
+                    placeholder="Your own address, or a tester's"
+                    value={to}
+                    disabled={!!blocked || busy}
+                    onChange={(e) => setTo(e.target.value)}
+                  />
+                  <span className="mt-1 block text-xs text-muted">
+                    Goes to this address only, marked as a test. Leave it empty to simulate the letter and the reply.
+                  </span>
+                </label>
+              )}
+              <button className="btn-main" data-guide="send" disabled={!!blocked || busy} onClick={send}>
+                {busy ? "Sending…" : `Send${to.trim() ? " by email" : ""}, with ${REPLY_DAYS} days to reply`}
               </button>
               {blocked && <p className="text-muted">{blocked}</p>}
             </>

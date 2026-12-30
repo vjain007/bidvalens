@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 from evaluate import adapter, pages
 
 from . import files
+from .mail import Mail
 from .work import Work
 
 SITE = Path(__file__).resolve().parents[2] / "app/out"
@@ -33,7 +34,9 @@ TYPES = {
 }
 
 
-def make(work: Work, port: int, site: Path = SITE) -> ThreadingHTTPServer:
+def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> ThreadingHTTPServer:
+    mail = mail or Mail()
+
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version, sys_version = "BidVaLens", ""
@@ -130,7 +133,14 @@ def make(work: Work, port: int, site: Path = SITE) -> ThreadingHTTPServer:
                     live = s.get("MODEL_PROVIDER") == "openai_compatible" and bool(
                         s.get("OPENAI_COMPATIBLE_API_KEY")
                     )
-                    return self._reply(200, {"local": True, "ai": live})
+                    return self._reply(200, {"local": True, "ai": live, "mail": mail.ready})
+                case ("POST", "mail"):
+                    body = self._json()
+                    return self._reply(
+                        200, mail.send(str(body["to"]), str(body["subject"]), str(body["letter"]))
+                    )
+                case ("GET", "mail", thread):
+                    return self._reply(200, {"reply": mail.reply(thread)})
                 case ("GET", "projects"):
                     return self._reply(
                         200,

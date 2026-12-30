@@ -76,7 +76,7 @@ test("US-09 to US-11: a missing document is supplied, and a new order is refused
 test("US-12 to US-17, US-20: approve, open prices, compare, record, reset", async ({ page }) => {
   const prices: string[] = [];
   const broken: string[] = [];
-  page.on("response", (r) => r.status() >= 400 && broken.push(r.url()));
+  page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/api/status") && broken.push(r.url()));
   page.on("request", (r) => r.url().includes("/prices/") && prices.push(r.url().match(/B\d\d/)![0]));
   await skipReview(page);
   await expect(page.getByRole("button", { name: "Approve technical report" })).toBeDisabled();

@@ -126,6 +126,16 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
   }
 
   const waiting = b.bids.find((bid) => s.clarifications[bid.bid]?.status === "waiting");
+  const mailed = waiting && s.clarifications[waiting.bid].email;
+  if (mailed)
+    return {
+      title: `Wait for the email reply about ${waiting.bid}, ${waiting.name}`,
+      text: `The letter went to ${mailed.to}. Reply to it from there. BidVaLens looks for the reply every 15 seconds.`,
+      why: "The reply is shown to you, and you decide what it changes.",
+      href: `/clarifications/?bid=${waiting.bid}`,
+      role: officer,
+      target: "reply",
+    };
   if (waiting) {
     const answers = b.replies.includes(waiting.bid);
     return {

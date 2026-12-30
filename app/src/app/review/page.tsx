@@ -254,6 +254,11 @@ function Review({ bid, criterion }: { bid: Bid; criterion: CriterionId }) {
               <Link className="text-brand underline" href={`/clarifications/?bid=${bid.bid}`}>
                 View
               </Link>
+              {asked.answer && (
+                <span className="mt-1 block whitespace-pre-wrap border-l-2 border-line pl-3">
+                  {asked.answer.text.slice(0, 600)}
+                </span>
+              )}
             </p>
           )}
           {blocked ? (

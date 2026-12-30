@@ -6,12 +6,14 @@ import type {
   Criterion,
   CriterionId,
   Decision,
+  EmailReply,
   Entry,
   Finding,
   Findings,
   Marks,
   Reply,
   Role,
+  SentEmail,
   Tender,
 } from "./types";
 
@@ -27,6 +29,9 @@ export interface Clarification {
   dueAt: string;
   status: "waiting" | "replied" | "no_reply";
   refused: string[];
+  /** Set when the letter really went out by email. */
+  email?: SentEmail;
+  answer?: EmailReply;
 }
 
 export interface HeardDecision {
@@ -121,11 +126,17 @@ export function derive(log: Entry[], start = START): State {
           dueAt: plusDays(e.at, e.days),
           status: "waiting",
           refused: [],
+          email: e.email,
         };
         for (const c of e.items) replace(key(e.bid, c));
         break;
       case "reply_received":
-        s.clarifications[e.bid] = { ...s.clarifications[e.bid], status: "replied", refused: e.refused };
+        s.clarifications[e.bid] = {
+          ...s.clarifications[e.bid],
+          status: "replied",
+          refused: e.refused,
+          answer: e.email,
+        };
         for (const c of e.updated) {
           replace(key(e.bid, c));
           s.updated[key(e.bid, c)] = true;
@@ -205,6 +216,8 @@ export function refusal(s: State, role: Role, a: Action): string | null {
   }
   if (a.type === "send_clarification" && s.clarifications[a.bid])
     return "A clarification was already sent to this bidder.";
+  if (a.type === "reply_received" && s.clarifications[a.bid]?.status !== "waiting")
+    return "No reply is awaited from this bidder.";
   if (a.type === "ask_integrity") return s.integrity[a.bid] ? "This bidder has already been asked." : null;
   if (a.type === "integrity_reply" || a.type === "decide_integrity") {
     const p = s.integrity[a.bid];
@@ -449,8 +462,9 @@ export function describe(e: Entry, name: (bid: string) => string): string {
     case "bulk_accept":
       return `Accepted ${e.items.length} high-confidence "Meets" findings together`;
     case "send_clarification":
-      return `Sent a clarification about ${e.items.join(", ")}. Reply due in ${e.days} days`;
+      return `Sent a clarification about ${e.items.join(", ")}. Reply due in ${e.days} days${e.email ? `. Emailed to ${e.email.to}` : ""}`;
     case "reply_received":
+      if (e.email) return `Received an email reply from ${e.email.from}. No finding was changed`;
       return e.refused.length
         ? "Reply received. New evidence was refused as a material change"
         : `Reply received. Findings updated: ${e.updated.join(", ") || "none"}`;

@@ -52,3 +52,5 @@
 | D48 | 2026-12-30 | A bid may be rejected for hidden text aimed at the AI, only after the bidder is asked | S1 3.2.4 allows rejection; S5 Rule 175(2) requires a hearing |
 | D49 | 2026-12-30 | One program serves the demo and uploads, at port 4173. `start-upload.cmd` is removed | Uploads must work from the main screen |
 | D50 | 2026-12-30 | The guide no longer offers to do all the checking. The presenter's shortcut stays in Demo controls | It also decided the gaps, which a person must do |
+| D51 | 2026-12-30 | Real email uses the owner's AgentMail inbox, from the local program only | The key must never reach a browser or a public site |
+| D52 | 2026-12-30 | An emailed reply is shown, not read by the AI, and its attachments are not opened | It costs nothing, and an email's words are not checked evidence |

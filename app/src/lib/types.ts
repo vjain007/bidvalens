@@ -167,14 +167,26 @@ export interface Decision {
   note?: string;
 }
 
+/** A letter that really went out by email. The thread finds its reply. */
+export interface SentEmail {
+  to: string;
+  thread: string;
+}
+export interface EmailReply {
+  from: string;
+  at: string;
+  text: string;
+  files: string[];
+}
+
 /** Everything a person does is one of these. The state of the tender is always worked out from the list. */
 export type Action =
   | { type: "confirm_criteria"; c1Limit: number; criterion?: CriterionId }
   | { type: "reopen_criteria" }
   | ({ type: "decide"; bid: string; criterion: CriterionId; ai: Status } & Decision)
   | { type: "bulk_accept"; items: { bid: string; criterion: CriterionId }[] }
-  | { type: "send_clarification"; bid: string; items: CriterionId[]; letter: string; days: number }
-  | { type: "reply_received"; bid: string; updated: CriterionId[]; refused: string[] }
+  | { type: "send_clarification"; bid: string; items: CriterionId[]; letter: string; days: number; email?: SentEmail }
+  | { type: "reply_received"; bid: string; updated: CriterionId[]; refused: string[]; email?: EmailReply }
   | { type: "no_reply"; bid: string }
   | { type: "advance_clock"; days: number }
   | { type: "confirm_marks"; marks: Record<string, Marks> }

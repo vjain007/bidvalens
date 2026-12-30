@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { Guide } from "@/components/guide";
+import { MailWatch } from "@/components/mail";
 import { SignIn } from "@/components/sign-in";
 import { mayOpen, SCREENS } from "@/lib/access";
 import { Notice } from "@/components/ui";
@@ -155,6 +156,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </nav>
       <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
         <Suspense>{!own && <Guide />}</Suspense>
+        {!own && role === "officer" && <MailWatch />}
         {mayOpen(role, path) ? (
           children
         ) : (

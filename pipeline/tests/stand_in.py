@@ -118,6 +118,29 @@ def bids_zip() -> bytes:
     )
 
 
+class StandInMail:
+    """Sends nothing. The bidder's answer is there the second time someone looks."""
+
+    ready = True
+
+    def __init__(self):
+        self.looks = 0
+
+    def send(self, to, subject, letter):
+        return {"to": to, "thread": "thread-1"}
+
+    def reply(self, thread):
+        self.looks += 1
+        if self.looks < 2:
+            return None
+        return {
+            "from": "bidder@example.com",
+            "at": "2026-12-30T10:00:00Z",
+            "text": "The accounts for that year are attached.",
+            "files": ["accounts.pdf"],
+        }
+
+
 if __name__ == "__main__":
     from upload import server
     from upload.store import Store
@@ -127,4 +150,4 @@ if __name__ == "__main__":
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "bids.zip").write_bytes(bids_zip())
     work = Work(Store(folder / "store"), lambda pid, limit: StandIn(), processes=1)
-    server.make(work, int(sys.argv[1])).serve_forever()
+    server.make(work, int(sys.argv[1]), mail=StandInMail()).serve_forever()

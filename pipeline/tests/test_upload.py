@@ -11,6 +11,7 @@ from stand_in import StandIn, bids_zip
 
 from evaluate import adapter
 from upload import files, reader, server
+from upload.mail import Mail
 from upload.store import REPO, Store
 from upload.work import Work
 
@@ -297,3 +298,36 @@ def test_server_decisions_and_sealed_prices(run):
     finally:
         web.shutdown()
         web.server_close()
+
+
+def test_email_goes_to_one_typed_address_and_reads_only_the_other_side(monkeypatch):
+    mail = Mail("bot@example.com", "key")
+    calls = []
+    messages = [{"from": "Bot <BOT@example.com>", "text": "our letter"}]
+
+    def call(path, body=None):
+        calls.append((path, body))
+        return {"thread_id": "t-1", "messages": messages}
+
+    monkeypatch.setattr(mail, "_call", call)
+    for bad in ("", "nobody", "a@b.com, c@d.com", "a@b.com\nBcc: c@d.com", "A <a@b.com>"):
+        with pytest.raises(ValueError):
+            mail.send(bad, "s", "letter")
+    assert not calls
+    assert mail.send(" a@b.com ", "Tender\nBcc: x", "letter") == {"to": "a@b.com", "thread": "t-1"}
+    sent = calls[0][1]
+    assert sent["to"] == ["a@b.com"] and "\n" not in sent["subject"]
+    assert sent["text"].startswith("THIS IS A TEST") and sent["text"].endswith("letter")
+
+    assert mail.reply("t-1") is None
+    messages.append(
+        {
+            "from": "Ann <a@b.com>",
+            "text": "Yes > our letter",
+            "extracted_text": " Yes ",
+            "attachments": [{"filename": "x.pdf"}],
+        }
+    )
+    assert mail.reply("t-1") == {"from": "a@b.com", "at": "", "text": "Yes", "files": ["x.pdf"]}
+    with pytest.raises(ValueError):
+        mail.reply("../../messages")

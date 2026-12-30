@@ -40,6 +40,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-34 | Reject a bid for a security breach | Must | Officer |
 | US-35 | See where each price preference comes from | Must | All |
 | US-36 | Add my own tender from the main screen | Must | Officer |
+| US-37 | Email a clarification for real and see the reply | Should | Officer |
 
 ## Acceptance criteria
 
@@ -255,3 +256,11 @@ As an officer, I want to add my tender and bids from the main screen.
 2. **When** I give a name and choose files, **then** one button creates the tender and adds them.
 3. **Then** each step says what to do now.
 4. **Given** the public copy, **then** it explains why uploading is not possible there.
+
+### US-37 Real email
+As an officer, I want to email a clarification to an address I choose so I can test the whole exchange.
+1. **Given** the local program with email set up, **when** I type an address, **then** the letter goes to it, marked as a test.
+2. **Given** a failed send, **then** the reason is shown and nothing is recorded as sent.
+3. **When** a reply arrives, **then** the app shows its text and lists its attachments by name, and the log records it.
+4. **Then** a reply never changes a finding by itself. The officer decides.
+5. **Given** the public copy, **then** no real email is offered.

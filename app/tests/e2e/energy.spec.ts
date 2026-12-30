@@ -26,7 +26,7 @@ const press = (page: Page, name: string | RegExp) => page.getByRole("button", { 
 test("US-26 to US-30, US-32: the whole energy audit, doing only what the guide says", async ({ page }) => {
   const prices: string[] = [];
   const broken: string[] = [];
-  page.on("response", (r) => r.status() >= 400 && broken.push(r.url()));
+  page.on("response", (r) => r.status() >= 400 && !r.url().endsWith("/api/status") && broken.push(r.url()));
   page.on("pageerror", (e) => broken.push(e.message));
   page.on("request", (r) => r.url().includes("/prices/") && prices.push(r.url().match(/B\d\d/)![0]));
 

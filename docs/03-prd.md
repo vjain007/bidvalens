@@ -44,6 +44,7 @@
 | F18 | Ask about, then reject or keep, a bid that hides text for the AI | US-34 |
 | F19 | Cite the source of each price preference | US-35 |
 | F20 | Add your own tender from the main screen | US-36 |
+| F21 | Email a clarification for real and show the reply (local only) | US-37 |
 
 F13 to F16 are specified in `14-indian-evaluation-steps.md`.
 
