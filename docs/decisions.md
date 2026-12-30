@@ -54,4 +54,5 @@
 | D50 | 2026-12-30 | The guide no longer offers to do all the checking. The presenter's shortcut stays in Demo controls | It also decided the gaps, which a person must do |
 | D51 | 2026-12-30 | Real email uses the owner's AgentMail inbox, from the local program only | The key must never reach a browser or a public site |
 | D52 | 2026-12-30 | An emailed reply is shown, not read by the AI, and its attachments are not opened | It costs nothing, and an email's words are not checked evidence |
-| D53 | 2026-12-30 | The four ROI charts are officer hours, days to the comparative statement, net benefit by number of tenders, and sensitivity. The page is called "Savings" and also shows net benefit per tender | The specification asked for four charts without naming them; each answers one question a buyer would ask |
+| D53 | 2026-12-30 | A yearly ROI simulator was built for Phase 5, then replaced (commit 7651f24 has it) | See D54 |
+| D54 | 2026-12-30 | The Savings page shows rupees saved on each sample and uploaded tender, without the software's cost. The yearly ROI case stays in `08-roi-model.md` only | Owner's request: a simulated scenario looked out of place beside real tenders |

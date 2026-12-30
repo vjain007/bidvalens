@@ -22,7 +22,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-16 | Export a bidder's defensibility record | Must | 8 |
 | US-17 | Read the audit log | Must | 8 |
 | US-18 | See measured model quality | Should | 10 |
-| US-19 | Estimate benefits and ROI | Must (simple), Should (full) | 9 |
+| US-19 | See the savings on each tender | Must | 9 |
 | US-20 | Reset the demo | Must | All |
 | US-21 | Upload a tender and its bids | Local only | Upload: Files |
 | US-22 | Confirm criteria the AI suggests for any tender | Local only | Upload: Criteria |
@@ -146,11 +146,12 @@ As a product leader, I want measured quality so I can judge the system fairly.
 2. **Then** the baseline and the model appear side by side.
 3. **When** I choose an error, **then** its document and explanation open.
 
-### US-19 ROI
-As a procurement head, I want to change the inputs so the estimate fits my organisation.
-1. **When** I change an input, **then** all outputs update and match the published formulas.
-2. **Then** every input is labelled "illustrative assumption".
-3. **When** I choose a preset, **then** its values load.
+### US-19 Savings by tender
+As a procurement head, I want to see the rupees saved on each tender so I can judge the benefit from real work.
+1. **Given** a tender whose bids the AI has checked, **then** I see its hours by hand, its hours with BidVaLens and the rupees saved, matching the published formulas. The software's cost is left out, and the page says so.
+2. **Then** every input is labelled "illustrative assumption" and can be changed.
+3. **Then** I see a total for all tenders.
+4. **When** the bids of an uploaded tender have been checked, **then** it is added to the list and the total.
 
 ### US-20 Reset
 As a presenter, I want a clean start so each demo is the same.

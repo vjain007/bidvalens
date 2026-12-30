@@ -68,7 +68,7 @@ Open the **Your own tender** tab as the officer. Name the tender, then add its d
 
 ### 5. See the savings
 
-The **Savings** tab estimates time and money saved in a year. Every input is an assumption that you can change.
+The **Savings** tab shows the officer time saved on each tender, in rupees, and adds your own tenders once their bids are checked. It leaves out the cost of the software. The times and hourly cost are assumptions that you can change.
 
 ## Optional settings
 

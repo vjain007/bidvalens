@@ -66,6 +66,13 @@ test("US-21 to US-25: upload bids, confirm criteria, check evidence, give points
   await shot("u5");
   await page.getByRole("button", { name: "Finish the technical check" }).click();
   await expect(page.getByRole("link", { name: "Schedule B Pricing.pdf" })).toHaveCount(1);
+
+  // US-19.4: the uploaded tender joins the savings
+  await page.getByRole("button", { name: /Your own tender/ }).click();
+  await page.getByRole("link", { name: "Savings" }).click();
+  await expect(page.getByRole("row", { name: /^Test tender/ })).toContainText("Your own tender");
+  await expect(page.getByText("across 3 tenders")).toBeVisible();
+  await shot("u6");
 });
 
 test("the public copy explains that uploading needs your own computer", async ({ page }) => {

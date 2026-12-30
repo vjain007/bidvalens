@@ -1,5 +1,33 @@
 # 8. Benefits and ROI model
 
+## Part 1: savings on each tender (shown in the app)
+
+The **Savings** page shows officer time saved on each tender, in rupees, **without the cost of the software**. A *check* is one rule applied to one bid. The number of checks, and how many the AI found clear, come from the tender itself. The other inputs are illustrative assumptions `[ASSUMPTION]`.
+
+| Input | Starting value |
+| --- | ---: |
+| Minutes for one check by hand | 15 |
+| Minutes to confirm a clear result | 2 |
+| Hours to set up a tender | 6 |
+| Officers who check every bid | 3 |
+| Cost of one officer's hour | ₹1,200 |
+
+| Output | Formula |
+| --- | --- |
+| Hours by hand | checks × minutes by hand ÷ 60 × officers |
+| Hours with BidVaLens | (clear × minutes to confirm + other checks × minutes by hand) ÷ 60 × officers + setup |
+| Saved | (hours by hand − hours with BidVaLens) × cost of an hour |
+
+**Example (valves):** 288 checks, 236 clear. By hand 216 hours; with BidVaLens 68.6 hours; saved ₹1,76,880.
+
+- A check that is not clear is assumed to take as long as by hand.
+- A tender with few clear results can come out negative, because setup takes time. The page shows this.
+- Quality marks, letters and meetings are left out on both sides.
+
+## Part 2: yearly business case (not in the app)
+
+This is for the pilot plan and pricing.
+
 Every input is an **illustrative assumption**. Prices are placeholders and belong to no company.
 
 ## Presets
@@ -33,7 +61,7 @@ Every input is an **illustrative assumption**. Prices are placeholders and belon
 | Payback in months | 12 × platform cost ÷ annual benefit. Show "Not reached" if benefit is zero or less |
 | Officer-days released | (manual − assisted hours) × tenders ÷ 8 |
 
-## Expected results (these become unit tests)
+## Expected results
 
 | Output | Large refinery PSU | State department | Conservative |
 | --- | ---: | ---: | ---: |
@@ -58,12 +86,3 @@ Each input moves ±30% while the others stay fixed. For the large PSU, manual ho
 - Cost of delay starts at zero because it is easy to overstate.
 - Coverage (today's share compared with 100%) is shown beside ROI and not given a rupee value.
 - Days saved assume the bidder's reply time does not change.
-
-## On screen
-
-The **Savings** page shows yearly money totals for all tenders, the net benefit per tender, and these charts:
-
-1. Officer hours per tender, by hand and with BidVaLens.
-2. Days to the comparative statement, with the share of bids checked in full.
-3. Net benefit by number of tenders, with the number at which the cost is covered.
-4. Sensitivity: each input 30% lower and higher.

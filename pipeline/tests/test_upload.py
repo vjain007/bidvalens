@@ -258,6 +258,13 @@ def test_server_decisions_and_sealed_prices(run):
     base = f"/api/projects/{pid}"
     try:
         assert ask("HEAD", "/api/status") == (200, b"")
+        listed = json.loads(ask("GET", "/api/projects")[1])[0]
+        given = [f for b in work.store.get(pid)["findings"].values() for f in b.values()]
+        assert (listed["checks"], listed["clear"]) == (
+            len(given),
+            sum(f["status"] == "FOUND" for f in given),
+        )
+        assert listed["checks"] > listed["clear"] > 0
         # Other websites and other computers are kept out
         assert ask("GET", base, Host="evil.example")[0] == 403
         assert ask("POST", f"{base}/prepare", X_BidVaLens="")[0] == 403

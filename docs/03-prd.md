@@ -18,7 +18,7 @@
 | T1 from setup to comparative statement | T2, a consultancy tender judged by QCBS | Reverse auction placeholder | Live portal or GeM connection |
 | Evidence view, override, clarifications | Guided tour | Hindi interface | Real logins |
 | Defensibility record and audit log | Sensitivity and break-even charts | Startup relaxations | Real bid documents in the public demo (local testing only, D29) |
-| Quality page and simple ROI page | Error browser | | Tender drafting |
+| Quality page and savings page | Error browser | | Tender drafting |
 
 ## Functional requirements
 
@@ -34,7 +34,7 @@
 | F8 | Rank and apply preferences with every step shown | US-14, US-15 |
 | F9 | Export the comparative statement and a record for each bidder | US-15, US-16 |
 | F10 | Keep an append-only log, locked at approval | US-17 |
-| F11 | Show measured quality and an ROI model with editable inputs | US-18, US-19 |
+| F11 | Show measured quality, and the savings on each tender with editable assumptions | US-18, US-19 |
 | F12 | Reset the demo | US-20 |
 | F13 | Choose the winner by L1 or QCBS, as the tender's settings say | US-26, US-27, US-28 |
 | F14 | Check the tender fee and bid validity before eligibility | US-29 |

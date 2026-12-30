@@ -28,6 +28,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
     ? [
         { href: "/upload/", label: "Your tenders" },
         { href: "/", label: "Sample tenders" },
+        { href: "/benefits/", label: "Savings" },
       ]
     : SCREENS.filter((s) => s.roles.includes(role) && (s.href !== "/marks/" || bundle.tender.award.method === "QCBS"));
 
@@ -140,7 +141,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <nav aria-label="Main" className="border-b border-line bg-white print:hidden">
-        <ul className="mx-auto flex max-w-[1400px] gap-1 overflow-x-auto px-4">
+        <ul className="mx-auto flex max-w-[1400px] flex-wrap gap-x-1 px-4">
           {nav.map(({ href, label }) => (
             <li key={href}>
               <Link

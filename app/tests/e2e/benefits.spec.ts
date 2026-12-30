@@ -1,23 +1,32 @@
 import { expect, test } from "@playwright/test";
 import { signIn } from "./sign-in";
 
-test("US-19: examples load, every input moves the result, and mistakes are named", async ({ page }) => {
+test("US-19: savings for each sample tender, without the software cost, and editable assumptions", async ({ page }) => {
   await signIn(page, "auditor", "/benefits/");
-  const verdict = page.getByTestId("verdict");
-  await expect(verdict).toContainText("saves ₹2.57 crore a year");
-  await expect(page.getByText("For each tender: ₹2.14 lakh")).toBeVisible();
-  await expect(page.getByText("illustrative assumption")).toBeVisible();
-  await expect(page.getByRole("figure")).toHaveCount(4);
+  const total = page.getByTestId("total");
+  await expect(page.getByRole("row", { name: /^Valves/ })).toContainText("₹1,76,880");
+  await expect(page.getByRole("row", { name: /^Energy audit/ })).toContainText("24");
+  await expect(page.getByText("across 2 tenders")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/r1.png`, fullPage: true });
-  await page.getByRole("button", { name: "State department" }).click();
-  await expect(verdict).toContainText("costs ₹6.08 lakh a year more than it saves");
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/r2.png`, fullPage: true });
-  await page.getByRole("button", { name: "Conservative" }).click();
-  await expect(verdict).toContainText("pays for itself and no more");
-  await page.getByLabel("Tenders per year, your tenders").fill("120");
-  await expect(page.getByText("You have changed the example.")).toBeVisible();
-  await page.getByLabel("Hours per bid, per officer, checking by hand").fill("4");
-  await expect(verdict).toContainText("saves ₹96 lakh a year");
-  await page.getByLabel("Tenders per year, your tenders").fill("");
-  await expect(page.getByText(/Type a number of 0 or more.*Tenders per year/)).toBeVisible();
+  const before = await total.textContent();
+  await page.getByLabel("Cost of one officer's hour").fill("2400");
+  await expect(page.getByRole("row", { name: /^Valves/ })).toContainText("₹3,53,760");
+  await page.getByLabel("Officers who check every bid").fill("");
+  await expect(page.getByRole("alert").filter({ hasText: "Type a number" })).toContainText(
+    "officers who check every bid",
+  );
+  await page.getByRole("button", { name: "Restore the assumptions" }).click();
+  await expect(total).toHaveText(before!);
+});
+
+test("Savings can be found from the first screen, a narrow window and the upload tab", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 900 });
+  await signIn(page, "officer", "/");
+  const item = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Savings" });
+  await expect(item).toBeInViewport({ ratio: 1 });
+  await page.getByRole("link", { name: "See the savings" }).click();
+  await expect(page.getByRole("heading", { name: "Savings by tender" })).toBeVisible();
+  await page.goto("/upload/");
+  await item.click();
+  await expect(page.getByRole("heading", { name: "Savings by tender" })).toBeVisible();
 });

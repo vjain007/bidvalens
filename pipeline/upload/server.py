@@ -52,6 +52,8 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
+            if kind.startswith("text/html"):  # a new build must show without a forced refresh
+                self.send_header("Cache-Control", "no-cache")
             for name, value in extra:
                 self.send_header(name, value)
             self.end_headers()
@@ -160,8 +162,11 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                                 "created": p["created"],
                                 "bidders": len(work.bidders(p)),
                                 "files": len(p["files"]),
+                                "checks": len(found),
+                                "clear": sum(f["status"] == "FOUND" for f in found),
                             }
                             for p in store.all()
+                            for found in [[f for b in p["findings"].values() for f in b.values()]]
                         ],
                     )
                 case ("POST", "projects"):

@@ -106,6 +106,15 @@ export default function Tenders() {
           );
         })}
       </div>
+      <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
+        <div>
+          <h2 className="font-bold">How much time and money is saved?</h2>
+          <p className="text-muted">See the officer time saved on each tender, in rupees.</p>
+        </div>
+        <Link href="/benefits/" className="btn">
+          See the savings
+        </Link>
+      </section>
     </Page>
   );
 }

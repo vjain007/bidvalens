@@ -76,7 +76,7 @@ Parked: private test on a real Indian tender.
 
 ## Phase 5: ROI dashboard (`v0.5.0`)
 
-- [x] Formulas with unit tests, inputs, three presets, four charts
+- [x] Savings by tender with unit tests and editable assumptions (replaces the ROI simulator, D54)
 - [x] README and `setup.cmd` for a new user (brought forward from Phase 7)
 - [ ] **Gate**
 

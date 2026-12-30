@@ -77,7 +77,7 @@ npm run lint && npm run typecheck && npm run format:check
 - `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
 - `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
 - `src/lib/access.ts` holds the people and the screens each role may open. The sign-in is simulated and protects nothing.
-- `src/lib/roi.ts` holds the savings formulas; `docs/08-roi-model.md` holds the expected results its tests check.
+- `src/lib/savings.ts` holds the savings formulas, published in `docs/08-roi-model.md` (Part 1).
 - A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
 
 ## Upload (local only)
@@ -131,7 +131,7 @@ Sources and disagreements between them are in `docs/sources.md`.
 - **Synthetic only:** no real organisation, person, brand or employer anywhere, including docs, PDFs and commits. Check that invented names do not match real entities. ID numbers are visibly fake and marked "SAMPLE".
 - **Generation is deterministic** (fixed seed).
 - **Replay mode works fully offline,** with no keys.
-- **ROI inputs** are editable and each labelled "illustrative assumption"; prices are placeholders.
+- **Savings inputs** are editable and each labelled "illustrative assumption"; prices are placeholders.
 - The concept-prototype disclaimer footer (exact text in `PROMPT.md`, Part 1) appears on every page.
 
 ## Working agreements
