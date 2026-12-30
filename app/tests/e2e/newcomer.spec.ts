@@ -85,3 +85,37 @@ test("US-39: the next step stays in sight when the guide is scrolled away", asyn
   await page.locator("footer").scrollIntoViewIfNeeded();
   await expect(bar).toContainText("Try it, 1 of 2");
 });
+
+test("US-39: every new visitor starts at step 1 as the evaluation officer", async ({ page, context }) => {
+  await signIn(page, "officer", "/setup/");
+  await press(page, "Confirm all criteria");
+  await signIn(page, "chair");
+  await page.reload();
+  await expect(page.getByTestId("person")).toContainText("Committee chair"); // a refresh loses nothing
+
+  const fresh = async (p: Page) => {
+    await press(p, "Continue with single sign-on");
+    await p
+      .getByRole("button", { name: /^Sign in as / })
+      .filter({ hasText: "Start here" })
+      .click();
+    await expect(p.getByTestId("person")).toContainText("Evaluation officer");
+    await expect(p.getByRole("button", { name: "Start: Valves" })).toBeVisible();
+    await expect(p.getByText("0 of 288")).toBeVisible();
+  };
+  const second = await context.newPage();
+  await second.goto("/");
+  await fresh(second);
+
+  await press(page, "Demo controls");
+  await press(page, "Start over for a new visitor");
+  await expect(page.getByRole("button", { name: "Start the demo from the beginning" })).toHaveCount(0);
+  await fresh(page);
+
+  await press(page, "Start: Valves");
+  await press(page, "Confirm all criteria");
+  await press(page, "Sign out");
+  await press(page, "Start the demo from the beginning");
+  await page.goto("/");
+  await fresh(page);
+});

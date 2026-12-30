@@ -48,7 +48,15 @@ export function Shell({ children }: { children: React.ReactNode }) {
     router.push(shared ? path : "/matrix/");
   }
 
-  if (!person) return <SignIn wanted={user.wanted} onSignIn={user.signIn} />;
+  if (!person)
+    return (
+      <SignIn
+        wanted={user.wanted}
+        started={tenders.some((t) => t.started)}
+        onSignIn={user.signIn}
+        onStartOver={user.startOver}
+      />
+    );
 
   async function skip() {
     setBusy(true);
@@ -172,6 +180,21 @@ export function Shell({ children }: { children: React.ReactNode }) {
           </span>
         </p>
         <div className="mt-4 space-y-3">
+          <div>
+            <button
+              className="btn"
+              onClick={() => {
+                dialog.current?.close();
+                router.push("/");
+                user.startOver();
+              }}
+            >
+              Start over for a new visitor
+            </button>
+            <p className="mt-1 text-xs text-muted">
+              Clears both sample tenders and goes back to the first screen. Opening the demo in a new tab does the same.
+            </p>
+          </div>
           <div>
             <button className="btn-main" disabled={busy || role !== "officer"} onClick={skip}>
               Complete the technical review

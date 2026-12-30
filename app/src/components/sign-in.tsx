@@ -5,7 +5,19 @@ import { PEOPLE } from "@/lib/access";
 import type { Role } from "@/lib/types";
 
 /** A simulated single sign-on. No password is asked for, so nobody can type a real one here. */
-export function SignIn({ wanted, onSignIn }: { wanted: Role | null; onSignIn: (id: string) => void }) {
+export function SignIn({
+  wanted,
+  started,
+  onSignIn,
+  onStartOver,
+}: {
+  wanted: Role | null;
+  /** Whether a sample tender already holds some work. */
+  started: boolean;
+  onSignIn: (id: string) => void;
+  onStartOver: () => void;
+}) {
+  const suggested = wanted ?? (started ? null : "officer");
   const [choosing, setChoosing] = useState(!!wanted);
   return (
     <main className="flex min-h-screen items-center justify-center bg-ink p-5">
@@ -20,6 +32,11 @@ export function SignIn({ wanted, onSignIn }: { wanted: Role | null; onSignIn: (i
             <button className="btn-main mt-5 w-full justify-center py-2.5" onClick={() => setChoosing(true)}>
               Continue with single sign-on
             </button>
+            {started && (
+              <button className="btn mt-3 w-full justify-center" onClick={onStartOver}>
+                Start the demo from the beginning
+              </button>
+            )}
             <p className="mt-3 text-xs text-muted">
               Single sign-on means you use your work account, with no separate password for BidVaLens.
             </p>
@@ -34,7 +51,7 @@ export function SignIn({ wanted, onSignIn }: { wanted: Role | null; onSignIn: (i
                   <button
                     onClick={() => onSignIn(p.id)}
                     aria-label={`Sign in as ${p.name}, ${p.title}`}
-                    className={`w-full rounded border px-4 py-3 text-left hover:bg-brand-soft ${p.role === wanted ? "border-2 border-brand bg-brand-soft" : "border-line"}`}
+                    className={`w-full rounded border px-4 py-3 text-left hover:bg-brand-soft ${p.role === suggested ? "border-2 border-brand bg-brand-soft" : "border-line"}`}
                   >
                     <span className="flex flex-wrap justify-between gap-x-3">
                       <strong>{p.name}</strong>
@@ -43,7 +60,11 @@ export function SignIn({ wanted, onSignIn }: { wanted: Role | null; onSignIn: (i
                     <span className="block text-xs text-muted">{p.email}</span>
                     <span className="mt-1 block">{p.can}.</span>
                     <span className="block text-muted">{p.cannot}.</span>
-                    {p.role === wanted && <span className="mt-1 block font-semibold">Needed for the next step</span>}
+                    {p.role === suggested && (
+                      <span className="mt-1 block font-semibold">
+                        {wanted ? "Needed for the next step" : "Start here"}
+                      </span>
+                    )}
                   </button>
                 </li>
               ))}

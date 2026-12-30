@@ -102,7 +102,7 @@ On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks
 | "Run setup.cmd first" | Double-click `setup.cmd` and wait for "Ready" |
 | Setup says Node.js is missing or too old | Install version 24 or later, then run `setup.cmd` again |
 | The page does not open | Check that the black window is still open. Another program may be using port 4173 |
-| You want a clean start | **Demo controls**, then **Reset this tender** |
+| You want a clean start for a new visitor | Open the address in a new tab, or **Demo controls**, then **Start over for a new visitor**. Closing the tab clears the sample tenders, not your uploads |
 
 ## For developers
 

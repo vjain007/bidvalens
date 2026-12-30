@@ -293,3 +293,4 @@ As a visitor who knows nothing about tenders, I want to try a few checks and mov
 3. **Then** the screen says that in a real tender an officer decides each of them, and the report, records and log mark the sample ones.
 4. **Given** the guide is scrolled out of sight, **then** the next step stays at the bottom of the screen.
 5. **Given** an uploaded tender, **then** nothing can be filled in for me.
+6. **Given** a new browser tab, **then** both samples are at step 1 and the sign-in points to the evaluation officer. A refresh keeps my work.

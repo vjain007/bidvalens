@@ -18,14 +18,16 @@ interface Saved {
 
 const EMPTY: Saved = { log: [] };
 const listeners = new Set<() => void>();
-/** What was last read from the browser's storage, so that unchanged values keep their identity. */
+/** Work is kept for one browser tab, so that a new visitor starts from the beginning. */
+
+/** What was last read from the tab's storage, so that unchanged values keep their identity. */
 const current = new Map<string, unknown>();
 
 function recall<T>(name: string, start: T, parse: (text: string) => T): T {
   if (!current.has(name)) {
     let value = start;
     try {
-      const text = localStorage.getItem(name);
+      const text = sessionStorage.getItem(name);
       if (text) value = parse(text);
     } catch {
       // Storage is blocked or damaged: begin again.
@@ -38,7 +40,7 @@ function recall<T>(name: string, start: T, parse: (text: string) => T): T {
 function keep(name: string, value: unknown) {
   current.set(name, value);
   try {
-    localStorage.setItem(name, typeof value === "string" ? value : JSON.stringify(value));
+    sessionStorage.setItem(name, typeof value === "string" ? value : JSON.stringify(value));
   } catch {
     // Storage is blocked or full: the demo still works until the tab closes.
   }
@@ -54,16 +56,9 @@ const personOf = (id: string) => PEOPLE.find((p) => p.id === id) ?? null;
 const roleNow = (): Role => personOf(readUser())?.role ?? "auditor";
 
 function subscribe(listener: () => void) {
-  const other = (e: StorageEvent) => {
-    if (!e.key?.startsWith("bidvalens:")) return;
-    current.delete(e.key);
-    listener();
-  };
   listeners.add(listener);
-  window.addEventListener("storage", other);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", other);
   };
 }
 
@@ -119,6 +114,8 @@ interface Store {
   can: (action: Action) => string | null;
   run: (steps: [Role, Action][]) => void;
   reset: () => void;
+  /** Clear both sample tenders and sign out, for the next visitor. */
+  startOver: () => void;
   finding: (bid: Bid, criterion: CriterionId) => Finding;
   nameOf: (bid: string) => string;
   /** The bidder's reply, or null if this bidder never replies. */
@@ -238,6 +235,13 @@ function OneTender({ id, bundles, children }: { id: TenderId; bundles: Bundles; 
     reset: () => {
       setPrices({});
       keep(saved(id), EMPTY);
+    },
+    startOver: () => {
+      setPrices({});
+      setWanted(null);
+      for (const t of TENDERS) keep(saved(t), EMPTY);
+      keep(CHOSEN, "T1");
+      keep(USER, "");
     },
     finding: (bid, criterion) => findingOf(bundle, state, bid, criterion, replies),
     nameOf: (bid) => bundle.bids.find((b) => b.bid === bid)?.name ?? bid,

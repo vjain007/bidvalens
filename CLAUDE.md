@@ -106,7 +106,7 @@ data/labels/ ─────────> pipeline/evals/ only ─> quality metr
 - **Pipeline stages:** ingest → OCR → classify documents → extract fields → apply rules → confidence and status → safety checks → write results. Every extracted value carries its document, page and bounding box from OCR onward, because the app highlights that evidence in the PDF.
 - **Model adapter:** one interface with three providers: `replay` (default, reads `data/results/`), `anthropic`, and `openai_compatible`. A regex and layout baseline extractor runs alongside the model so the two can be compared.
 - **Ranking and preference engine:** L1, then MSE preference, then local-content preference. Pure code, parameterised from `data/config/`.
-- **App state:** officer actions live in browser localStorage, over read-only cached results. The deployed app cannot run the Python pipeline, so flows that appear to re-evaluate (such as "simulate bidder reply") need precomputed results.
+- **App state:** officer actions live in the browser tab (sessionStorage), so each new tab starts fresh, over read-only cached results. The deployed app cannot run the Python pipeline, so flows that appear to re-evaluate (such as "simulate bidder reply") need precomputed results.
 
 Planned stack: Next.js App Router, TypeScript, Tailwind, shadcn/ui, Recharts and react-pdf; Python 3.11+, pydantic, reportlab, Pillow, OpenCV and Tesseract (English and Hindi).
 

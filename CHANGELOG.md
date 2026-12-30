@@ -28,6 +28,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Changed
 
+- Each new browser tab starts the samples from the beginning. "Start over for a new visitor" does the same.
 - The demo date and its day buttons left the top bar. Clarifications now has one button that skips to the reply deadline.
 
 ### Changed (uploads)
