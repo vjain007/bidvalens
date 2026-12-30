@@ -149,9 +149,13 @@ function Tender() {
         {running && job && (
           <Notice>
             <p className="mb-2 font-semibold">
-              {WORKING[job.step]}… {job.total > 0 && `${job.done} of ${job.total}`}
+              {WORKING[job.step]}…{" "}
+              {job.total > 0 && `${job.done} of ${job.total}${job.step === "prepare" ? " pages" : ""}`}
             </p>
             <Bar value={job.done} total={job.total || 1} label="Progress" />
+            {job.step === "prepare" && (
+              <p className="mt-2">Scans and large drawings take longest. Keep the computer awake until this ends.</p>
+            )}
           </Notice>
         )}
         {error && <Notice tone="stop">{error}</Notice>}

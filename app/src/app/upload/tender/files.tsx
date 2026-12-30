@@ -113,6 +113,13 @@ export function FilesStep({ project, act, busy }: StepProps) {
         </Notice>
       )}
 
+      {project.bidders.length === 1 && project.files.filter((f) => f.bidder !== null).length > 1 && (
+        <Notice tone="warn">
+          All the bid files were put under one bidder, “{project.bidders[0]}”. If they come from several bidders, use a
+          zip with one folder for each, or start each file name with the bidder, such as BID-01_Certificate.pdf.
+        </Notice>
+      )}
+
       {groups.map(([name, files]) => (
         <section key={name} className="card overflow-x-auto">
           <h2 className="px-3 pt-3 font-bold">{name}</h2>

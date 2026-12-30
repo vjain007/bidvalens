@@ -14,9 +14,14 @@ READABLE = {".pdf", ".docx", ".xlsx"}
 JUNK = re.compile(r"(^|/)(thumbs\.db|\.ds_store|desktop\.ini|__macosx/.*)$|~tmp$|(^|/)~\$", re.I)
 PRICE = re.compile(r"pric(e|ing)|commercial bid|financial bid|\bboq\b|rate schedule", re.I)
 PRIVATE = re.compile(
-    r"confidential|\bdd-?214|\bva\b.*(award|dis)|medical|disability|passport|aadhaa?r|bank statement",
+    r"confidential|\bdd ?214|\bva\b.*(award|dis)|medical|disability|passport|aadhaa?r|bank statement",
     re.I,
 )
+# A bidder's mark at the start of a file name, such as BID-ABC-01_03_Certificate.pdf
+BIDDER = re.compile(
+    r"((?:bid|bidder|tenderer|vendor|supplier)[-. ]?(?:[a-z0-9]+[-. ])*?\d+)(?=[-_. ])", re.I
+)
+PART = re.compile(r"\b(vol|volume|part|form|cover|section|annex\w*|schedule|envelope)\b", re.I)
 MAX_FILES, MAX_FILE, MAX_TOTAL = 2000, 200 * 2**20, 1024 * 2**20
 
 
@@ -57,17 +62,25 @@ def by_bidder(entries: list[tuple[str, bytes]], zip_name: str) -> list[tuple[str
     while parts and all(len(p) > 2 for p in parts) and len({p[0] for p in parts}) == 1:
         parts = [p[1:] for p in parts]
     whole = Path(zip_name).stem
-    return [
+    out = [
         (p[0] if len(p) > 1 else whole, p[-1], content)
         for p, (_, content) in zip(parts, entries, strict=True)
         if p
     ]
+    if len({who for who, _, _ in out}) == 1:  # no folders: the names may still say who sent what
+        marks = [BIDDER.match(name) for _, name, _ in out]
+        if all(marks) and not any(PART.search(m[1]) for m in marks):
+            named = [m[1].upper() for m in marks]
+            if len(set(named)) > 1:
+                return [(n, name, c) for n, (_, name, c) in zip(named, out, strict=True)]
+    return out
 
 
 def first_role(name: str) -> tuple[str, str]:
     """What to do with a file until the user says otherwise, judged from its name alone."""
     if Path(name).suffix.lower() not in READABLE:
         return "skip", "This file type cannot be read"
+    name = re.sub(r"[_\W]+", " ", name)  # an underscore must not hide a word, as in Portal_BoQ
     if PRIVATE.search(name):
         return "skip", "May hold private personal information"
     if PRICE.search(name):

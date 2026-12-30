@@ -21,6 +21,7 @@ from PIL import Image, ImageFilter, ImageOps
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data/cache/pages"
 VERSION = "3"
+MAX_SIDE = 7000  # pixels: an A2 sheet at 300 dpi. Larger drawings are read at a lower resolution
 _PDFIUM = threading.Lock()  # the PDF library cannot be used by two threads at once
 TESSERACT = (
     os.environ.get("TESSERACT")
@@ -33,15 +34,32 @@ TESSDATA = Path(
 )
 
 
+def _cached(data: bytes, cache: Path | None) -> Path:
+    return (cache or CACHE) / f"{hashlib.sha256(VERSION.encode() + data).hexdigest()[:24]}.json"
+
+
 def load(path: Path, cache: Path | None = None) -> list[dict]:
     data = path.read_bytes()
-    cached = (cache or CACHE) / f"{hashlib.sha256(VERSION.encode() + data).hexdigest()[:24]}.json"
+    cached = _cached(data, cache)
     if cached.exists():
         return json.loads(cached.read_text(encoding="utf-8"))
     pages = [read_page(page, i) for i, page in enumerate(pdfium.PdfDocument(data), 1)]
+    _keep(cached, pages)
+    return pages
+
+
+def _keep(cached: Path, pages: list[dict]):
     cached.parent.mkdir(parents=True, exist_ok=True)
     cached.write_text(json.dumps(pages, ensure_ascii=False), encoding="utf-8")
-    return pages
+
+
+def cached(path: Path, cache: Path) -> bool:
+    return _cached(path.read_bytes(), cache).exists()
+
+
+def save(path: Path, cache: Path, pages: list[dict]):
+    """Store pages that were read one by one, where load() will find them."""
+    _keep(_cached(path.read_bytes(), cache), pages)
 
 
 def image_of(path: Path, number: int, dpi: int = 110) -> Image.Image:
@@ -131,7 +149,7 @@ def _visible(picture, w, scale):
 
 
 def _from_ocr(page):
-    dpi = 300
+    dpi = min(300, int(MAX_SIDE * 72 / max(page.get_size())))
     original = page.render(scale=dpi / 72).to_pil().convert("L")
     clean = ImageOps.autocontrast(original.filter(ImageFilter.GaussianBlur(1.2)), cutoff=(0.5, 25))
     angle = _tilt(clean)

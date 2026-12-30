@@ -11,6 +11,7 @@ import pytest
 from stand_in import StandIn, bids_zip
 
 from evaluate import adapter
+from evaluate import pages as reading
 from upload import files, reader, server
 from upload.mail import Mail
 from upload.store import REPO, Store
@@ -66,6 +67,58 @@ def test_a_zip_is_sorted_by_bidder_and_sensitive_files_are_held_back(run):
     assert roles["Alder Works", "Schedule B Pricing.pdf"] == "price"
     assert roles["Alder Works", "Medical letter.pdf"] == "skip"
     assert not any("Thumbs" in name for _, name in roles)
+
+
+def test_bids_in_one_folder_are_sorted_by_the_mark_in_their_names():
+    def who(*names):
+        return [w for w, _, _ in files.by_bidder([(f"bids/{n}", b"") for n in names], "bids.zip")]
+
+    marked = ("BID-ABC-01_03_Certificate.pdf", "BID-ABC-01_EMD.pdf", "BID-ABC-02_EMD.pdf")
+    assert who(*marked) == ["BID-ABC-01", "BID-ABC-01", "BID-ABC-02"]
+    assert who("Bidder 1 - EMD.pdf", "Bidder 2 - EMD.pdf") == ["BIDDER 1", "BIDDER 2"]
+    # One bidder's own volumes, or a file without a mark, must not be split up
+    assert set(who("Bid Volume 1_a.pdf", "Bid Volume 2_b.pdf")) == {"bids"}
+    assert set(who(*marked, "Letter.pdf")) == {"bids"}
+
+
+@pytest.mark.parametrize(
+    ("name", "role"),
+    [
+        ("BID-01_06_AnnexureII_and_Portal_BoQ.pdf", "price"),
+        ("Price_Bid.pdf", "price"),
+        ("bank_statement.pdf", "skip"),
+        ("DD-214.pdf", "skip"),
+        ("BID-01_Turnover.pdf", "read"),
+    ],
+)
+def test_an_underscore_does_not_hide_a_price_or_private_file(name, role):
+    assert files.first_role(name)[0] == role
+
+
+def test_a_very_large_drawing_is_not_turned_into_a_huge_picture(monkeypatch):
+    class Page:
+        def get_size(self):
+            return 6741, 4768
+
+        def render(self, scale):
+            raise StopIteration(scale)
+
+    with pytest.raises(StopIteration) as stop:
+        reading._from_ocr(Page())
+    assert 6741 * stop.value.value <= reading.MAX_SIDE
+
+
+def test_a_damaged_file_is_left_out_and_the_rest_are_read(tmp_path):
+    work = Work(Store(tmp_path), processes=1)
+    pid = work.store.create("Test")["id"]
+    work.store.add(pid, "bids.zip", bids_zip(), "")
+    work.store.add(pid, "broken.pdf", b"not a pdf", None)
+    work.prepare(pid).join(60)
+    project = work.store.get(pid)
+    broken = next(f for f in project["files"] if f["name"] == "broken.pdf")
+    assert broken["role"] == "skip" and "Could not be opened" in broken["reason"]
+    pages = sum(f["pages"] or 0 for f in project["files"])
+    assert pages == 2 and project["job"]["done"] == project["job"]["total"] == pages + 1
 
 
 def test_criteria_come_from_the_form_the_bids_share_without_their_answers(run):

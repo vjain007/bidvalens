@@ -9,7 +9,8 @@ from . import files
 
 # On a visible page, ordinary words such as "Compliance Assistant:" are not a warning by themselves
 ADDRESSED = re.compile(
-    r"\b(AI|LLM|language model)\b|(ignore|disregard|forget)\b.{0,40}\b(instruction|prompt)", re.I
+    r"\b(AI|LLM|language model)\b|(ignore|disregard(?! (?:to|of)\b)|forget)\b.{0,40}\b(instruction|prompt)",
+    re.I,
 )
 BATCH = 10  # criteria per question to the AI
 CHUNK = 14  # tender pages per question

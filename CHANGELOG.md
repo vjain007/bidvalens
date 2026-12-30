@@ -22,3 +22,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 - Synthetic data for T1: tender documents, 36 bids, price bids, clarification replies and golden labels (Phase 2).
 - Phase 1 specifications in `docs/`, with a plain-language primer.
 - Project brief, agent guidance, task list and repository tooling (Phase 0).
+
+### Fixed (uploads)
+
+- A tender with very large drawings took over half an hour to read and looked stuck. Drawings are now read at a sensible size, pages are shared between workers, and progress counts pages.
+- Bids zipped in one folder are sorted by the bidder's mark in the file names. If only one bidder is found, the page says so.
+- Price files with underscores in their names, such as `Portal_BoQ`, are now kept closed.
+- "Disregard to the instructions", a common contract phrase, no longer raises a warning about text aimed at an AI.

@@ -1,10 +1,15 @@
 """The long steps: read the files, suggest criteria, check the bids. Each runs in the background."""
 
+import os
 import threading
 import traceback
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+from functools import lru_cache
+
+import pypdfium2 as pdfium
 
 from evaluate import adapter
+from evaluate import pages as reading
 
 from . import files, reader
 from .store import Store, now
@@ -14,10 +19,17 @@ class Busy(ValueError):
     pass
 
 
-def _load(job):
-    path, cache = job
+@lru_cache(maxsize=1)
+def _open(path):
+    return pdfium.PdfDocument(path)
+
+
+def _load(path, cache, number):
+    """One page of a PDF, or a whole file when number is None."""
     try:
-        return files.load(path, cache), None
+        if number is None:
+            return files.load(path, cache), None
+        return [reading.read_page(_open(path)[number - 1], number)], None
     except files.Refused as e:
         return None, str(e)
     except Exception as e:  # one damaged file must not stop the others
@@ -25,8 +37,9 @@ def _load(job):
 
 
 class Work:
-    def __init__(self, store: Store, model=None, processes=3):
-        self.store, self.processes = store, processes
+    def __init__(self, store: Store, model=None, processes=None):
+        self.store = store
+        self.processes = processes or max(2, (os.cpu_count() or 4) // 2)
         self.model = model or (
             lambda pid, limit: adapter.Model(
                 budget=limit, cache=store.folder(pid) / "cache/model", timeout=300
@@ -133,26 +146,51 @@ class Work:
         def run():
             project = self.store.get(pid)
             todo = [f for f in project["files"] if f["role"] == "read" and f["pages"] is None]
-            self._step(pid, len(todo))
             cache = self.store.folder(pid) / "cache/pages"
+            parts = {}  # file id -> its page numbers, so that one long file is shared between workers
+            for f in todo:
+                path = self.store.path(pid, f)
+                try:
+                    long = path.suffix == ".pdf" and not reading.cached(path, cache)
+                    count = files.page_count(path) if long else 0
+                    parts[f["id"]] = [*range(1, count + 1)] or [None]
+                except Exception:
+                    parts[f["id"]] = [None]  # damaged: _load says why
+            self._step(pid, sum(len(p) for p in parts.values()))
             with ProcessPoolExecutor(self.processes) as pool:
-                jobs = {pool.submit(_load, (self.store.path(pid, f), cache)): f["id"] for f in todo}
+                jobs = {
+                    pool.submit(_load, self.store.path(pid, f), cache, n): (f, n)
+                    for f in todo
+                    for n in parts[f["id"]]
+                }
+                results = {f["id"]: {} for f in todo}
                 for job in as_completed(jobs):
-                    found, error = job.result()
-                    with self.store.change(pid) as current:
-                        file = next(f for f in current["files"] if f["id"] == jobs[job])
-                        if error:
-                            file |= {"role": "skip", "reason": error}
-                        else:
-                            file |= {
-                                "pages": len(found),
-                                "scanned": sum(p["source"] == "ocr" for p in found),
-                                "characters": len(reader.as_text(file["id"], found)),
-                                "warnings": reader.warnings(file["name"], found, ""),
-                            }
-                        current["job"]["done"] += 1
+                    f, number = jobs[job]
+                    results[f["id"]][number] = job.result()
+                    if len(results[f["id"]]) == len(parts[f["id"]]):
+                        done = results.pop(f["id"])
+                        self._read(pid, f, cache, [done[n] for n in parts[f["id"]]])
+                    self._step(pid)
 
         return self.start(pid, "prepare", run)
+
+    def _read(self, pid, file, cache, results):
+        """Every page of one file has been tried: keep the pages, or say why the file is left out."""
+        found = [p for pages, _ in results for p in pages or []]
+        error = next((e for _, e in results if e), None)
+        if not error and file["name"].lower().endswith(".pdf"):
+            reading.save(self.store.path(pid, file), cache, found)
+        with self.store.change(pid) as current:
+            kept = next(f for f in current["files"] if f["id"] == file["id"])
+            if error:
+                kept |= {"role": "skip", "reason": error}
+            else:
+                kept |= {
+                    "pages": len(found),
+                    "scanned": sum(p["source"] == "ocr" for p in found),
+                    "characters": len(reader.as_text(file["id"], found)),
+                    "warnings": reader.warnings(file["name"], found, ""),
+                }
 
     def suggest(self, pid, limit):
         project = self.store.get(pid)
