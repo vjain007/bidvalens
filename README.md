@@ -46,7 +46,11 @@ Press **Continue with single sign-on** and choose a person. No password is asked
 | Committee chair | Approve the report, open prices, decide on low prices |
 | Auditor | Read all the sample tender screens, change nothing |
 
-### 2. Try the energy audit first (6 bids)
+### 2. Try the valve tender first (36 bids)
+
+The lowest price wins, with legal preferences for small firms and local suppliers. Look out for B19, which hides a message telling the AI to pass it. The guide leads you through two checks, then **Fill in the other checks for me** adds sample decisions so you can go on. Uploaded tenders have no such button.
+
+### 3. Then the energy audit (6 bids)
 
 Quality counts for 70% and price for 30%.
 
@@ -55,10 +59,6 @@ Quality counts for 70% and price for 30%.
 3. Confirm the quality marks. B03 is below the minimum, so its price stays sealed.
 4. Sign in as the **chair** when the guide asks. Approve the report and open the prices.
 5. Decide whether to accept B02's unusually low price. Your answer changes who wins.
-
-### 3. Then the valve tender (36 bids)
-
-The lowest price wins, with legal preferences for small firms and local suppliers. Look out for B19, which hides a message telling the AI to pass it. The guide leads you through two checks, then **Fill in the other checks for me** adds sample decisions so you can go on. Uploaded tenders have no such button.
 
 ### 4. Test your own tender
 
