@@ -12,7 +12,7 @@ from stand_in import StandIn, bids_zip
 
 from evaluate import adapter
 from evaluate import pages as reading
-from upload import files, reader, server
+from upload import files, prices, reader, server
 from upload.mail import Mail
 from upload.store import REPO, Store
 from upload.work import Work
@@ -226,6 +226,49 @@ def test_sentence_headings_and_repeated_sentences_are_told_apart():
     assert [c["section"] for c in found] == ["1.1.1", "1.2.1"]
 
 
+def found_as(text, gap="", absent="", result="gap", source="ocr"):
+    page = {**words(text), "source": source}
+    finding = {
+        "result": result,
+        "answer": "",
+        "gap": gap,
+        "not_in_files": absent,
+        "evidence": [{"file": "F001", "page": 1, "quote": text}],
+    }
+    other = words("Company tax number 23AABCV2044M1Z8 on the letterhead")
+    return reader.verify(finding, {"F001": [page], "F002": [other]})
+
+
+def test_a_code_that_a_scan_may_have_misread_goes_to_a_person():
+    differs = "The number does not match the one elsewhere"
+    assert found_as("GST number 23AABCV2044M128 active", differs)["status"] == "CHECK"
+    assert found_as("GST number 23AABCV2044M128 active", differs, source="text")["status"] == "GAP"
+    assert found_as("GST number 27AACKK3099R1Z1 active", differs)["status"] == "GAP"
+    # A gap about something else stays a gap
+    assert found_as("GST number 23AABCV2044M128 active", "The page is unsigned")["status"] == "GAP"
+
+
+@pytest.mark.parametrize("result", ["answered", "gap"])
+def test_a_document_that_is_only_mentioned_goes_to_a_person(result):
+    found = found_as("Signed certificate uploaded before the due date", "", "certificate", result)
+    assert found["status"] == "CHECK" and "certificate" in found["why"]
+
+
+def test_two_price_totals_that_differ_are_flagged():
+    def totals(*rows):
+        page = words("\n".join(rows))
+        for w in page["words"]:
+            w["gap"] = w["t"].startswith("@")
+            w["t"] = w["t"].lstrip("@")
+        return prices.compare([page])
+
+    parts = ("Sub-Total A @89.00", "Sub-Total B @24.00", "CONSOLIDATED PRICE (A + B) @113.00")
+    assert totals(*parts, "Total Base Price @INR 113.00 Crore @INR 0.00 Crore")["agree"] is True
+    assert totals(*parts, "Total Base Price @INR 89.00 Crore")["agree"] is False
+    assert totals("Grand total @1,13,00,00,000", "Total price @113 crore")["agree"] is True
+    assert totals(*parts)["agree"] is None
+
+
 def test_a_faint_page_goes_to_a_person():
     finding = {
         "result": "answered",
@@ -325,14 +368,30 @@ def test_server_decisions_and_sealed_prices(run):
         assert ask("GET", "/..%2f..%2f.env")[0] in (403, 404)
         assert ask("GET", "/api/projects/..%2f..")[0] == 404
 
-        # Changing the AI's result needs a reason; points stay within their part
-        change = {"type": "finding", "bidder": "Birch Works", "criterion": "R02", "status": "GAP"}
-        assert ask("POST", f"{base}/decide", change)[0] == 400
-        assert ask("POST", f"{base}/decide", {**change, "reason": "No figure"})[0] == 200
-        points = {"type": "points", "bidder": "Alder Works", "group": 1}
-        assert ask("POST", f"{base}/decide", {**points, "points": 61})[0] == 400
+        def decide(kind, by="officer", **body):
+            return ask("POST", f"{base}/decide", {"type": kind, "by": by, **body})[0]
 
-        # Every price is sealed until the end, and a rejected bidder's price for good
+        # Changing the AI's result needs a reason; points stay within their part; roles are kept apart
+        change = {"bidder": "Birch Works", "criterion": "R02", "status": "GAP"}
+        assert decide("finding", **change) == 400
+        assert decide("finding", by="chair", **change, reason="No figure") == 400
+        assert decide("finding", **change, reason="No figure") == 200
+        points = {"bidder": "Alder Works", "group": 1}
+        assert decide("points", **points, points=61) == 400
+
+        # Clear results can be accepted together; the rest one by one
+        findings = work.store.get(pid)["findings"]
+        cells = [(b, c, f["status"]) for b, fs in findings.items() for c, f in fs.items()]
+        clear = [{"bidder": b, "criterion": c} for b, c, s in cells if s == "FOUND"]
+        assert decide("accept", items=[{"bidder": "Birch Works", "criterion": "R02"}]) == 400
+        assert decide("accept", items=clear) == 200
+        letter = {"bidder": "Birch Works", "items": ["R02"], "letter": "Please send it"}
+        assert decide("reply", bidder="Birch Works", text="Early") == 400  # nothing was asked
+        assert decide("letter", **letter) == 200
+        assert decide("reply", bidder="Birch Works", text="Here it is") == 200
+        assert work.store.get(pid)["findings"] == findings  # a reply changes no finding
+
+        # Every price is sealed until the chair opens it, and a rejected bidder's price for good
         project = work.store.get(pid)
         price = {f["bidder"]: f["id"] for f in project["files"] if f["role"] == "price"}
         opened = {b: f"{base}/files/{i}" for b, i in price.items()}
@@ -340,18 +399,38 @@ def test_server_decisions_and_sealed_prices(run):
         assert ask("POST", opened["Alder Works"], {"role": "read"})[0] == 400  # no relabelling
         for bidder, given in (("Alder Works", (55, 35)), ("Birch Works", (30, 5))):
             for group, value in enumerate(given, 1):
-                body = {"type": "points", "bidder": bidder, "group": group, "points": value}
-                assert ask("POST", f"{base}/decide", body)[0] == 200
-        done = {"type": "technical_done", "results": {"Alder Works": {"qualifies": True}}}
-        assert ask("POST", f"{base}/decide", done)[0] == 400  # no reason for the other bidder
-        done["results"]["Birch Works"] = {"qualifies": True}
-        assert ask("POST", f"{base}/decide", done)[0] == 400  # below the points needed
-        done["results"]["Birch Works"] = {"qualifies": False, "reason": "35 points; 80 needed"}
-        assert ask("POST", f"{base}/decide", done)[0] == 200
+                assert decide("points", bidder=bidder, group=group, points=value) == 200
+        results = {
+            "Alder Works": {"qualifies": True},
+            "Birch Works": {"qualifies": False, "reason": "35 points; 80 needed"},
+        }
+        assert decide("submit", results=results) == 400  # some results are still undecided
+        for b, c, s in cells:
+            if s != "FOUND" and (b, c) != ("Birch Works", "R02"):
+                assert (
+                    decide("finding", bidder=b, criterion=c, status="NOT_FOUND", reason="Read")
+                    == 200
+                )
+        assert decide("submit", results={"Alder Works": {"qualifies": True}}) == 400  # no reason
+        both = {**results, "Birch Works": {"qualifies": True}}
+        assert decide("submit", results=both) == 400  # below the points needed
+        assert decide("approve", by="chair") == 400  # nothing was sent
+        assert decide("submit", results=results) == 200
+        assert decide("points", **points, points=1) == 400  # the chair has it
+        assert decide("return", by="chair", reason="Look at R02 again") == 200
+        assert decide("points", **points, points=55) == 200
+        assert decide("submit", results=results) == 200
+        assert decide("open_prices", by="chair") == 400
+        assert decide("approve") == 400  # the officer cannot approve
+        assert decide("approve", by="chair") == 200
+        assert ask("GET", f"{opened['Alder Works']}/original")[0] == 403  # approved, not opened
+        assert ask("GET", f"{base}/prices")[0] == 400
+        assert decide("open_prices", by="chair") == 200
         assert ask("GET", f"{opened['Alder Works']}/original")[1].startswith(b"%PDF")
+        assert list(json.loads(ask("GET", f"{base}/prices")[1])) == [price["Alder Works"]]
         for form in ("original", "text"):
             assert ask("GET", f"{opened['Birch Works']}/{form}")[0] == 403
-        assert ask("POST", f"{base}/decide", {**points, "points": 1})[0] == 400
+        assert decide("points", **points, points=1) == 400
 
         # Deleting removes everything from the disk
         assert ask("DELETE", base)[0] == 200

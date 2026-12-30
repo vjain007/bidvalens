@@ -42,7 +42,9 @@ class Store:
 
     def get(self, pid: str) -> dict:
         with self.lock:
-            return json.loads((self.folder(pid) / "project.json").read_text(encoding="utf-8"))
+            project = json.loads((self.folder(pid) / "project.json").read_text(encoding="utf-8"))
+        # Tenders saved before the chair's approval was added
+        return {"submitted": None, "opened": project["technical_done"], **project}
 
     def change(self, pid: str):
         return _Change(self, pid)
@@ -68,6 +70,8 @@ class Store:
             "findings": {},
             "technical_done": False,
             "qualified": [],
+            "submitted": None,
+            "opened": False,
             "log": [],
             "job": None,
             "spent": 0.0,

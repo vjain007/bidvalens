@@ -23,7 +23,8 @@ SCORING = (
     + "Report how bids will be judged. `scheme` is points if marks or weights are given, otherwise pass_fail. "
     "`threshold` is the minimum technical score needed, or null. `groups` are the scored parts with their "
     "maximum points, in the tender's order; empty for pass_fail. `number` is the tender's reference number and "
-    "`title` its subject. Copy numbers exactly as printed; never invent a value."
+    "`title` its subject. `due` is the date and time by which bids must arrive, as printed, or empty if not given. "
+    "Copy numbers exactly as printed; never invent a value."
 )
 CRITERIA = (
     "You read part of a public tender (also called an RFP) and list what each bidder must provide, state, prove or "
@@ -63,7 +64,11 @@ FINDINGS = (
     "For a blank space, quote the question. "
     "`file` and `page` are as given to you.\n"
     "- Check the other files, such as attachments, before saying something is missing. A document that belongs to a "
-    "different tender number is not an answer to this tender: say so in `gap`."
+    "different tender number is not an answer to this tender: say so in `gap`.\n"
+    "- `not_in_files`: a document the requirement asks for that the papers only mention, for example as attached, "
+    "enclosed or uploaded, while the document itself is not among the files. Name it in at most 12 words. Leave it "
+    "empty if the document itself is there, or if nothing mentions it. A statement in one document that another "
+    "document exists is not that other document."
 )
 
 
@@ -84,6 +89,7 @@ TEXT, WHOLE = {"type": "string"}, {"type": "integer"}
 SCORING_SCHEMA = _object(
     title=TEXT,
     number=TEXT,
+    due=TEXT,
     scheme={"type": "string", "enum": ["points", "pass_fail"]},
     threshold={"type": ["number", "null"]},
     groups=_list(_object(title=TEXT, points={"type": "number"})),
@@ -108,6 +114,7 @@ FINDINGS_SCHEMA = _object(
             result={"type": "string", "enum": ["answered", "gap", "not_answered", "unclear"]},
             answer=TEXT,
             gap=TEXT,
+            not_in_files=TEXT,
             evidence=_list(_object(file=TEXT, page=WHOLE, quote=TEXT)),
         )
     )
@@ -280,9 +287,10 @@ def questions(criteria):
     return [criteria[i : i + BATCH] for i in range(0, len(criteria), BATCH)]
 
 
-def ask_findings(model, part: str, batch: list[dict], number: str) -> list[dict]:
+def ask_findings(model, part: str, batch: list[dict], number: str, due: str = "") -> list[dict]:
     wanted = [{k: c[k] for k in ("id", "section", "title", "requirement", "kind")} for c in batch]
-    body = f"{part}\nThis tender's number: {number or 'not given'}\nRequirements:\n{json.dumps(wanted, ensure_ascii=False)}"
+    facts = f"This tender's number: {number or 'not given'}\nBids were due: {due or 'not given'}"
+    body = f"{part}\n{facts}\nRequirements:\n{json.dumps(wanted, ensure_ascii=False)}"
     return model.ask(FINDINGS, body, FINDINGS_SCHEMA)["findings"]
 
 
@@ -300,6 +308,49 @@ def combine(batch, replies: list[list[dict]]) -> dict[str, dict]:
             else {"id": c["id"], "result": "unclear", "answer": "", "gap": "", "evidence": []}
         )
     return out
+
+
+LOOKALIKE = str.maketrans("OQDILZSBG", "000112586")
+CODE = re.compile(r"\b(?=[A-Z0-9]*[A-Z])(?=[A-Z0-9]*\d)[A-Z0-9]{8,}\b")
+
+
+def _same_code(a: str, b: str) -> bool:
+    """True if two codes differ only by letters and digits that look alike, or by one extra or wrong character."""
+    a, b = a.translate(LOOKALIKE), b.translate(LOOKALIKE)
+    if a == b:
+        return True
+    if abs(len(a) - len(b)) > 1:
+        return False
+    start = 0
+    while start < min(len(a), len(b)) and a[start] == b[start]:
+        start += 1
+    end = 0
+    while end < min(len(a), len(b)) - start and a[-1 - end] == b[-1 - end]:
+        end += 1
+    return max(len(a), len(b)) - start - end <= 1
+
+
+def misread(finding: dict, evidence: list[dict], documents: dict[str, list[dict]]) -> str:
+    """A code quoted from a scan that nearly matches another in the bid, when the gap is about that difference.
+
+    One wrongly read character looks the same as a real mismatch, so a person has to look at the page.
+    """
+    named = set(CODE.findall(finding["gap"]))
+    about = named or re.search(r"match|mismatch|inconsisten|differ", finding["gap"], re.I)
+    if not about:
+        return ""
+    known = {
+        (c, p["source"]) for d in documents.values() for p in d for c in CODE.findall(pages.text(p))
+    }
+    for e in evidence:
+        page = next(p for p in documents[e["file"]] if p["page"] == e["page"])
+        for code in CODE.findall(e["quote"]):
+            for other, source in known:
+                scanned = "ocr" in (page["source"], source)
+                relevant = not named or named & {code, other}
+                if other != code and scanned and relevant and _same_code(code, other):
+                    return f"{code} and {other} differ by a character that a scan can confuse. Compare the pages"
+    return ""
 
 
 def verify(finding: dict, documents: dict[str, list[dict]]) -> dict:
@@ -330,6 +381,11 @@ def verify(finding: dict, documents: dict[str, list[dict]]) -> dict:
         status, why = "CHECK", "The page is hard to read"
     elif status == "CHECK":
         why = "The AI could not tell"
+    absent = finding.get("not_in_files", "").strip()
+    if absent and status in ("FOUND", "GAP", "CHECK"):
+        status, why = "CHECK", f"Mentioned, but not among the files: {absent}"
+    elif status == "GAP" and (doubt := misread(finding, evidence, documents)):
+        status, why = "CHECK", doubt
     return {
         "status": status,
         "answer": finding["answer"].strip(),

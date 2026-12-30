@@ -29,6 +29,7 @@ class StandIn:
             return {
                 "title": "Test services",
                 "number": "250000009999",
+                "due": "1 March 2026, 3 pm",
                 "scheme": "points",
                 "threshold": 80,
                 "groups": [{"title": "Company", "points": 60}, {"title": "Plan", "points": 40}],

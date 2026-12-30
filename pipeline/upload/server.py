@@ -176,6 +176,8 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                     return self._reply(200, {"id": store.create(name)["id"]})
                 case ("GET", "projects", pid):
                     return self._reply(200, self._view(pid))
+                case ("GET", "projects", pid, "prices"):
+                    return self._reply(200, work.prices(pid))
                 case ("DELETE", "projects", pid):
                     store.delete(pid)
                     return self._reply(200, {})
@@ -212,7 +214,9 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
             file = next((f for f in project["files"] if f["id"] == fid), None)
             if file is None or not re.fullmatch(r"F\d{3,}", fid):
                 raise KeyError
-            if file["role"] == "price" and file["bidder"] not in project["qualified"]:
+            if file["role"] == "price" and not (
+                project["opened"] and file["bidder"] in project["qualified"]
+            ):
                 return self._refuse(
                     HTTPStatus.FORBIDDEN, "Prices open only for bidders who qualify"
                 )

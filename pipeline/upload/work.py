@@ -11,7 +11,7 @@ import pypdfium2 as pdfium
 from evaluate import adapter
 from evaluate import pages as reading
 
-from . import files, reader
+from . import files, prices, reader
 from .store import Store, now
 
 
@@ -196,8 +196,7 @@ class Work:
         project = self.store.get(pid)
         if not any(f["role"] == "read" and f["pages"] for f in project["files"]):
             raise ValueError("Read the files first")
-        if project["technical_done"]:
-            raise ValueError("The technical check is finished, so nothing can change")
+        _unsent(project)
 
         def run():
             model = self.model(pid, limit)
@@ -225,8 +224,7 @@ class Work:
                         "tender_source": source,
                         "confirmed": False,
                         "findings": {},
-                        "technical_done": False,
-                        "qualified": [],
+                        "submitted": None,
                     }
                     for f in current["files"]:
                         f["warnings"] = found.get(f["id"], f["warnings"])
@@ -240,18 +238,17 @@ class Work:
         project = self.store.get(pid)
         if not project["confirmed"]:
             raise ValueError("Confirm the criteria first")
-        if project["technical_done"]:
-            raise ValueError("The technical check is finished, so nothing can change")
+        _unsent(project)
         criteria = [c for c in project["criteria"] if c["include"]]
         batches = reader.questions(criteria)
-        number = project["scoring"]["number"]
+        number, due = project["scoring"]["number"], project["scoring"].get("due", "")
 
         def one(model, bidder):
             documents = {f["id"]: self.pages(pid, f) for f in self.readable(project, bidder)}
             parts = reader.bid_parts(list(documents.items()))
 
             def ask(batch):
-                replies = [reader.ask_findings(model, p, batch, number) for p in parts]
+                replies = [reader.ask_findings(model, p, batch, number, due) for p in parts]
                 found = reader.combine(batch, replies)
                 result = {k: reader.verify(f, documents) for k, f in found.items()}
                 with self.store.change(pid) as current:
@@ -287,8 +284,7 @@ class Work:
     def edit_criteria(self, pid, criteria, scoring, confirm):
         with self.store.change(pid) as project:
             _idle(project)
-            if project["technical_done"]:
-                raise ValueError("The technical check is finished, so nothing can change")
+            _unsent(project)
             old = {c["id"]: c for c in project["criteria"]}
             fresh = []
             groups = [
@@ -334,60 +330,135 @@ class Work:
             if confirm and not any(c["include"] for c in fresh):
                 raise ValueError("Keep at least one criterion")
             threshold = scoring.get("threshold")
-            changed = fresh != project["criteria"]
+            before = (project["criteria"], project["scoring"].get("due", ""))
             project["criteria"] = fresh
             project["scoring"] |= {
                 "scheme": "points" if groups else "pass_fail",
                 "threshold": float(threshold) if threshold is not None else None,
+                "due": str(scoring.get("due", project["scoring"].get("due", ""))).strip()[:120],
                 "groups": groups,
             }
             project["confirmed"] = bool(confirm)
-            if changed:
-                project |= {"findings": {}, "technical_done": False, "qualified": []}
+            if before != (project["criteria"], project["scoring"]["due"]):
+                project |= {"findings": {}, "submitted": None}
             if confirm:
-                self.note(project, "criteria_confirmed", count=sum(c["include"] for c in fresh))
+                self.note(
+                    project,
+                    "criteria_confirmed",
+                    by="officer",
+                    count=sum(c["include"] for c in fresh),
+                )
 
     def decide(self, pid, action):
         with self.store.change(pid) as project:
             _idle(project)
             kind = action.get("type")
-            if project["technical_done"]:
-                raise ValueError("The technical check is finished, so nothing can change")
-            if kind == "finding":
-                found = project["findings"].get(action["bidder"], {}).get(action["criterion"])
-                if found is None:
-                    raise ValueError("There is no finding to decide")
-                if action["status"] not in ("FOUND", "GAP", "NOT_FOUND"):
-                    raise ValueError("Choose a result")
-                reason = str(action.get("reason") or "").strip()[:500]
-                if action["status"] != found["status"] and not reason:
-                    raise ValueError("Give a reason when you change the AI's result")
-                self.note(
-                    project,
-                    "finding",
-                    bidder=action["bidder"],
-                    criterion=action["criterion"],
-                    suggested=found["status"],
-                    status=action["status"],
-                    reason=reason,
-                )
-            elif kind == "points":
-                groups = project["scoring"]["groups"]
-                group, value = int(action["group"]), float(action["points"])
-                if action["bidder"] not in self.bidders(project) or not 1 <= group <= len(groups):
-                    raise ValueError("Unknown bidder or part")
-                if not 0 <= value <= groups[group - 1]["points"]:
-                    raise ValueError(f"Points must be from 0 to {groups[group - 1]['points']:g}")
-                self.note(project, "points", bidder=action["bidder"], group=group, points=value)
-            elif kind == "technical_done":
-                if not project["findings"]:
-                    raise ValueError("Check the bids first")
-                self._qualify(project, action.get("results") or {})
-            else:
+            if kind not in ACTIONS:
                 raise ValueError("Unknown action")
+            role, run = ACTIONS[kind]
+            if action.get("by") != role:
+                who = {"officer": "evaluation officer", "chair": "committee chair"}[role]
+                raise ValueError(f"Only the {who} can do this")
+            if project["technical_done"] and kind != "open_prices":
+                raise ValueError("The technical check is finished, so nothing can change")
+            if role == "officer" and project["submitted"]:
+                raise ValueError(
+                    "The chair has the report. It can change only if the chair returns it"
+                )
+            run(self, project, action)
 
-    def _qualify(self, project, results):
-        """A person says who qualifies. Everyone else needs a reason, and their price stays closed."""
+    def _finding(self, project, action):
+        found = _found(project, action)
+        if action["status"] not in ("FOUND", "GAP", "NOT_FOUND"):
+            raise ValueError("Choose a result")
+        reason = str(action.get("reason") or "").strip()[:500]
+        if action["status"] != found["status"] and not reason:
+            raise ValueError("Give a reason when you change the AI's result")
+        self.note(
+            project,
+            "finding",
+            by="officer",
+            bidder=action["bidder"],
+            criterion=action["criterion"],
+            suggested=found["status"],
+            status=action["status"],
+            reason=reason,
+        )
+
+    def _accept(self, project, action):
+        """Agree with many clear results at once. Each one is still recorded by itself."""
+        items = action["items"]
+        if any(_found(project, x)["status"] != "FOUND" for x in items):
+            raise ValueError("Only clear results can be accepted together")
+        for x in items:
+            self.note(
+                project,
+                "finding",
+                by="officer",
+                bidder=x["bidder"],
+                criterion=x["criterion"],
+                suggested="FOUND",
+                status="FOUND",
+                reason="",
+                together=True,
+            )
+
+    def _points(self, project, action):
+        groups = project["scoring"]["groups"]
+        group, value = int(action["group"]), float(action["points"])
+        if action["bidder"] not in self.bidders(project) or not 1 <= group <= len(groups):
+            raise ValueError("Unknown bidder or part")
+        if not 0 <= value <= groups[group - 1]["points"]:
+            raise ValueError(f"Points must be from 0 to {groups[group - 1]['points']:g}")
+        self.note(
+            project, "points", by="officer", bidder=action["bidder"], group=group, points=value
+        )
+
+    def _letter(self, project, action):
+        items, letter = action["items"], str(action["letter"]).strip()[:20000]
+        for c in items:
+            _found(project, {"bidder": action["bidder"], "criterion": c})
+        if not items or not letter:
+            raise ValueError("Choose at least one gap and write the letter")
+        email = action.get("email")
+        self.note(
+            project,
+            "letter",
+            by="officer",
+            bidder=action["bidder"],
+            items=items,
+            letter=letter,
+            email={k: str(email[k])[:200] for k in ("to", "thread", "ref", "at")}
+            if email
+            else None,
+        )
+
+    def _reply(self, project, action):
+        """What the bidder answered. Its words are not evidence, so no finding changes by itself."""
+        bidder, text = action["bidder"], str(action.get("text") or "").strip()[:20000]
+        last = next(
+            (
+                e
+                for e in reversed(project["log"])
+                if e["type"] in ("letter", "reply") and e["bidder"] == bidder
+            ),
+            None,
+        )
+        if last is None or last["type"] != "letter":
+            raise ValueError("No letter to this bidder is waiting for a reply")
+        names = [str(n)[:200] for n in (action.get("files") or [])][:20]
+        self.note(project, "reply", by="officer", bidder=bidder, text=text, files=names)
+
+    def _submit(self, project, action):
+        """The officer's recommendation. Everyone who does not qualify needs a reason."""
+        if not project["findings"]:
+            raise ValueError("Check the bids first")
+        results = action.get("results") or {}
+        decided = decisions(project)
+        used = [c["id"] for c in project["criteria"] if c["include"]]
+        left = sum((b, c) not in decided for b in project["findings"] for c in used)
+        if left:
+            raise ValueError(f"Decide every result first. {left} are left")
         scoring, qualified, reasons = project["scoring"], [], {}
         for bidder in project["findings"]:
             result = results.get(bidder) or {}
@@ -399,11 +470,44 @@ class Work:
                     raise ValueError(f"{bidder} is below the points needed")
                 qualified.append(bidder)
             else:
-                reasons[bidder] = str(result.get("reason") or "").strip()[:500]
+                reasons[bidder] = str(result.get("reason") or "").strip()[:1000]
                 if not reasons[bidder]:
                     raise ValueError(f"Give a reason why {bidder} does not qualify")
-        project["technical_done"], project["qualified"] = True, qualified
-        self.note(project, "technical_done", qualified=qualified, reasons=reasons)
+        project["submitted"] = {"qualified": qualified, "reasons": reasons}
+        self.note(project, "submitted", by="officer", **project["submitted"])
+
+    def _return(self, project, action):
+        reason = str(action.get("reason") or "").strip()[:500]
+        if not project["submitted"] or not reason:
+            raise ValueError("Say what the officer should look at again")
+        project["submitted"] = None
+        self.note(project, "returned", by="chair", reason=reason)
+
+    def _approve(self, project, action):
+        if not project["submitted"]:
+            raise ValueError("The officer has not sent the report yet")
+        project["technical_done"], project["qualified"] = True, project["submitted"]["qualified"]
+        self.note(project, "technical_done", by="chair", **project["submitted"])
+
+    def _open(self, project, action):
+        if not project["technical_done"] or project["opened"]:
+            raise ValueError("Approve the technical report first, then open the prices once")
+        project["opened"] = True
+        self.note(project, "prices_opened", by="chair", bidders=project["qualified"])
+
+    def prices(self, pid) -> dict:
+        """The totals in each opened price file. Read on this computer and never sent to the AI."""
+        project = self.store.get(pid)
+        if not project["opened"]:
+            raise ValueError("The prices are still closed")
+        out = {}
+        for f in project["files"]:
+            if f["role"] == "price" and f["bidder"] in project["qualified"]:
+                try:
+                    out[f["id"]] = prices.compare(self.pages(pid, f))
+                except Exception:
+                    out[f["id"]] = {"totals": [], "agree": None}
+        return out
 
     def set_role(self, pid, fid, role):
         with self.store.change(pid) as project:
@@ -421,6 +525,37 @@ class Work:
             file |= {"role": role, "reason": "" if role == "read" else "Your choice"}
 
 
+ACTIONS = {
+    "finding": ("officer", Work._finding),
+    "accept": ("officer", Work._accept),
+    "points": ("officer", Work._points),
+    "letter": ("officer", Work._letter),
+    "reply": ("officer", Work._reply),
+    "submit": ("officer", Work._submit),
+    "return": ("chair", Work._return),
+    "approve": ("chair", Work._approve),
+    "open_prices": ("chair", Work._open),
+}
+
+
+def _found(project, item) -> dict:
+    found = project["findings"].get(item["bidder"], {}).get(item["criterion"])
+    if found is None:
+        raise ValueError("There is no finding to decide")
+    return found
+
+
+def decisions(project) -> set:
+    """What a person has decided. Confirming the criteria starts afresh."""
+    out = set()
+    for entry in project["log"]:
+        if entry["type"] == "criteria_confirmed":
+            out = set()
+        elif entry["type"] == "finding":
+            out.add((entry["bidder"], entry["criterion"]))
+    return out
+
+
 def points_total(project, bidder) -> float | None:
     """The person's points added up, or None while any part has none. Confirming criteria starts afresh."""
     given = {}
@@ -431,6 +566,11 @@ def points_total(project, bidder) -> float | None:
             given[entry["group"]] = entry["points"]
     groups = project["scoring"]["groups"]
     return round(sum(given.values()), 2) if groups and len(given) == len(groups) else None
+
+
+def _unsent(project):
+    if project["technical_done"] or project["submitted"]:
+        raise ValueError("The report has gone to the chair, so nothing can change")
 
 
 def _idle(project):
