@@ -227,6 +227,7 @@ As someone who has never seen a tender, I want each screen to tell me where I am
 3. **Then** new terms are explained on the screen that uses them.
 4. **When** I complete a step, **then** the guidance moves on by itself.
 5. **When** I finish a tender, **then** I am offered its record and the other tender.
+6. **Then** clear results are accepted in one step, and every gap, flaw or doubt is brought to a person one by one.
 
 ### US-33 Sign-in and roles
 As a member of the committee, I want to sign in as myself so I can only see and do what my role allows.

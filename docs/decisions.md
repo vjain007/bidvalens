@@ -51,3 +51,4 @@
 | D47 | 2026-12-30 | The chair does not see the bid intake, clarification or upload screens | Separates checking from approving. `[ASSUMPTION]` Real buyers set their own roles |
 | D48 | 2026-12-30 | A bid may be rejected for hidden text aimed at the AI, only after the bidder is asked | S1 3.2.4 allows rejection; S5 Rule 175(2) requires a hearing |
 | D49 | 2026-12-30 | One program serves the demo and uploads, at port 4173. `start-upload.cmd` is removed | Uploads must work from the main screen |
+| D50 | 2026-12-30 | The guide no longer offers to do all the checking. The presenter's shortcut stays in Demo controls | It also decided the gaps, which a person must do |

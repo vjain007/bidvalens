@@ -152,7 +152,9 @@ test("US-32: the guide explains every screen and can do the checking", async ({ 
   await press(page, "Show me where");
   await expect(page.getByRole("button", { name: "Confirm all criteria" })).toHaveClass(/guide-flash/);
   await press(page, "Confirm all criteria");
-  await press(page, "Do the checking for me");
+  await expect(page.getByText("52 checks need your own decision")).toBeVisible();
+  await press(page, "Demo controls");
+  await press(page, "Complete the technical review");
   await expect(now(page)).toHaveText("Approve the technical report");
   await page
     .getByRole("group", { name: "Choose a tender" })

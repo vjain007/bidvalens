@@ -154,7 +154,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
       <main id="main" className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-5">
-        <Suspense>{!own && <Guide onFinishForMe={skip} busy={busy} />}</Suspense>
+        <Suspense>{!own && <Guide />}</Suspense>
         {mayOpen(role, path) ? (
           children
         ) : (
@@ -190,8 +190,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </button>
             <p className="mt-1 text-xs text-muted">
               {role !== "officer" && "Sign in as the evaluation officer to use this. "}
-              Starts this tender over, then fills in a careful officer&apos;s decisions, so you can go straight to
-              approval and prices.
+              Starts this tender over, then fills in every decision, including the gaps a person should judge, so you
+              can go straight to approval and prices.
             </p>
           </div>
           <div>

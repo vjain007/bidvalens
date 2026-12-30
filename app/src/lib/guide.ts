@@ -68,7 +68,13 @@ export function advise(
   const at = position(b, s, s.opened?.every((bid) => bid in prices) ? low : undefined);
   const title = stepsOf(b)[at].title;
   if (at === 0) return { at, now: confirm(b) };
-  if (at === 1) return { at, now: check(b, s, finding) };
+  if (at === 1) {
+    const now = check(b, s, finding);
+    const total = b.bids.length * b.tender.criteria.length;
+    const left = total - Object.keys(s.decisions).length - easyItems(b, s, finding).length;
+    const need = left ? ` ${left} ${left === 1 ? "check needs" : "checks need"} your own decision.` : "";
+    return { at, now: { ...now, text: now.text + need } };
+  }
   if (title === "Give quality marks") return { at, now: marks(b) };
   if (title === "Approve the report") return { at, now: approve(b, s) };
   if (title === "Open prices") return { at, now: open(b, s) };
@@ -96,7 +102,7 @@ function check(b: Bundle, s: State, finding: (bid: Bid, criterion: CriterionId) 
     return {
       title: `Accept the ${easy.length} clear results together`,
       text: `Press the button that starts “Accept ${easy.length} high-confidence”. Click any cell first if you want to see its evidence.`,
-      why: "These documents were easy to read and clearly meet the rule. Accepting them together leaves your time for the difficult ones.",
+      why: "The AI found no gap in these and was very sure. You accept them in one step, and spend your time where something is missing, wrong or unclear.",
       href: "/matrix/",
       role: officer,
       target: "bulk",
