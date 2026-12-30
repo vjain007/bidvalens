@@ -48,8 +48,8 @@ export default function Savings() {
 
   return (
     <Page
-      title="Savings by tender"
-      intro="The officer time saved on each tender, in rupees. The cost of BidVaLens is not included."
+      title="Time and effort saved"
+      intro="An estimate of the officer time saved on each tender, and what that time is worth. The cost of BidVaLens is not included."
     >
       {wrong.length > 0 ? (
         <p role="alert" className="card p-5 font-semibold text-fails">
@@ -58,13 +58,12 @@ export default function Savings() {
       ) : (
         <>
           <section className="card p-5" aria-label="Total">
-            <p className="text-muted">Estimated saving so far</p>
+            <p className="text-muted">Estimated officer time saved so far</p>
             <p className="text-3xl font-bold" data-testid="total">
-              {money(sum.rupees)}
+              {one(sum.hours)} hours
             </p>
             <p className="mt-1">
-              {one(sum.hours)} officer hours across {count(checked.length)}{" "}
-              {checked.length === 1 ? "tender" : "tenders"}
+              Worth {money(sum.rupees)}, across {count(checked.length)} {checked.length === 1 ? "tender" : "tenders"}
             </p>
           </section>
           <section className="card overflow-x-auto" aria-label="Each tender">
@@ -78,7 +77,8 @@ export default function Savings() {
                   <th className="text-right!">Need a person</th>
                   <th className="text-right!">Hours by hand</th>
                   <th className="text-right!">Hours with BidVaLens</th>
-                  <th className="text-right!">Saved</th>
+                  <th className="text-right!">Hours saved</th>
+                  <th className="text-right!">Worth</th>
                 </tr>
               </thead>
               <tbody>
@@ -98,10 +98,11 @@ export default function Savings() {
                           <td className="text-right">{count(r.checks - r.clear)}</td>
                           <td className="text-right">{one(s.before)}</td>
                           <td className="text-right">{one(s.after)}</td>
-                          <td className="text-right font-bold">{money(s.rupees)}</td>
+                          <td className="text-right font-bold">{one(s.hours)}</td>
+                          <td className="text-right">{money(s.rupees)}</td>
                         </>
                       ) : (
-                        <td colSpan={6} className="text-right text-muted">
+                        <td colSpan={7} className="text-right text-muted">
                           Counted once the AI has checked its bids
                         </td>
                       )}

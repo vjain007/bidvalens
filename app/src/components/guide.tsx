@@ -86,7 +86,7 @@ export function Guide() {
                   Try the other tender: {other.bundle.tender.about.short}
                 </Link>
                 <Link className="btn" href="/benefits/">
-                  See the savings
+                  See the time saved
                 </Link>
               </>
             )}

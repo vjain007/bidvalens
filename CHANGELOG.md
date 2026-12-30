@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
-- Savings page: rupees of officer time saved on each sample and uploaded tender, with editable assumptions.
+- Time saved page: officer hours saved, and their worth in rupees, on each sample and uploaded tender, with editable assumptions.
 - README with setup and user steps, and `setup.cmd` for a new computer.
 - Energy audit tender (T2), decided on quality and price (QCBS), with tender fee, bid validity and low-price checks. One button switches tenders.
 - Clarification letters can be emailed for real, and the reply appears in the app (local only).

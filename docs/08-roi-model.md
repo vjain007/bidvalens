@@ -2,7 +2,7 @@
 
 ## Part 1: savings on each tender (shown in the app)
 
-The **Savings** page shows officer time saved on each tender, in rupees, **without the cost of the software**. A *check* is one rule applied to one bid. The number of checks, and how many the AI found clear, come from the tender itself. The other inputs are illustrative assumptions `[ASSUMPTION]`.
+The **Time saved** page shows officer hours saved on each tender, then their worth in rupees, **without the cost of the software**. A *check* is one rule applied to one bid. The number of checks, and how many the AI found clear, come from the tender itself. The other inputs are illustrative assumptions `[ASSUMPTION]`.
 
 | Input | Starting value |
 | --- | ---: |

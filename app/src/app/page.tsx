@@ -12,7 +12,10 @@ import { useStore } from "@/lib/store";
 const HOW = [
   ["The AI reads", "It finds the facts in each bid and marks where they are on the page."],
   ["The code calculates", "Every sum, limit and ranking is worked out by fixed rules, never by the AI."],
-  ["People decide", "Nobody is passed or rejected until a person says so, with a reason."],
+  [
+    "People decide",
+    "Nobody is passed or rejected until a named person says so. The log keeps every decision and its reason.",
+  ],
 ];
 
 export default function Tenders() {
@@ -108,11 +111,11 @@ export default function Tenders() {
       </div>
       <section className="card flex flex-wrap items-center justify-between gap-3 p-5">
         <div>
-          <h2 className="font-bold">How much time and money is saved?</h2>
-          <p className="text-muted">See the officer time saved on each tender, in rupees.</p>
+          <h2 className="font-bold">How much time does this save?</h2>
+          <p className="text-muted">See the officer hours saved on each tender, and what they are worth.</p>
         </div>
         <Link href="/benefits/" className="btn">
-          See the savings
+          See the time saved
         </Link>
       </section>
     </Page>

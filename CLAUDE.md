@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phases 1 to 4c are merged into local `main`. Phase 5 (Savings page, README, `setup.cmd`) is on `feat/roi-dashboard`, waiting at its gate.** Nothing is on GitHub. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phases 1 to 4c are merged into local `main`. Phase 5 (Time saved page, README, `setup.cmd`) is on `feat/roi-dashboard`, waiting at its gate.** Nothing is on GitHub. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 

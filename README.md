@@ -66,9 +66,9 @@ Open the **Your own tender** tab as the officer. Name the tender, then add its d
 
 **Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI.
 
-### 5. See the savings
+### 5. See the time saved
 
-The **Savings** tab shows the officer time saved on each tender, in rupees, and adds your own tenders once their bids are checked. It leaves out the cost of the software. The times and hourly cost are assumptions that you can change.
+**Time saved**, at the top right, shows the officer hours saved on each tender and what they are worth. It adds your own tenders once their bids are checked. It leaves out the cost of the software. The times and hourly cost are assumptions that you can change.
 
 ## Optional settings
 

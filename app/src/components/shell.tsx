@@ -24,19 +24,25 @@ export function Shell({ children }: { children: React.ReactNode }) {
     (href === "/matrix/" && path.startsWith("/review"));
 
   const own = path.startsWith("/upload");
+  /** Time saved covers every tender, so no single tender is open there. */
+  const across = path.startsWith("/benefits");
+  const inTender = !own && !across;
   const nav = own
     ? [
         { href: "/upload/", label: "Your tenders" },
         { href: "/", label: "Sample tenders" },
-        { href: "/benefits/", label: "Savings" },
       ]
-    : SCREENS.filter((s) => s.roles.includes(role) && (s.href !== "/marks/" || bundle.tender.award.method === "QCBS"));
+    : across
+      ? [{ href: "/", label: "Back to the tenders" }]
+      : SCREENS.filter(
+          (s) => s.roles.includes(role) && (s.href !== "/marks/" || bundle.tender.award.method === "QCBS"),
+        );
 
   /** Stay on the same screen where both tenders have it, without the bidder that was open. */
   function change(next: TenderId) {
-    if (next === id && !own) return;
+    if (next === id && inTender) return;
     choose(next);
-    if (own) return router.push("/setup/");
+    if (!inTender) return router.push("/setup/");
     const shared = !["/review", "/marks"].some((p) => path.startsWith(p));
     router.push(shared ? path : "/matrix/");
   }
@@ -83,9 +89,9 @@ export function Shell({ children }: { children: React.ReactNode }) {
             {tenders.map((t) => (
               <button
                 key={t.id}
-                aria-pressed={!own && t.id === id}
+                aria-pressed={inTender && t.id === id}
                 onClick={() => change(t.id)}
-                className={`px-3 py-1 text-left text-sm ${!own && t.id === id ? "bg-white text-ink" : "hover:bg-white/15"}`}
+                className={`px-3 py-1 text-left text-sm ${inTender && t.id === id ? "bg-white text-ink" : "hover:bg-white/15"}`}
               >
                 <span className="block font-semibold">{t.bundle.tender.about.short}</span>
                 <span className="block text-xs">
@@ -105,7 +111,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
             )}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2 text-sm" data-guide="clock">
-            {!own && (
+            {inTender && (
               <>
                 <span title="The demo runs on its own clock">
                   Demo date: <strong data-testid="clock">{day(state.now)}</strong>
@@ -127,6 +133,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
                 </button>
               </>
             )}
+            <Link
+              href="/benefits/"
+              aria-current={across ? "page" : undefined}
+              className={`ml-2 rounded border border-white/40 px-2 py-0.5 ${across ? "bg-white font-semibold text-ink" : "hover:bg-white/15"}`}
+            >
+              Time saved
+            </Link>
             <span className="ml-2 leading-tight" data-testid="person">
               <strong className="block">{person.name}</strong>
               <span className="block text-xs text-white/75">{person.title}</span>
