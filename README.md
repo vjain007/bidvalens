@@ -6,6 +6,26 @@ When a government buyer asks for bids, officers may read hundreds of pages to fi
 
 > Concept prototype. Every company, person, document and number in the sample tenders is invented. It is not a product, and its results are not legal or procurement advice.
 
+## What it looks like
+
+**Clear results are accepted together. The rest go to a person.**
+
+![A table of bidders and rules, with a guide that says what to do next](docs/images/evaluation.png)
+
+**Every finding shows its place in the document.** This bidder supplied cast iron valves, and the tender asks for cast steel, so an officer must judge.
+
+![A finding on the left and the marked purchase order on the right](docs/images/evidence.png)
+
+**Prices open only after the technical result is approved, and every sum is shown.**
+
+![The recommended order and all opened prices](docs/images/award.png)
+
+## How it works
+
+1. **The AI reads** each bid twice, including scans and Hindi pages, and must point to the words it relied on.
+2. **Ordinary code calculates**: limits, dates, rankings and legal preferences. The AI never picks a winner.
+3. **People decide**: unclear or missing items go to an officer, the committee chair approves, and the log keeps every reason.
+
 ## Start it (Windows)
 
 You need two free tools:
