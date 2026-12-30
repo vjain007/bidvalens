@@ -1,0 +1,692 @@
+{
+ "bid": "B06",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.97,
+   "steps": [
+    "FY 2023-24: ₹17,09,19,000",
+    "FY 2024-25: ₹17,82,09,000",
+    "FY 2025-26: ₹19,73,15,000",
+    "Average: ₹18,21,47,666",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Doc02.pdf",
+     "page": 2,
+     "box": [
+      0.8325,
+      0.2141,
+      0.8939,
+      0.2242
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "1,709.19",
+     "english": null,
+     "value": 170919000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc05.pdf",
+     "page": 1,
+     "box": [
+      0.3438,
+      0.2412,
+      0.4627,
+      0.25
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 17.0919 Crore",
+     "english": null,
+     "value": 170919000,
+     "score": 0.951,
+     "alternatives": []
+    },
+    {
+     "file": "Doc03.pdf",
+     "page": 2,
+     "box": [
+      0.6421,
+      0.2141,
+      0.7035,
+      0.2242
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "1,782.09",
+     "english": null,
+     "value": 178209000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc05.pdf",
+     "page": 1,
+     "box": [
+      0.3438,
+      0.2645,
+      0.4627,
+      0.2734
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "Rs. 17.8209 Crore",
+     "english": null,
+     "value": 178209000,
+     "score": 0.96,
+     "alternatives": []
+    },
+    {
+     "file": "Doc04.pdf",
+     "page": 2,
+     "box": [
+      0.6413,
+      0.2138,
+      0.7042,
+      0.2243
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "1,973.15",
+     "english": null,
+     "value": 197315000,
+     "score": 0.957,
+     "alternatives": []
+    },
+    {
+     "file": "Doc05.pdf",
+     "page": 1,
+     "box": [
+      0.3438,
+      0.2885,
+      0.4627,
+      0.2973
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "Rs. 19.7315 Crore",
+     "english": null,
+     "value": 197315000,
+     "score": 0.941,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: completed similar orders meet the requirement",
+   "score": 0.739,
+   "steps": [
+    "Order P020223119: 1,340 Nos., completed 09.12.2022",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Order P020198650: 1,120 Nos., completed 25.07.2020",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Order P020245728: 1,090 Nos., completed 10.09.2024",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet, Class 300'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Doc06.pdf",
+     "page": 1,
+     "box": [
+      0.5734,
+      0.3996,
+      0.6084,
+      0.4094
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "1,340",
+     "english": null,
+     "value": 1340,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc06.pdf",
+     "page": 1,
+     "box": [
+      0.1726,
+      0.2809,
+      0.4694,
+      0.2914
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc10.pdf",
+     "page": 1,
+     "box": [
+      0.5722,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "1,120",
+     "english": null,
+     "value": 1120,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc10.pdf",
+     "page": 1,
+     "box": [
+      0.1729,
+      0.2722,
+      0.4862,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4049,
+      0.266,
+      0.4384,
+      0.2746
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "1,340",
+     "english": null,
+     "value": 1340,
+     "score": 0.956,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4017,
+      0.3135,
+      0.4739,
+      0.3223
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "09.12.2022",
+     "english": null,
+     "value": "2022-12-09",
+     "score": 0.961,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4026,
+      0.2421,
+      0.7682,
+      0.2534
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.954,
+     "alternatives": []
+    },
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.4019,
+      0.2574,
+      0.4372,
+      0.2662
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "1,090",
+     "english": null,
+     "value": 1090,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.4019,
+      0.3022,
+      0.4851,
+      0.3122
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "10-Sep -2024",
+     "english": null,
+     "value": "2024-09-10",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.2346,
+      0.7831,
+      0.2449
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc11.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.3016,
+      0.4974,
+      0.3127
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "25th July 2020",
+     "english": null,
+     "value": "2020-07-25",
+     "score": 0.739,
+     "alternatives": []
+    },
+    {
+     "file": "Doc11.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.2338,
+      0.7844,
+      0.2452
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.962,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.41,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.95,
+   "steps": [
+    "Valid until: 17.05.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Doc12.pdf",
+     "page": 1,
+     "box": [
+      0.4019,
+      0.3471,
+      0.5008,
+      0.3575
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "17th May 2027",
+     "english": null,
+     "value": "2027-05-17",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc12.pdf",
+     "page": 1,
+     "box": [
+      0.5929,
+      0.2531,
+      0.7009,
+      0.2614
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 31.05.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Doc13.pdf",
+     "page": 1,
+     "box": [
+      0.2216,
+      0.31,
+      0.5837,
+      0.3212
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc13.pdf",
+     "page": 1,
+     "box": [
+      0.5152,
+      0.3526,
+      0.5985,
+      0.3612
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "31/05/2027",
+     "english": null,
+     "value": "2027-05-31",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "FAIL",
+   "reason": "The Integrity Pact is not signed",
+   "score": 0.85,
+   "steps": [
+    "Document found: Doc14.pdf",
+    "Signature: not signed"
+   ],
+   "evidence": [
+    {
+     "file": "Doc14.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2959,
+      0.42,
+      0.3905
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "not signed",
+     "english": null,
+     "value": "not signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "FAIL",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Doc15.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Doc15.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.306,
+      0.42,
+      0.3998
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.95,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "Doc01.pdf",
+     "page": 1,
+     "box": [
+      0.3827,
+      0.4236,
+      0.4777,
+      0.4321
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 114, Engineering Park, Chandravan, Uttarvan State 000 065",
+  "directors": "Prathvik Gavaskhed, Aarvik Gavaskhed",
+  "phone": "+91 00000 00006",
+  "bank_account": "SAMPLE-AC-000006"
+ },
+ "local_content": 57,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Doc01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Doc03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Doc04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.88,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Doc05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.952,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.946,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc08.pdf",
+   "type": "other",
+   "type_agreed": true,
+   "quality": 0.876,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc09.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc10.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc11.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.94,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc12.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc13.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc14.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 0.954,
+   "worst_page": 3,
+   "page_count": 3
+  },
+  {
+   "file": "Doc15.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.95,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc16.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

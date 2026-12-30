@@ -1,0 +1,242 @@
+{
+ "bid": "B02",
+ "reader": "ai",
+ "model": "gpt-6-luna",
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "The fee was paid in full and on time",
+   "score": 0.98,
+   "steps": [
+    "Paid: ₹2,500, required ₹2,500",
+    "Paid on: 07.12.2026, due by 14.12.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.4018,
+      0.2702,
+      0.4695,
+      0.2801
+     ],
+     "field": "fee_amount",
+     "period": null,
+     "raw": "Rs. 2,500",
+     "english": null,
+     "value": 2500,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.4012,
+      0.2941,
+      0.4813,
+      0.3025
+     ],
+     "field": "paid_on",
+     "period": null,
+     "raw": "07.12.2026",
+     "english": null,
+     "value": "2026-12-07",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "The offer stays open long enough",
+   "score": 0.98,
+   "steps": [
+    "Offer open until: 13.04.2027",
+    "Required until: 13.04.2027 (120 days)"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "box": [
+      0.7687,
+      0.2397,
+      0.8553,
+      0.248
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "13/04/2027",
+     "english": null,
+     "value": "2027-04-13",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.98,
+   "steps": [
+    "FY 2023-24: ₹2,68,00,000",
+    "FY 2024-25: ₹3,01,00,000",
+    "FY 2025-26: ₹3,37,00,000",
+    "Average: ₹3,02,00,000",
+    "Required: at least ₹1,20,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2415,
+      0.4456,
+      0.2512
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 2,68,00,000",
+     "english": null,
+     "value": 26800000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2654,
+      0.4456,
+      0.2752
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "Rs. 3,01,00,000",
+     "english": null,
+     "value": 30100000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2894,
+      0.4456,
+      0.2991
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "Rs. 3,37,00,000",
+     "english": null,
+     "value": 33700000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: Annexure-04.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.2565,
+      0.42,
+      0.3477
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "40, Tapti House, Dhanurkot, Uttarvan State 000 078 (SAMPLE)",
+  "directors": "Vihanta Gavaskhed, Aarvik Gavaskhed",
+  "phone": "+91 00000 10002",
+  "bank_account": "SAMPLE-AC-200002"
+ },
+ "local_content": null,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "fee_receipt",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "technical_proposal",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

@@ -1,0 +1,415 @@
+{
+ "bid": "B04",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: average turnover meets the limit",
+   "score": 0.015,
+   "steps": [
+    "FY 2023-24: ₹12,27,52,000",
+    "FY 2024-25: ₹12,98,51,000",
+    "FY 2025-26: ₹13,52,77,000",
+    "Average: ₹12,92,93,333",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "05_upload.pdf",
+     "page": 1,
+     "box": [
+      0.3422,
+      0.2345,
+      0.4466,
+      0.2431
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "$1,227.52 Lakh",
+     "english": null,
+     "value": 122752000,
+     "score": 0.294,
+     "alternatives": []
+    },
+    {
+     "file": "03_upload.pdf",
+     "page": 2,
+     "box": [
+      0.6474,
+      0.2017,
+      0.7044,
+      0.2221
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "1,298.51",
+     "english": null,
+     "value": 129851000,
+     "score": 0.015,
+     "alternatives": []
+    },
+    {
+     "file": "05_upload.pdf",
+     "page": 1,
+     "box": [
+      0.3429,
+      0.279,
+      0.4473,
+      0.2875
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "¢ 1,352.77 Lakh",
+     "english": null,
+     "value": 135277000,
+     "score": 0.527,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: completed similar orders meet the requirement",
+   "score": 0.369,
+   "steps": [
+    "Order P020209027: 2,260 Nos., completed 10.01.2021",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet, Class 300'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "07_upload.pdf",
+     "page": 1,
+     "box": [
+      0.4069,
+      0.2554,
+      0.4433,
+      0.2647
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,260",
+     "english": null,
+     "value": 2260,
+     "score": 0.863,
+     "alternatives": []
+    },
+    {
+     "file": "07_upload.pdf",
+     "page": 1,
+     "box": [
+      0.3946,
+      0.2988,
+      0.5269,
+      0.312
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "10th January 2021",
+     "english": null,
+     "value": "2021-01-10",
+     "score": 0.556,
+     "alternatives": []
+    },
+    {
+     "file": "07_upload.pdf",
+     "page": 1,
+     "box": [
+      0.396,
+      0.226,
+      0.7901,
+      0.2471
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.369,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.898,
+   "steps": [
+    "Net worth, FY 2025-26: ₹4,86,31,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "05_upload.pdf",
+     "page": 1,
+     "box": [
+      0.4897,
+      0.3067,
+      0.5962,
+      0.3161
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "T 486.31 Lakh",
+     "english": null,
+     "value": 48631000,
+     "score": 0.898,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Certificate found, but its validity date could not be read",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.928,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 15.05.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "09_upload.pdf",
+     "page": 1,
+     "box": [
+      0.3037,
+      0.2929,
+      0.6884,
+      0.309
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "09_upload.pdf",
+     "page": 1,
+     "box": [
+      0.5394,
+      0.3345,
+      0.6368,
+      0.3475
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "15-May-2027",
+     "english": null,
+     "value": "2027-05-15",
+     "score": 0.928,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: 10_upload.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "10_upload.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2848,
+      0.42,
+      0.3674
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: 11_upload.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "11_upload.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.2929,
+      0.42,
+      0.3802
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Could not tell whether the bidder is a manufacturer or a dealer",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 148, Industrial Estate, Nilgatta, Uttarvan State 000 041 (SAMPLE)",
+  "directors": null,
+  "phone": "+81 00000 00004",
+  "bank_account": "SAMPLE-AC000004"
+ },
+ "local_content": 48,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "01_upload.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.415,
+   "worst_page": 2,
+   "page_count": 2
+  },
+  {
+   "file": "02_upload.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.669,
+   "worst_page": 2,
+   "page_count": 3
+  },
+  {
+   "file": "03_upload.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.602,
+   "worst_page": 2,
+   "page_count": 3
+  },
+  {
+   "file": "04_upload.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.605,
+   "worst_page": 2,
+   "page_count": 3
+  },
+  {
+   "file": "05_upload.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.847,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "06_upload.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 0.656,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "07_upload.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.755,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "08_upload.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.75,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "09_upload.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 0.806,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "10_upload.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 0.721,
+   "worst_page": 3,
+   "page_count": 3
+  },
+  {
+   "file": "11_upload.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.688,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "12_upload.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.721,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

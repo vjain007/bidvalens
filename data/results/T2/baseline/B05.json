@@ -1,0 +1,243 @@
+{
+ "bid": "B05",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "No fee needed: a small enterprise is exempt",
+   "score": 0.95,
+   "steps": [
+    "Enterprise category: small",
+    "Major activity: services",
+    "Exempt: micro and small enterprises, except traders"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.4201,
+      0.2175,
+      0.4716,
+      0.2251
+     ],
+     "field": "category",
+     "period": null,
+     "raw": "SMALL",
+     "english": null,
+     "value": "SMALL",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.6007,
+      0.1951,
+      0.6672,
+      0.2027
+     ],
+     "field": "activity",
+     "period": null,
+     "raw": "SERVICES",
+     "english": null,
+     "value": "SERVICES",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "The offer stays open long enough",
+   "score": 0.95,
+   "steps": [
+    "Offer open until: 13.04.2027",
+    "Required until: 13.04.2027 (120 days)"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "box": [
+      0.7275,
+      0.249,
+      0.8207,
+      0.2601
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "13-Apr -2027",
+     "english": null,
+     "value": "2027-04-13",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.95,
+   "steps": [
+    "FY 2023-24: ₹1,48,00,000",
+    "FY 2024-25: ₹1,63,00,000",
+    "FY 2025-26: ₹1,81,00,000",
+    "Average: ₹1,64,00,000",
+    "Required: at least ₹1,20,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2343,
+      0.4335,
+      0.2431
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "₹ 1,48,00,000",
+     "english": null,
+     "value": 14800000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2567,
+      0.4335,
+      0.2655
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 1,63,00,000",
+     "english": null,
+     "value": 16300000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2791,
+      0.4335,
+      0.2879
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 1,81,00,000",
+     "english": null,
+     "value": 18100000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-04.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.2617,
+      0.42,
+      0.3571
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "36, Tapti House, Nilgatta, Uttarvan State 000 025 (SAMPLE)",
+  "directors": "Nilambari Nandolkar, Aarvik Lohgavi",
+  "phone": "+91 00000 10005",
+  "bank_account": null
+ },
+ "local_content": null,
+ "enterprise": {
+  "category": "SMALL",
+  "activity": "SERVICES"
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "udyam_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "technical_proposal",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

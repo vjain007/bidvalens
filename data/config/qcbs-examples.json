@@ -1,0 +1,21 @@
+{
+  "source": "Manual for Procurement of Consultancy Services 2025, para 8.5.3, and Manual for Procurement of Non-Consultancy Services 2025, para 7.4.4",
+  "note": "The manuals round the technical and price points to whole numbers before weighting, so `published` differs slightly from `combined`.",
+  "bids": { "A": [75, 100], "B": [80, 104], "C": [90, 106] },
+  "examples": [
+    {
+      "technical_weight": 70,
+      "price_weight": 30,
+      "order": ["C", "B", "A"],
+      "combined": { "A": 88.33, "B": 91.07, "C": 98.3 },
+      "published": { "A": 88.1, "B": 91.1, "C": 98.2 }
+    },
+    {
+      "technical_weight": 30,
+      "price_weight": 70,
+      "order": ["C", "A", "B"],
+      "combined": { "A": 95, "B": 93.97, "C": 96.04 },
+      "published": { "A": 95, "B": 94, "C": 96 }
+    }
+  ]
+}

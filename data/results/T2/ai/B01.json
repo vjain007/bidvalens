@@ -1,0 +1,242 @@
+{
+ "bid": "B01",
+ "reader": "ai",
+ "model": "gpt-6-luna",
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "The fee was paid in full and on time",
+   "score": 0.98,
+   "steps": [
+    "Paid: ₹2,500, required ₹2,500",
+    "Paid on: 07.12.2026, due by 14.12.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.4017,
+      0.2623,
+      0.4494,
+      0.2712
+     ],
+     "field": "fee_amount",
+     "period": null,
+     "raw": "₹ 2,500",
+     "english": null,
+     "value": 2500,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.2848,
+      0.4854,
+      0.2923
+     ],
+     "field": "paid_on",
+     "period": null,
+     "raw": "07-Dec-2026",
+     "english": null,
+     "value": "2026-12-07",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "The offer stays open long enough",
+   "score": 0.98,
+   "steps": [
+    "Offer open until: 13.04.2027",
+    "Required until: 13.04.2027 (120 days)"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "box": [
+      0.7687,
+      0.2397,
+      0.8621,
+      0.2506
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "13-Apr -2027",
+     "english": null,
+     "value": "2027-04-13",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.98,
+   "steps": [
+    "FY 2023-24: ₹18,40,00,000",
+    "FY 2024-25: ₹19,65,00,000",
+    "FY 2025-26: ₹21,10,00,000",
+    "Average: ₹19,71,66,666",
+    "Required: at least ₹1,20,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2343,
+      0.4418,
+      0.2431
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "₹ 18,40,00,000",
+     "english": null,
+     "value": 184000000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2567,
+      0.4418,
+      0.2655
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 19,65,00,000",
+     "english": null,
+     "value": 196500000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2791,
+      0.4418,
+      0.2879
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 21,10,00,000",
+     "english": null,
+     "value": 211000000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: Annexure-04.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.2554,
+      0.42,
+      0.3451
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "47, Aravi House, Nilgatta, Uttarvan State 000 040 (SAMPLE)",
+  "directors": "Prathvik Lohgavi, Sanchari Nandolkar",
+  "phone": "+91 00000 10001",
+  "bank_account": "SAMPLE-AC-200001"
+ },
+ "local_content": null,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "fee_receipt",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.947,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "technical_proposal",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

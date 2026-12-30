@@ -1,0 +1,114 @@
+{
+ "bid": "B01",
+ "bidder": "Tattvarin Engineering Consultants Limited",
+ "scenario": "best",
+ "split": "reporting",
+ "tags": [],
+ "warnings": [],
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "route": "receipt"
+   },
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 1,
+     "fact": "fee"
+    }
+   ],
+   "note": ""
+  },
+  "C2": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "valid_until": "2027-04-13"
+   },
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "fact": "validity"
+    }
+   ],
+   "note": ""
+  },
+  "C3": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "turnover": {
+     "2023-24": 184000000,
+     "2024-25": 196500000,
+     "2025-26": 211000000
+    }
+   },
+   "evidence": [
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2023-24"
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2024-25"
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 1,
+     "fact": "turnover:2025-26"
+    }
+   ],
+   "note": ""
+  },
+  "C4": {
+   "status": "PASS",
+   "review_expected": false,
+   "values": {
+    "present": true
+   },
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "fact": "declaration"
+    }
+   ],
+   "note": ""
+  }
+ },
+ "qualified": true,
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "scan": null
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "fee_receipt",
+   "scan": null
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "ca_certificate",
+   "scan": null
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "non_debarment_declaration",
+   "scan": "light"
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "technical_proposal",
+   "scan": null
+  }
+ ],
+ "after_reply": {},
+ "unit_price": 25200000
+}

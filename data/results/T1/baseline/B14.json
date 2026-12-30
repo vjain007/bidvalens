@@ -1,0 +1,520 @@
+{
+ "bid": "B14",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.893,
+   "steps": [
+    "FY 2023-24: ₹29,63,32,000",
+    "FY 2024-25: ₹30,12,12,000",
+    "FY 2025-26: ₹30,57,48,000",
+    "Average: ₹30,10,97,333",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Doc05.pdf",
+     "page": 1,
+     "box": [
+      0.3458,
+      0.2408,
+      0.4563,
+      0.251
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 29,63,32,000",
+     "english": null,
+     "value": 296332000,
+     "score": 0.893,
+     "alternatives": []
+    },
+    {
+     "file": "Doc03.pdf",
+     "page": 2,
+     "box": [
+      0.6175,
+      0.2087,
+      0.7037,
+      0.2178
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "30,12,12,000",
+     "english": null,
+     "value": 301212000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc04.pdf",
+     "page": 2,
+     "box": [
+      0.6175,
+      0.2087,
+      0.7037,
+      0.2178
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "30,57,48,000",
+     "english": null,
+     "value": 305748000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc05.pdf",
+     "page": 1,
+     "box": [
+      0.3451,
+      0.288,
+      0.456,
+      0.2983
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "Rs. 30,57,48,000",
+     "english": null,
+     "value": 305748000,
+     "score": 0.907,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.93,
+   "steps": [
+    "Order P020215537: 2,080 Nos., completed 04.10.2021",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Doc06.pdf",
+     "page": 1,
+     "box": [
+      0.5732,
+      0.3979,
+      0.6094,
+      0.4108
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,080",
+     "english": null,
+     "value": 2080,
+     "score": 0.962,
+     "alternatives": []
+    },
+    {
+     "file": "Doc06.pdf",
+     "page": 1,
+     "box": [
+      0.1721,
+      0.2805,
+      0.4696,
+      0.2913
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.93,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4009,
+      0.2664,
+      0.4366,
+      0.2761
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,080",
+     "english": null,
+     "value": 2080,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4011,
+      0.3142,
+      0.4719,
+      0.3221
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "04.10.2021",
+     "english": null,
+     "value": "2021-10-04",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc07.pdf",
+     "page": 1,
+     "box": [
+      0.4011,
+      0.2423,
+      0.7661,
+      0.2527
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.66,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.95,
+   "steps": [
+    "Valid until: 04.10.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Doc08.pdf",
+     "page": 1,
+     "box": [
+      0.4012,
+      0.3475,
+      0.4811,
+      0.3551
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "04-Oct-2027",
+     "english": null,
+     "value": "2027-10-04",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc08.pdf",
+     "page": 1,
+     "box": [
+      0.5919,
+      0.2531,
+      0.6999,
+      0.2613
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 31.05.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.3348,
+      0.3094,
+      0.4225,
+      0.3205
+     ],
+     "field": "emd_amount",
+     "period": null,
+     "raw": "19,20,000",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.4319,
+      0.3094,
+      0.8439,
+      0.3211
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Doc09.pdf",
+     "page": 1,
+     "box": [
+      0.5529,
+      0.3698,
+      0.6438,
+      0.3789
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "31.05.2027",
+     "english": null,
+     "value": "2027-05-31",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Doc10.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Doc10.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2835,
+      0.42,
+      0.3774
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Doc11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Doc11.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.293,
+      0.42,
+      0.3869
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.955,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "Doc01.pdf",
+     "page": 1,
+     "box": [
+      0.3828,
+      0.3845,
+      0.48,
+      0.3936
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.955,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 195, Foundry Cluster, Rohanpeth, Uttarvan State 000 020 (SAMPLE)",
+  "directors": "Tanvesh Marutkar, Nilambari Marutkar",
+  "phone": "+9100000 00014",
+  "bank_account": "SRE"
+ },
+ "local_content": 43,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Doc01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.904,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.872,
+   "worst_page": 2,
+   "page_count": 5
+  },
+  {
+   "file": "Doc03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 5
+  },
+  {
+   "file": "Doc04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 5
+  },
+  {
+   "file": "Doc05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.946,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 0.927,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Doc07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc08.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc09.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc10.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
+  },
+  {
+   "file": "Doc11.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Doc12.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

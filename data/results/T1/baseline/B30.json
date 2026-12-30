@@ -1,0 +1,556 @@
+{
+ "bid": "B30",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.97,
+   "steps": [
+    "FY 2023-24: ₹5,77,65,000",
+    "FY 2024-25: ₹6,27,17,000",
+    "FY 2025-26: ₹6,50,17,000",
+    "Average: ₹6,18,33,000",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 2,
+     "box": [
+      0.8504,
+      0.2146,
+      0.8941,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "5.7765",
+     "english": null,
+     "value": 57765000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2413,
+      0.451,
+      0.2495
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 577.65 Lakh",
+     "english": null,
+     "value": 57765000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 2,
+     "box": [
+      0.66,
+      0.2146,
+      0.7038,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "6.2717",
+     "english": null,
+     "value": 62717000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2652,
+      0.451,
+      0.2734
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "Rs. 627.17 Lakh",
+     "english": null,
+     "value": 62717000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-04.pdf",
+     "page": 2,
+     "box": [
+      0.66,
+      0.2146,
+      0.7038,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "6.5017",
+     "english": null,
+     "value": 65017000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3437,
+      0.2891,
+      0.451,
+      0.2973
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "Rs. 650.17 Lakh",
+     "english": null,
+     "value": 65017000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Order P020213611: 2,270 Nos., completed 04.08.2022",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.5727,
+      0.3996,
+      0.6084,
+      0.4094
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,270",
+     "english": null,
+     "value": 2270,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.1726,
+      0.2809,
+      0.4694,
+      0.2914
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4019,
+      0.266,
+      0.4373,
+      0.2748
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,270",
+     "english": null,
+     "value": 2270,
+     "score": 0.833,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.3141,
+      0.4732,
+      0.3224
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "04.08.2022",
+     "english": null,
+     "value": "2022-08-04",
+     "score": 0.964,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.2423,
+      0.767,
+      0.2531
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.951,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.66,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.963,
+   "steps": [
+    "Valid until: 29.08.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.4015,
+      0.3466,
+      0.5213,
+      0.3577
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "29th August 2027",
+     "english": null,
+     "value": "2027-08-29",
+     "score": 0.963,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.5936,
+      0.2529,
+      0.7025,
+      0.2623
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.919,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "FAIL",
+   "reason": "Exemption claimed, but traders and dealers are not exempt",
+   "score": 0.95,
+   "steps": [
+    "Enterprise category: small",
+    "Major activity: trading",
+    "Exempt: micro and small enterprises that manufacture"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.4201,
+      0.2175,
+      0.4716,
+      0.2251
+     ],
+     "field": "category",
+     "period": null,
+     "raw": "SMALL",
+     "english": null,
+     "value": "SMALL",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.4199,
+      0.2399,
+      0.4858,
+      0.2475
+     ],
+     "field": "activity",
+     "period": null,
+     "raw": "TRADING",
+     "english": null,
+     "value": "TRADING",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "FAIL",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-11.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.2973,
+      0.42,
+      0.3878
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-12.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-12.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3068,
+      0.42,
+      0.3996
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Signed manufacturer's authorisation provided",
+   "score": 0.85,
+   "steps": [
+    "Bidding as: dealer",
+    "Document found: Annexure-14.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-14.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3674,
+      0.42,
+      0.4586
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 39, Industrial Estate, Rohanpeth, Uttarvan State 000 039 (SAMPLE)",
+  "directors": "Devanshi Dhanavat, Kavyan Marutkar",
+  "phone": "+91 00000 00030",
+  "bank_account": "SAMPLE-AC-000030"
+ },
+ "local_content": 52,
+ "enterprise": {
+  "category": "SMALL",
+  "activity": "TRADING"
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Annexure-07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.939,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-08.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.949,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-09.pdf",
+   "type": "udyam_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-10.pdf",
+   "type": "bid_securing_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-11.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 0.941,
+   "worst_page": 3,
+   "page_count": 3
+  },
+  {
+   "file": "Annexure-12.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-13.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.935,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-14.pdf",
+   "type": "manufacturer_authorisation",
+   "type_agreed": true,
+   "quality": 0.944,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

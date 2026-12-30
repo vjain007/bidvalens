@@ -1,0 +1,575 @@
+{
+ "bid": "B13",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.97,
+   "steps": [
+    "FY 2023-24: ₹38,01,71,000",
+    "FY 2024-25: ₹38,77,15,000",
+    "FY 2025-26: ₹43,13,98,000",
+    "Average: ₹39,97,61,333",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-02.pdf",
+     "page": 2,
+     "box": [
+      0.8416,
+      0.2141,
+      0.892,
+      0.2223
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "38.0171",
+     "english": null,
+     "value": 380171000,
+     "score": 0.967,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2339,
+      0.4489,
+      0.2431
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "₹ 3,801.71 Lakh",
+     "english": null,
+     "value": 380171000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-03.pdf",
+     "page": 2,
+     "box": [
+      0.6535,
+      0.2148,
+      0.7063,
+      0.2236
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "38.7715",
+     "english": null,
+     "value": 387715000,
+     "score": 0.953,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2563,
+      0.4489,
+      0.2655
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 3,877.15 Lakh",
+     "english": null,
+     "value": 387715000,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-04.pdf",
+     "page": 2,
+     "box": [
+      0.6509,
+      0.2141,
+      0.7033,
+      0.2226
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "43.1398",
+     "english": null,
+     "value": 431398000,
+     "score": 0.965,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2787,
+      0.4489,
+      0.2879
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 4,313.98 Lakh",
+     "english": null,
+     "value": 431398000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.95,
+   "steps": [
+    "Order P020219421: 2,270 Nos., completed 26.04.2022",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged, bolted bonnet,'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.5723,
+      0.3822,
+      0.6084,
+      0.3912
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,270",
+     "english": null,
+     "value": 2270,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-06.pdf",
+     "page": 1,
+     "box": [
+      0.1728,
+      0.2721,
+      0.4842,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet,",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.2574,
+      0.4362,
+      0.2665
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,270",
+     "english": null,
+     "value": 2270,
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.3019,
+      0.506,
+      0.3122
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "26th April 2022",
+     "english": null,
+     "value": "2022-04-26",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-07.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.2345,
+      0.78,
+      0.2449
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.97,
+   "steps": [
+    "Net worth, FY 2025-26: ₹13,85,53,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-04.pdf",
+     "page": 1,
+     "box": [
+      0.6549,
+      0.316,
+      0.7049,
+      0.3247
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "13.8553",
+     "english": null,
+     "value": 138553000,
+     "score": 0.964,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-05.pdf",
+     "page": 1,
+     "box": [
+      0.445,
+      0.3073,
+      0.567,
+      0.3173
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "₹ 1,385.53 Lakh",
+     "english": null,
+     "value": 138553000,
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.95,
+   "steps": [
+    "Valid until: 09.06.2028",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.3471,
+      0.4938,
+      0.3569
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "9th June 2028",
+     "english": null,
+     "value": "2028-06-09",
+     "score": 0.95,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-08.pdf",
+     "page": 1,
+     "box": [
+      0.5929,
+      0.2531,
+      0.7009,
+      0.2614
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.957,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 30.04.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.3013,
+      0.2941,
+      0.6863,
+      0.3079
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.957,
+     "alternatives": []
+    },
+    {
+     "file": "Annexure-09.pdf",
+     "page": 1,
+     "box": [
+      0.5391,
+      0.3351,
+      0.6363,
+      0.3473
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "30-Apr-2027",
+     "english": null,
+     "value": "2027-04-30",
+     "score": 0.964,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-10.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-10.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.295,
+      0.42,
+      0.3904
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: Annexure-11.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-11.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3043,
+      0.42,
+      0.3996
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.95,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "Annexure-01.pdf",
+     "page": 1,
+     "box": [
+      0.3818,
+      0.3886,
+      0.4703,
+      0.3967
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.95,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 141, Engineering Park, Dhanurkot, Uttarvan State 000 074 (SAMPLE)",
+  "directors": "Tanvesh Jhalmani, Mehulika Lohgavi",
+  "phone": "+91 00000 00013",
+  "bank_account": "SAMPLE-AC-000013"
+ },
+ "local_content": 38,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "Annexure-01.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Annexure-02.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.924,
+   "worst_page": 1,
+   "page_count": 3
+  },
+  {
+   "file": "Annexure-03.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.916,
+   "worst_page": 2,
+   "page_count": 3
+  },
+  {
+   "file": "Annexure-04.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.926,
+   "worst_page": 1,
+   "page_count": 3
+  },
+  {
+   "file": "Annexure-05.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-06.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "Annexure-07.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-08.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-09.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 0.951,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-10.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
+  },
+  {
+   "file": "Annexure-11.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "Annexure-12.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

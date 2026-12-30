@@ -1,0 +1,156 @@
+# T1: tender rules read by the generator, the pipeline and the app.
+# Values are the rules in force after Corrigendum 1. `as_issued` keeps the originals.
+id: T1
+number: TRCL/PROC/2026-27/VLV/0117
+title: Supply of cast-steel gate valves for refinery units
+type: goods
+system: two_bid
+buyer:
+  name: Tejovan Refining Corporation Limited
+  short: TRCL
+  address: Procurement Department, Refinery Township, Meruvanam, Uttarvan State 000 012 (SAMPLE)
+quantity: 2400
+unit: Nos.
+estimated_value: 96000000
+currency: INR
+divisible: true
+dates:
+  published: 2026-09-28
+  pre_bid: 2026-10-12
+  corrigendum: 2026-10-20
+  due: 2026-11-16
+  bid_valid_until: 2027-03-16
+as_issued:
+  due: 2026-11-02
+  c1_threshold: 57600000
+  clause_c1: BEC 1.1
+about:
+  short: Valves
+  needs: The refinery needs 2,400 valves. Every valve must meet the same specification.
+  winner: The lowest price wins, among bidders who pass every check.
+award:
+  method: L1
+# Hidden text aimed at an AI. No Indian rule names it, so the general integrity rules are used. [ASSUMPTION]
+integrity:
+  reply_days: 7
+  replies:   # invented
+    B19: The line was left in our letter template by an outside document agency. We did not know it was there, and we withdraw it.
+  sources:
+    - name: "Manual for Procurement of Goods 2024, para 3.2.2"
+      says: "Fraudulent practice includes misrepresentation that attempts to mislead for a benefit."
+      url: https://nitdelhi.ac.in/wp-content/uploads/2024/08/Manual-for-Procurement-of-Goods.pdf
+      page: 59
+    - name: "Manual for Procurement of Goods 2024, para 3.2.4"
+      says: "For a breach of integrity, the buyer may reject the bid and exclude the bidder."
+      url: https://nitdelhi.ac.in/wp-content/uploads/2024/08/Manual-for-Procurement-of-Goods.pdf
+      page: 60
+    - name: "General Financial Rules 2017, Rule 175(2)"
+      says: "The bidder must first get a reasonable chance to be heard."
+      url: https://iitk.ac.in/centralstores/data/GFR_2017_Amended_upto_31-07-2024.pdf
+      page: 15
+files:
+  criteria: 04-bid-evaluation-criteria.pdf
+  corrigendum: 07-corrigendum-1.pdf
+criteria:
+  - id: C1
+    name: Average annual turnover
+    rule: average_threshold
+    clause: BEC 1.1, amended by Corrigendum 1
+    params: {years: [2023-24, 2024-25, 2025-26], threshold: 48000000}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C2
+    name: Similar work experience
+    rule: experience
+    clause: BEC 1.2
+    params:
+      options: [{orders: 1, quantity: 1920}, {orders: 2, quantity: 1200}, {orders: 3, quantity: 960}]
+      completed_from: 2019-11-17
+      completed_to: 2026-11-16
+      similar_work: >-
+        Supply of industrial cast-steel gate, globe or check valves. Other valves may be accepted
+        only if the committee finds them comparable in material, construction and pressure class.
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C3
+    name: Net worth
+    rule: positive
+    clause: BEC 1.3
+    params: {year: 2025-26}
+    clarify: {MISSING: true, FAIL: false, NEEDS_REVIEW: true}
+  - id: C4
+    name: ISO 9001 certificate
+    rule: valid_on_date
+    clause: BEC 2.1
+    params: {standard: ISO 9001, valid_on: 2026-11-16}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+  - id: C5
+    name: Earnest Money Deposit
+    rule: amount_and_validity_or_exemption
+    clause: BEC 2.2
+    params:
+      amount: 1920000
+      valid_until: 2027-04-30
+      exempt_categories: [micro, small]
+      exempt_activities: [manufacturing]
+    clarify: {MISSING: false, FAIL: false, NEEDS_REVIEW: true}
+  - id: C6
+    name: Integrity Pact
+    rule: signed_document
+    clause: BEC 2.3
+    params: {}
+    clarify: {MISSING: false, FAIL: false, NEEDS_REVIEW: true}
+  - id: C7
+    name: Declaration of not being debarred
+    rule: signed_document
+    clause: BEC 2.4
+    params: {}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+  - id: C8
+    name: Manufacturer's authorisation
+    rule: required_if_dealer
+    clause: BEC 2.5
+    params: {}
+    clarify: {MISSING: true, FAIL: true, NEEDS_REVIEW: true}
+preferences:
+  order: [mse, local_content]
+  rounding: up
+  mse:
+    margin_percent: 15
+    share_percent: 25
+    share_of: tender_quantity
+    distribution: equal   # or lowest_only
+    categories: [micro, small]
+    activities: [manufacturing]
+    sources:   # shown beside the calculation in the comparative statement
+      - name: "This tender, clause SCC 2"
+        says: "Sets the 15% band, the 25% share and equal sharing for this purchase."
+        file: 05-special-conditions.pdf
+      - name: "Manual for Procurement of Goods 2024, para 1.10.4"
+        says: "The government's small enterprise policy (Order of 2012, amended 2018 and 2021): a micro or small firm within L1 + 15% may supply up to 25% at the L1 price. Several such firms share it proportionately."
+        url: https://nitdelhi.ac.in/wp-content/uploads/2024/08/Manual-for-Procurement-of-Goods.pdf
+        page: 40
+      - name: "Ministry of MSME questions and answers 2022, no. 8"
+        says: "Gives the same 15% and 25%, but offers the share to the lowest such firm first. This tender shares it equally."
+        url: https://www.dcmsme.gov.in/NewFAQs01022022.pdf
+        page: 3
+      - name: "Manual for Procurement of Non-Consultancy Services 2025, Annexure 21"
+        says: "Its worked examples share the 25% equally and round up. This tender follows it."
+        url: https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfponcs_2025.pdf
+        page: 267
+  local_content:
+    margin_percent: 20
+    share_percent: 50
+    share_of: remaining_quantity
+    class_1_min_percent: 50
+    class_2_min_percent: 20
+    sources:
+      - name: "This tender, clause SCC 3"
+        says: "Sets the 20% band and the 50% share for this purchase."
+        file: 05-special-conditions.pdf
+      - name: "Make in India Order 2017, revised 19 July 2024, paras 3A and 6"
+        says: "If L1 is not a Class-I local supplier, half the order goes to L1. Class-I suppliers within 20% are invited, lowest first, to match its price for the other half."
+        url: https://www.dot.gov.in/static/uploads/2026/05/2dcea4c9d16dac8330428634a661b440.pdf
+        page: 4
+      - name: "Manual for Procurement of Non-Consultancy Services 2025, Annexure 21"
+        says: "Shows how to apply both preferences: small enterprises first, then half of what remains."
+        url: https://finance.delhi.gov.in/sites/default/files/Finance/generic_multiple_files/mfponcs_2025.pdf
+        page: 270

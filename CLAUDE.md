@@ -4,7 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 0 (Plan) is done and waiting for the owner's go-ahead for Phase 1. No product code exists yet**, only repository tooling. `PROMPT.md` is the full brief for **BidLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers. Everything below describes the intended design. `TASKS.md` holds the task list and open questions; check whether a question has been answered before relying on its suggestion. Read the relevant part of `PROMPT.md` before working on a phase:
+**Phase 4 (Core app) is on `feat/core-app`. Phase 4b (upload your own tender, local only) is on `feat/local-upload`, stacked on it, and waiting for its first run on real tenders.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+
+`docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
 | Phase | Output | Brief |
 | --- | --- | --- |
@@ -30,16 +32,64 @@ uv sync --project pipeline                                        # install
 uv run --project pipeline pre-commit install                      # enable Git hooks (once per clone)
 uv run --project pipeline pre-commit run --all-files              # all checks; the main-branch hook fails on main by design
 uv run --project pipeline ruff check pipeline                     # lint
-uv run --project pipeline pytest pipeline/tests                   # all tests (none exist yet)
-uv run --project pipeline pytest pipeline/tests/test_x.py::test_y # single test
+uv run --project pipeline pytest pipeline                         # all tests
+uv run --project pipeline pytest pipeline/tests/test_generate.py::test_words  # single test
+(cd pipeline && uv run python -m generate)                        # regenerate all T1 data into data/
+(cd pipeline && uv run python -m evaluate --bids B03 --reader ai)  # read bids; --reader baseline uses no AI; --budget caps US dollars
+(cd pipeline && uv run python -m evaluate.prices)                 # read prices of bidders who can still qualify
+(cd pipeline && uv run python -m evals --split tuning)            # mark results against labels
+python tools/docs_to_pdf.py                                       # refresh docs-pdf/ (ignored by Git) after editing docs/
 ```
-
-`app/` does not exist yet. The pre-commit hooks expect it to define the npm scripts `lint`, `format:check` and `typecheck`. When generate, evaluate and run commands exist, record them here (the brief wants one command each).
 
 ## Publishing
 
 - The repository is local only and will become public. Ask before creating the GitHub repository, before the first push, and before making it public.
 - The owner keeps private notes outside this repository. Never copy names of real people, employers or customers from them into files or commits.
+
+## Synthetic data
+
+- `pipeline/generate/scenarios.py` holds one fact sheet per bidder. Documents and golden labels are both derived from it, so change facts there, never in the output.
+- `pipeline/generate/` is part of the answer key. Evaluation code must not import it, and needs its own number parsing and rules.
+- Git holds the tender documents, all labels and five sample bids (B02, B13, B19, B29, B31). The rest is ignored; regenerate it.
+- Quote or avoid bare `on`, `off`, `yes` and `no` in YAML: they are read as booleans.
+
+## Evaluation engine
+
+- `pipeline/evaluate/` turns bids into `data/results/`. It must never read the answer key or import `generate` or `evals`; a test enforces this. `pipeline/evals/` does the marking.
+- Models read, code decides: `readers.py` copies printed values, `facts.py` ties them to the page, `rules.py` sets the status.
+- Tune on the 12 tuning bids only. Never adjust prompts, rules or thresholds after looking at reporting-bid errors without recording it in `docs/decisions.md`.
+- Page reading and model answers are cached in `data/cache/` (not in Git). The first scan reading takes minutes. Needs Tesseract, with `eng` and `hin` best-quality data in `%LOCALAPPDATA%/bidvalens/tessdata`.
+
+- `python -m evals.external FOLDER` runs the outside test on real reports. Its folder, caches and results must stay outside this repository.
+- Node 24 is a separate copy at `%LOCALAPPDATA%/bidvalens/node24`; put it first on `PATH` for app work. The system Node is 23.3 and ESLint 10 rejects it.
+
+## App
+
+```bash
+cd app                    # Node 24 first on PATH
+npm run build && npm start      # http://localhost:4173, the built site
+npm run dev                     # live development
+npm test                        # unit tests
+npx playwright test             # browser journeys, against the built site, in installed Chrome
+npm run lint && npm run typecheck && npm run format:check
+```
+
+- `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
+- `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
+- `src/lib/access.ts` holds the people and the screens each role may open. The sign-in is simulated and protects nothing.
+- A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
+
+## Upload (local only)
+
+```bash
+(cd pipeline && uv run python -m upload)   # http://localhost:4173, the whole app with uploads; needs app/out, so build the app first
+```
+
+- Uploads are real and confidential. They live in `%LOCALAPPDATA%/bidvalens/uploads`, never here. Do not copy their text, names or results into this repository; record only scores.
+- `tests/stand_in.py` replaces the AI, so tests are free. AI steps cost money: only the user starts them, or approves each run.
+- Prices: never sent to the AI, and served only for bidders a person marked as qualified.
+- `upload/mail.py` sends real email with the AgentMail key in `.env`. Tests use a stand-in. Never send to an address the user did not give.
+- Prompts are in `upload/reader.py`. Do not tune them on tenders used for reporting without recording it.
 
 ## Architecture
 
@@ -58,6 +108,16 @@ data/labels/ ─────────> pipeline/evals/ only ─> quality metr
 
 Planned stack: Next.js App Router, TypeScript, Tailwind, shadcn/ui, Recharts and react-pdf; Python 3.11+, pydantic, reportlab, Pillow, OpenCV and Tesseract (English and Hindi).
 
+## Domain rules that are easy to get wrong
+
+Sources and disagreements between them are in `docs/sources.md`.
+
+- MSE preference comes first (25% of the order, within L1 + 15%), then Class-I local suppliers get half of the **remainder** (within L1 + 20%). Allocations round up. The worked examples in the 2025 manual's Annexure 21 are the reference tests.
+- MSE benefits exclude medium enterprises **and traders or dealers**.
+- Make in India preference applies only when L1 is not Class-I.
+- A clarification may fetch a document that existed before bid opening, never new evidence of eligibility. EMD shortfalls and an unsigned Integrity Pact cannot be clarified.
+- A rejected bidder's price is unknown to everyone. Never show, load or describe it, including as "the cheapest".
+
 ## Invariants
 
 - **Label isolation:** only the evaluation harness may read `data/labels/`. The generator writes it; the evaluation pipeline must never read it or receive ground truth another way.
@@ -75,6 +135,7 @@ Planned stack: Next.js App Router, TypeScript, Tailwind, shadcn/ui, Recharts and
 
 ## Working agreements
 
+- The owner is new to both procurement and the technology. Explain both in plain words as work proceeds, and keep `docs/00-primer.md` current.
 - **Specs are the source of truth.** If one proves wrong, propose the change, record it in `docs/decisions.md`, update the spec, then change the code.
 - Mark assumptions in specs `[ASSUMPTION]`, and record the public source of every domain rule in `docs/sources.md`. Domain rules are configurable parameters, not hard-coded facts.
 - Ask rather than guess on anything that changes scope, the domain model or what the demo claims.

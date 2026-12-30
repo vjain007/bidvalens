@@ -1,0 +1,43 @@
+{
+ "costs": [
+  [
+   "Expert staff",
+   15000000,
+   9600000
+  ],
+  [
+   "Travel and stay",
+   2200000,
+   1400000
+  ],
+  [
+   "Measuring instruments",
+   1800000,
+   900000
+  ],
+  [
+   "Software and report",
+   1000000,
+   800000
+  ],
+  [
+   "Office costs",
+   2200000,
+   1600000
+  ],
+  [
+   "Profit",
+   1800000,
+   1200000
+  ]
+ ],
+ "for": [
+  "It owns its measuring instruments, so it does not rent them.",
+  "Its office is 40 km from the refinery, which cuts travel.",
+  "The parts add up to its price, and it still makes a profit."
+ ],
+ "against": [
+  "It plans 1,120 expert days. The estimate assumes 1,600.",
+  "Two senior engineers are shared with another project until March 2027."
+ ]
+}

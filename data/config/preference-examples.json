@@ -1,0 +1,16 @@
+{
+  "note": "Checked by both the Python and the TypeScript engines. The first seven are the worked examples in Annexure 21 of the 2025 manual.",
+  "bidders": {
+    "A": [100, false, false], "B": [110, false, true], "C": [112, true, false], "D": [115, true, true],
+    "E": [118, false, true], "F": [120, true, true], "G": [120, true, false]
+  },
+  "examples": [
+    { "quantity": 100, "small_accept": "CD", "local_accept": "B", "award": { "A": 37, "B": 37, "C": 13, "D": 13 } },
+    { "quantity": 100, "small_accept": "C", "local_accept": "B", "award": { "A": 37, "B": 38, "C": 25 } },
+    { "quantity": 100, "small_accept": "D", "local_accept": "D", "award": { "A": 37, "D": 63 } },
+    { "quantity": 100, "small_accept": "CD", "local_accept": "D", "award": { "A": 37, "C": 13, "D": 50 } },
+    { "quantity": 100, "small_accept": "C", "local_accept": "F", "award": { "A": 37, "C": 25, "F": 38 } },
+    { "quantity": 100, "small_accept": "", "local_accept": "B", "award": { "A": 50, "B": 50 } },
+    { "quantity": 100, "small_accept": "C", "local_accept": "", "award": { "A": 75, "C": 25 } }
+  ]
+}

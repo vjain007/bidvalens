@@ -1,0 +1,312 @@
+{
+  "bid": "B24",
+  "bidder": "Abhravik Trading Limited",
+  "scenario": "dealer_ok",
+  "split": "tuning",
+  "tags": [],
+  "warnings": [],
+  "criteria": {
+    "C1": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "turnover": {
+          "2023-24": 458595000,
+          "2024-25": 507154000,
+          "2025-26": 517257000
+        },
+        "ca_turnover": {
+          "2023-24": 458595000,
+          "2024-25": 507154000,
+          "2025-26": 517257000
+        }
+      },
+      "evidence": [
+        {
+          "file": "Doc02.pdf",
+          "page": 2,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "Doc05.pdf",
+          "page": 1,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "Doc03.pdf",
+          "page": 2,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "Doc05.pdf",
+          "page": 1,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "Doc04.pdf",
+          "page": 2,
+          "fact": "turnover:2025-26"
+        },
+        {
+          "file": "Doc05.pdf",
+          "page": 1,
+          "fact": "turnover:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C2": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "orders": [
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 1240,
+            "completed": "2021-07-01",
+            "certificate": "english"
+          },
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 1090,
+            "completed": "2024-12-05",
+            "certificate": "english"
+          },
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 1140,
+            "completed": "2020-07-03",
+            "certificate": "english"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "file": "Doc06.pdf",
+          "page": 1,
+          "fact": "order:0"
+        },
+        {
+          "file": "Doc07.pdf",
+          "page": 1,
+          "fact": "completion:0"
+        },
+        {
+          "file": "Doc08.pdf",
+          "page": 1,
+          "fact": "order:1"
+        },
+        {
+          "file": "Doc09.pdf",
+          "page": 1,
+          "fact": "completion:1"
+        },
+        {
+          "file": "Doc10.pdf",
+          "page": 1,
+          "fact": "order:2"
+        },
+        {
+          "file": "Doc11.pdf",
+          "page": 1,
+          "fact": "completion:2"
+        }
+      ],
+      "note": ""
+    },
+    "C3": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "net_worth": 198193000
+      },
+      "evidence": [
+        {
+          "file": "Doc04.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        },
+        {
+          "file": "Doc05.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C4": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "valid_until": "2028-07-22"
+      },
+      "evidence": [
+        {
+          "file": "Doc12.pdf",
+          "page": 1,
+          "fact": "iso"
+        }
+      ],
+      "note": ""
+    },
+    "C5": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "route": "guarantee",
+        "amount": 1920000,
+        "valid_until": "2027-05-31"
+      },
+      "evidence": [
+        {
+          "file": "Doc13.pdf",
+          "page": 1,
+          "fact": "emd"
+        }
+      ],
+      "note": ""
+    },
+    "C6": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "signed": true
+      },
+      "evidence": [
+        {
+          "file": "Doc14.pdf",
+          "page": 3,
+          "fact": "integrity_pact"
+        }
+      ],
+      "note": ""
+    },
+    "C7": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "present": true
+      },
+      "evidence": [
+        {
+          "file": "Doc15.pdf",
+          "page": 1,
+          "fact": "declaration"
+        }
+      ],
+      "note": ""
+    },
+    "C8": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "required": true,
+        "present": true
+      },
+      "evidence": [
+        {
+          "file": "Doc17.pdf",
+          "page": 1,
+          "fact": "authorisation"
+        }
+      ],
+      "note": ""
+    }
+  },
+  "qualified": true,
+  "preferences": {
+    "category": "large",
+    "mse_eligible": false,
+    "local_content": 36,
+    "class_1": false
+  },
+  "documents": [
+    {
+      "file": "Doc01.pdf",
+      "type": "cover_letter",
+      "scan": "light"
+    },
+    {
+      "file": "Doc02.pdf",
+      "type": "financial_statement",
+      "scan": "light"
+    },
+    {
+      "file": "Doc03.pdf",
+      "type": "financial_statement",
+      "scan": null
+    },
+    {
+      "file": "Doc04.pdf",
+      "type": "financial_statement",
+      "scan": "light"
+    },
+    {
+      "file": "Doc05.pdf",
+      "type": "ca_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc06.pdf",
+      "type": "purchase_order",
+      "scan": null
+    },
+    {
+      "file": "Doc07.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc08.pdf",
+      "type": "purchase_order",
+      "scan": null
+    },
+    {
+      "file": "Doc09.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc10.pdf",
+      "type": "purchase_order",
+      "scan": "light"
+    },
+    {
+      "file": "Doc11.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc12.pdf",
+      "type": "iso_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc13.pdf",
+      "type": "emd_guarantee",
+      "scan": null
+    },
+    {
+      "file": "Doc14.pdf",
+      "type": "integrity_pact",
+      "scan": null
+    },
+    {
+      "file": "Doc15.pdf",
+      "type": "non_debarment_declaration",
+      "scan": "light"
+    },
+    {
+      "file": "Doc16.pdf",
+      "type": "local_content_certificate",
+      "scan": null
+    },
+    {
+      "file": "Doc17.pdf",
+      "type": "manufacturer_authorisation",
+      "scan": "light"
+    }
+  ],
+  "after_reply": {},
+  "unit_price": 46200
+}

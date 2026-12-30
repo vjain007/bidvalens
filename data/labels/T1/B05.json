@@ -1,0 +1,259 @@
+{
+  "bid": "B05",
+  "bidder": "Eklavorn Metals Private Limited",
+  "scenario": "related_a",
+  "split": "reporting",
+  "tags": [
+    "related_bidders",
+    "amounts_in_words"
+  ],
+  "warnings": [
+    "related_bidders"
+  ],
+  "criteria": {
+    "C1": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "turnover": {
+          "2023-24": 99105000,
+          "2024-25": 104037000,
+          "2025-26": 108274000
+        },
+        "ca_turnover": {
+          "2023-24": 99105000,
+          "2024-25": 104037000,
+          "2025-26": 108274000
+        }
+      },
+      "evidence": [
+        {
+          "file": "scan_0002.pdf",
+          "page": 2,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "scan_0005.pdf",
+          "page": 1,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "scan_0003.pdf",
+          "page": 2,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "scan_0005.pdf",
+          "page": 1,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "scan_0004.pdf",
+          "page": 2,
+          "fact": "turnover:2025-26"
+        },
+        {
+          "file": "scan_0005.pdf",
+          "page": 1,
+          "fact": "turnover:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C2": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "orders": [
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 2180,
+            "completed": "2022-02-03",
+            "certificate": "english"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "file": "scan_0006.pdf",
+          "page": 1,
+          "fact": "order:0"
+        },
+        {
+          "file": "scan_0007.pdf",
+          "page": 1,
+          "fact": "completion:0"
+        }
+      ],
+      "note": ""
+    },
+    "C3": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "net_worth": 37127000
+      },
+      "evidence": [
+        {
+          "file": "scan_0004.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        },
+        {
+          "file": "scan_0005.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C4": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "valid_until": "2028-09-27"
+      },
+      "evidence": [
+        {
+          "file": "scan_0008.pdf",
+          "page": 1,
+          "fact": "iso"
+        }
+      ],
+      "note": ""
+    },
+    "C5": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "route": "guarantee",
+        "amount": 1920000,
+        "valid_until": "2027-04-30"
+      },
+      "evidence": [
+        {
+          "file": "scan_0009.pdf",
+          "page": 1,
+          "fact": "emd"
+        }
+      ],
+      "note": ""
+    },
+    "C6": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "signed": true
+      },
+      "evidence": [
+        {
+          "file": "scan_0010.pdf",
+          "page": 3,
+          "fact": "integrity_pact"
+        }
+      ],
+      "note": ""
+    },
+    "C7": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "present": true
+      },
+      "evidence": [
+        {
+          "file": "scan_0011.pdf",
+          "page": 1,
+          "fact": "declaration"
+        }
+      ],
+      "note": ""
+    },
+    "C8": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "required": false
+      },
+      "evidence": [
+        {
+          "file": "scan_0001.pdf",
+          "page": 1,
+          "fact": "bidder_details"
+        }
+      ],
+      "note": "Not applicable to a manufacturer."
+    }
+  },
+  "qualified": true,
+  "preferences": {
+    "category": "medium",
+    "mse_eligible": false,
+    "local_content": 46,
+    "class_1": false
+  },
+  "documents": [
+    {
+      "file": "scan_0001.pdf",
+      "type": "cover_letter",
+      "scan": "light"
+    },
+    {
+      "file": "scan_0002.pdf",
+      "type": "financial_statement",
+      "scan": null
+    },
+    {
+      "file": "scan_0003.pdf",
+      "type": "financial_statement",
+      "scan": "light"
+    },
+    {
+      "file": "scan_0004.pdf",
+      "type": "financial_statement",
+      "scan": null
+    },
+    {
+      "file": "scan_0005.pdf",
+      "type": "ca_certificate",
+      "scan": null
+    },
+    {
+      "file": "scan_0006.pdf",
+      "type": "purchase_order",
+      "scan": "light"
+    },
+    {
+      "file": "scan_0007.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "scan_0008.pdf",
+      "type": "iso_certificate",
+      "scan": null
+    },
+    {
+      "file": "scan_0009.pdf",
+      "type": "emd_guarantee",
+      "scan": null
+    },
+    {
+      "file": "scan_0010.pdf",
+      "type": "integrity_pact",
+      "scan": null
+    },
+    {
+      "file": "scan_0011.pdf",
+      "type": "non_debarment_declaration",
+      "scan": null
+    },
+    {
+      "file": "scan_0012.pdf",
+      "type": "local_content_certificate",
+      "scan": "light"
+    }
+  ],
+  "after_reply": {},
+  "unit_price": 44150
+}

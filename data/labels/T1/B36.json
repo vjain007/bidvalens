@@ -1,0 +1,280 @@
+{
+  "bid": "B36",
+  "bidder": "Rishovar Castings Private Limited",
+  "scenario": "clean_r2",
+  "split": "reporting",
+  "tags": [],
+  "warnings": [],
+  "criteria": {
+    "C1": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "turnover": {
+          "2023-24": 79753000,
+          "2024-25": 87360000,
+          "2025-26": 88447000
+        },
+        "ca_turnover": {
+          "2023-24": 79753000,
+          "2024-25": 87360000,
+          "2025-26": 88447000
+        }
+      },
+      "evidence": [
+        {
+          "file": "Annexure-02.pdf",
+          "page": 2,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "Annexure-05.pdf",
+          "page": 1,
+          "fact": "turnover:2023-24"
+        },
+        {
+          "file": "Annexure-03.pdf",
+          "page": 2,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "Annexure-05.pdf",
+          "page": 1,
+          "fact": "turnover:2024-25"
+        },
+        {
+          "file": "Annexure-04.pdf",
+          "page": 2,
+          "fact": "turnover:2025-26"
+        },
+        {
+          "file": "Annexure-05.pdf",
+          "page": 1,
+          "fact": "turnover:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C2": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "orders": [
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 1230,
+            "completed": "2022-12-22",
+            "certificate": "english"
+          },
+          {
+            "product": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+            "quantity": 1380,
+            "completed": "2024-03-20",
+            "certificate": "english"
+          }
+        ]
+      },
+      "evidence": [
+        {
+          "file": "Annexure-06.pdf",
+          "page": 1,
+          "fact": "order:0"
+        },
+        {
+          "file": "Annexure-07.pdf",
+          "page": 1,
+          "fact": "completion:0"
+        },
+        {
+          "file": "Annexure-08.pdf",
+          "page": 1,
+          "fact": "order:1"
+        },
+        {
+          "file": "Annexure-09.pdf",
+          "page": 1,
+          "fact": "completion:1"
+        }
+      ],
+      "note": ""
+    },
+    "C3": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "net_worth": 35590000
+      },
+      "evidence": [
+        {
+          "file": "Annexure-04.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        },
+        {
+          "file": "Annexure-05.pdf",
+          "page": 1,
+          "fact": "net_worth:2025-26"
+        }
+      ],
+      "note": ""
+    },
+    "C4": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "valid_until": "2027-02-05"
+      },
+      "evidence": [
+        {
+          "file": "Annexure-10.pdf",
+          "page": 1,
+          "fact": "iso"
+        }
+      ],
+      "note": ""
+    },
+    "C5": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "route": "guarantee",
+        "amount": 1920000,
+        "valid_until": "2027-05-15"
+      },
+      "evidence": [
+        {
+          "file": "Annexure-11.pdf",
+          "page": 1,
+          "fact": "emd"
+        }
+      ],
+      "note": ""
+    },
+    "C6": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "signed": true
+      },
+      "evidence": [
+        {
+          "file": "Annexure-12.pdf",
+          "page": 3,
+          "fact": "integrity_pact"
+        }
+      ],
+      "note": ""
+    },
+    "C7": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "present": true
+      },
+      "evidence": [
+        {
+          "file": "Annexure-13.pdf",
+          "page": 1,
+          "fact": "declaration"
+        }
+      ],
+      "note": ""
+    },
+    "C8": {
+      "status": "PASS",
+      "review_expected": false,
+      "values": {
+        "required": false
+      },
+      "evidence": [
+        {
+          "file": "Annexure-01.pdf",
+          "page": 1,
+          "fact": "bidder_details"
+        }
+      ],
+      "note": "Not applicable to a manufacturer."
+    }
+  },
+  "qualified": true,
+  "preferences": {
+    "category": "medium",
+    "mse_eligible": false,
+    "local_content": 54,
+    "class_1": true
+  },
+  "documents": [
+    {
+      "file": "Annexure-01.pdf",
+      "type": "cover_letter",
+      "scan": "light"
+    },
+    {
+      "file": "Annexure-02.pdf",
+      "type": "financial_statement",
+      "scan": "light"
+    },
+    {
+      "file": "Annexure-03.pdf",
+      "type": "financial_statement",
+      "scan": null
+    },
+    {
+      "file": "Annexure-04.pdf",
+      "type": "financial_statement",
+      "scan": "light"
+    },
+    {
+      "file": "Annexure-05.pdf",
+      "type": "ca_certificate",
+      "scan": null
+    },
+    {
+      "file": "Annexure-06.pdf",
+      "type": "purchase_order",
+      "scan": null
+    },
+    {
+      "file": "Annexure-07.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "Annexure-08.pdf",
+      "type": "purchase_order",
+      "scan": "light"
+    },
+    {
+      "file": "Annexure-09.pdf",
+      "type": "completion_certificate",
+      "scan": null
+    },
+    {
+      "file": "Annexure-10.pdf",
+      "type": "iso_certificate",
+      "scan": null
+    },
+    {
+      "file": "Annexure-11.pdf",
+      "type": "emd_guarantee",
+      "scan": null
+    },
+    {
+      "file": "Annexure-12.pdf",
+      "type": "integrity_pact",
+      "scan": "light"
+    },
+    {
+      "file": "Annexure-13.pdf",
+      "type": "non_debarment_declaration",
+      "scan": null
+    },
+    {
+      "file": "Annexure-14.pdf",
+      "type": "local_content_certificate",
+      "scan": "light"
+    }
+  ],
+  "after_reply": {},
+  "unit_price": 43700
+}

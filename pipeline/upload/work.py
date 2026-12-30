@@ -1,0 +1,400 @@
+"""The long steps: read the files, suggest criteria, check the bids. Each runs in the background."""
+
+import threading
+import traceback
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
+
+from evaluate import adapter
+
+from . import files, reader
+from .store import Store, now
+
+
+class Busy(ValueError):
+    pass
+
+
+def _load(job):
+    path, cache = job
+    try:
+        return files.load(path, cache), None
+    except files.Refused as e:
+        return None, str(e)
+    except Exception as e:  # one damaged file must not stop the others
+        return None, f"Could not be opened ({type(e).__name__})"
+
+
+class Work:
+    def __init__(self, store: Store, model=None, processes=3):
+        self.store, self.processes = store, processes
+        self.model = model or (
+            lambda pid, limit: adapter.Model(
+                budget=limit, cache=store.folder(pid) / "cache/model", timeout=300
+            )
+        )
+
+    # Reading saved pages
+
+    def pages(self, pid, file):
+        return files.load(self.store.path(pid, file), self.store.folder(pid) / "cache/pages")
+
+    def readable(self, project, bidder):
+        return [
+            f
+            for f in project["files"]
+            if f["bidder"] == bidder and f["role"] == "read" and f["pages"]
+        ]
+
+    def bidders(self, project):
+        return sorted({f["bidder"] for f in project["files"] if f["bidder"]}, key=str.lower)
+
+    def tender(self, project):
+        """The tender's own pages, or the form that the bids share if no tender was uploaded."""
+        own = self.readable(project, None)
+        if own:
+            return [(f["id"], self.pages(project["id"], f)) for f in own], "files"
+        bids = {
+            b: {f["id"]: self.pages(project["id"], f) for f in self.readable(project, b)}
+            for b in self.bidders(project)
+        }
+        best, found = files.shared_text({b: d for b, d in bids.items() if d})
+        return [(best, found)], "shared"
+
+    # Cost, always shown before anything is sent
+
+    def cost(self, project) -> dict:
+        name = adapter.settings().get("OPENAI_COMPATIBLE_MODEL") or "gpt-6-luna"
+        size = {f["id"]: f.get("characters", 0) for f in project["files"]}
+        own = self.readable(project, None)
+        bids = [
+            sum(size[f["id"]] for f in self.readable(project, b)) for b in self.bidders(project)
+        ]
+        tender = sum(size[f["id"]] for f in own) or max(bids, default=0)
+        count = sum(f["pages"] for f in own) or 60
+        asks = len(reader.questions([c for c in project["criteria"] if c["include"]]))
+        return {
+            "model": name,
+            "criteria": reader.estimate(name, adapter.PRICES, tender * 2.2, 1, count * 250),
+            "findings": reader.estimate(
+                name, adapter.PRICES, sum(bids), asks, asks * len(bids) * reader.BATCH * 250
+            ),
+        }
+
+    # Background steps
+
+    def start(self, pid, step, run):
+        with self.store.change(pid) as project:
+            if project["job"] and not project["job"]["finished"]:
+                raise Busy("Another step is still running")
+            project["job"] = {
+                "step": step,
+                "done": 0,
+                "total": 0,
+                "finished": False,
+                "error": None,
+                "started": now(),
+            }
+
+        def body():
+            error = None
+            try:
+                run()
+            except KeyError:
+                return  # deleted while running
+            except (files.Refused, RuntimeError, LookupError, ValueError) as e:
+                error = str(e)[:300]
+            except Exception as e:
+                traceback.print_exc()
+                error = f"Something went wrong ({type(e).__name__}). See the program window"
+            try:
+                with self.store.change(pid) as project:
+                    project["job"] |= {"finished": True, "error": error}
+            except KeyError:
+                pass
+
+        thread = threading.Thread(target=body, daemon=True)
+        thread.start()
+        return thread
+
+    def _step(self, pid, total=None):
+        with self.store.change(pid) as project:
+            if total is None:
+                project["job"]["done"] += 1
+            else:
+                project["job"]["total"] = total
+
+    def _spend(self, pid, model):
+        with self.store.change(pid) as project:
+            project["spent"] = round(project["spent"] + model.spent, 4)
+
+    def prepare(self, pid):
+        """Free: runs on this computer only."""
+
+        def run():
+            project = self.store.get(pid)
+            todo = [f for f in project["files"] if f["role"] == "read" and f["pages"] is None]
+            self._step(pid, len(todo))
+            cache = self.store.folder(pid) / "cache/pages"
+            with ProcessPoolExecutor(self.processes) as pool:
+                jobs = {pool.submit(_load, (self.store.path(pid, f), cache)): f["id"] for f in todo}
+                for job in as_completed(jobs):
+                    found, error = job.result()
+                    with self.store.change(pid) as current:
+                        file = next(f for f in current["files"] if f["id"] == jobs[job])
+                        if error:
+                            file |= {"role": "skip", "reason": error}
+                        else:
+                            file |= {
+                                "pages": len(found),
+                                "scanned": sum(p["source"] == "ocr" for p in found),
+                                "characters": len(reader.as_text(file["id"], found)),
+                                "warnings": reader.warnings(file["name"], found, ""),
+                            }
+                        current["job"]["done"] += 1
+
+        return self.start(pid, "prepare", run)
+
+    def suggest(self, pid, limit):
+        project = self.store.get(pid)
+        if not any(f["role"] == "read" and f["pages"] for f in project["files"]):
+            raise ValueError("Read the files first")
+        if project["technical_done"]:
+            raise ValueError("The technical check is finished, so nothing can change")
+
+        def run():
+            model = self.model(pid, limit)
+            try:
+                tender, source = self.tender(project)
+                chunks = reader.tender_chunks(tender)
+                self._step(pid, len(chunks) + 1)
+                scoring = reader.read_scoring(model, tender)
+                self._step(pid)
+                with ThreadPoolExecutor(4) as pool:
+                    jobs = [pool.submit(reader.read_criteria, model, c, scoring) for c in chunks]
+                    for _ in as_completed(jobs):
+                        self._step(pid)
+                    criteria = reader.merge([c for j in jobs for c in j.result()])
+                criteria = reader.numbered(criteria + reader.missed(tender, criteria))
+                found = {
+                    f["id"]: reader.warnings(f["name"], self.pages(pid, f), scoring["number"])
+                    for f in project["files"]
+                    if f["bidder"] and f["role"] == "read" and f["pages"]
+                }
+                with self.store.change(pid) as current:
+                    current |= {
+                        "scoring": scoring,
+                        "criteria": criteria,
+                        "tender_source": source,
+                        "confirmed": False,
+                        "findings": {},
+                        "technical_done": False,
+                        "qualified": [],
+                    }
+                    for f in current["files"]:
+                        f["warnings"] = found.get(f["id"], f["warnings"])
+                    self.note(current, "criteria_suggested", count=len(criteria))
+            finally:
+                self._spend(pid, model)
+
+        return self.start(pid, "criteria", run)
+
+    def check(self, pid, limit):
+        project = self.store.get(pid)
+        if not project["confirmed"]:
+            raise ValueError("Confirm the criteria first")
+        if project["technical_done"]:
+            raise ValueError("The technical check is finished, so nothing can change")
+        criteria = [c for c in project["criteria"] if c["include"]]
+        batches = reader.questions(criteria)
+        number = project["scoring"]["number"]
+
+        def one(model, bidder):
+            documents = {f["id"]: self.pages(pid, f) for f in self.readable(project, bidder)}
+            parts = reader.bid_parts(list(documents.items()))
+
+            def ask(batch):
+                replies = [reader.ask_findings(model, p, batch, number) for p in parts]
+                found = reader.combine(batch, replies)
+                result = {k: reader.verify(f, documents) for k, f in found.items()}
+                with self.store.change(pid) as current:
+                    current["findings"].setdefault(bidder, {}).update(result)
+                    current["job"]["done"] += 1
+
+            ask(
+                batches[0]
+            )  # the first question stores the bid at the provider, so the rest cost less
+            with ThreadPoolExecutor(3) as pool:
+                list(pool.map(ask, batches[1:]))
+
+        def run():
+            model = self.model(pid, limit)
+            who = [b for b in self.bidders(project) if self.readable(project, b)]
+            self._step(pid, len(who) * len(batches))
+            try:
+                with ThreadPoolExecutor(3) as pool:
+                    list(pool.map(lambda b: one(model, b), who))
+                with self.store.change(pid) as current:
+                    self.note(current, "bids_checked", bidders=len(who), criteria=len(criteria))
+            finally:
+                self._spend(pid, model)
+
+        return self.start(pid, "findings", run)
+
+    # What people decide. Everything is added to the log; nothing in it is changed later.
+
+    @staticmethod
+    def note(project, kind, **details):
+        project["log"].append({"at": now(), "type": kind, **details})
+
+    def edit_criteria(self, pid, criteria, scoring, confirm):
+        with self.store.change(pid) as project:
+            _idle(project)
+            if project["technical_done"]:
+                raise ValueError("The technical check is finished, so nothing can change")
+            old = {c["id"]: c for c in project["criteria"]}
+            fresh = []
+            groups = [
+                {"title": str(g["title"])[:200], "points": float(g["points"])}
+                for g in scoring["groups"]
+            ]
+            if any(not 0 < g["points"] <= 10000 for g in groups):
+                raise ValueError("Points must be above zero")
+            number = max((int(k[1:]) for k in old), default=0)
+            for c in criteria:
+                base = old.get(c.get("id"))
+                if base is None:
+                    number += 1
+                    base = {
+                        "id": f"R{number:02d}",
+                        "section": "",
+                        "quote": "",
+                        "file": None,
+                        "page": None,
+                        "box": None,
+                        "checked": False,
+                    }
+                title, requirement = (
+                    str(c["title"]).strip()[:200],
+                    str(c["requirement"]).strip()[:1000],
+                )
+                if not title or not requirement:
+                    raise ValueError("Every criterion needs a name and a requirement")
+                group = c.get("group")
+                fresh.append(
+                    {
+                        **base,
+                        "section": str(c.get("section") or "")[:60],
+                        "title": title,
+                        "requirement": requirement,
+                        "kind": "judgement" if c.get("kind") == "judgement" else "fact",
+                        "group": group
+                        if isinstance(group, int) and 1 <= group <= len(groups)
+                        else None,
+                        "include": bool(c["include"]),
+                    }
+                )
+            if confirm and not any(c["include"] for c in fresh):
+                raise ValueError("Keep at least one criterion")
+            threshold = scoring.get("threshold")
+            changed = fresh != project["criteria"]
+            project["criteria"] = fresh
+            project["scoring"] |= {
+                "scheme": "points" if groups else "pass_fail",
+                "threshold": float(threshold) if threshold is not None else None,
+                "groups": groups,
+            }
+            project["confirmed"] = bool(confirm)
+            if changed:
+                project |= {"findings": {}, "technical_done": False, "qualified": []}
+            if confirm:
+                self.note(project, "criteria_confirmed", count=sum(c["include"] for c in fresh))
+
+    def decide(self, pid, action):
+        with self.store.change(pid) as project:
+            _idle(project)
+            kind = action.get("type")
+            if project["technical_done"]:
+                raise ValueError("The technical check is finished, so nothing can change")
+            if kind == "finding":
+                found = project["findings"].get(action["bidder"], {}).get(action["criterion"])
+                if found is None:
+                    raise ValueError("There is no finding to decide")
+                if action["status"] not in ("FOUND", "GAP", "NOT_FOUND"):
+                    raise ValueError("Choose a result")
+                reason = str(action.get("reason") or "").strip()[:500]
+                if action["status"] != found["status"] and not reason:
+                    raise ValueError("Give a reason when you change the AI's result")
+                self.note(
+                    project,
+                    "finding",
+                    bidder=action["bidder"],
+                    criterion=action["criterion"],
+                    suggested=found["status"],
+                    status=action["status"],
+                    reason=reason,
+                )
+            elif kind == "points":
+                groups = project["scoring"]["groups"]
+                group, value = int(action["group"]), float(action["points"])
+                if action["bidder"] not in self.bidders(project) or not 1 <= group <= len(groups):
+                    raise ValueError("Unknown bidder or part")
+                if not 0 <= value <= groups[group - 1]["points"]:
+                    raise ValueError(f"Points must be from 0 to {groups[group - 1]['points']:g}")
+                self.note(project, "points", bidder=action["bidder"], group=group, points=value)
+            elif kind == "technical_done":
+                if not project["findings"]:
+                    raise ValueError("Check the bids first")
+                self._qualify(project, action.get("results") or {})
+            else:
+                raise ValueError("Unknown action")
+
+    def _qualify(self, project, results):
+        """A person says who qualifies. Everyone else needs a reason, and their price stays closed."""
+        scoring, qualified, reasons = project["scoring"], [], {}
+        for bidder in project["findings"]:
+            result = results.get(bidder) or {}
+            if result.get("qualifies") is True:
+                total = points_total(project, bidder)
+                if scoring["groups"] and total is None:
+                    raise ValueError(f"Give {bidder} points for every part first")
+                if None not in (total, scoring["threshold"]) and total < scoring["threshold"]:
+                    raise ValueError(f"{bidder} is below the points needed")
+                qualified.append(bidder)
+            else:
+                reasons[bidder] = str(result.get("reason") or "").strip()[:500]
+                if not reasons[bidder]:
+                    raise ValueError(f"Give a reason why {bidder} does not qualify")
+        project["technical_done"], project["qualified"] = True, qualified
+        self.note(project, "technical_done", qualified=qualified, reasons=reasons)
+
+    def set_role(self, pid, fid, role):
+        with self.store.change(pid) as project:
+            _idle(project)
+            file = next((f for f in project["files"] if f["id"] == fid), None)
+            if file is None or role not in ("read", "price", "skip"):
+                raise ValueError("Unknown file or choice")
+            if (
+                role == "read"
+                and files.first_role(file["name"])[1] == "This file type cannot be read"
+            ):
+                raise ValueError("This file type cannot be read")
+            if file["role"] == "price" and project["findings"]:
+                raise ValueError("Price files stay closed once the bids have been checked")
+            file |= {"role": role, "reason": "" if role == "read" else "Your choice"}
+
+
+def points_total(project, bidder) -> float | None:
+    """The person's points added up, or None while any part has none. Confirming criteria starts afresh."""
+    given = {}
+    for entry in project["log"]:
+        if entry["type"] == "criteria_confirmed":
+            given = {}
+        elif entry["type"] == "points" and entry["bidder"] == bidder:
+            given[entry["group"]] = entry["points"]
+    groups = project["scoring"]["groups"]
+    return round(sum(given.values()), 2) if groups and len(given) == len(groups) else None
+
+
+def _idle(project):
+    if project["job"] and not project["job"]["finished"]:
+        raise Busy("Wait for the current step to finish")

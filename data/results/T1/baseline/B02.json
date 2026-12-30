@@ -1,0 +1,363 @@
+{
+ "bid": "B02",
+ "reader": "baseline",
+ "model": null,
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no turnover evidence for FY 2024-25, 2025-26",
+   "score": 0.4,
+   "steps": [
+    "FY 2023-24: ₹0",
+    "FY 2024-25: no figure found",
+    "FY 2025-26: no figure found"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.343,
+      0.2409,
+      0.4611,
+      0.25
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "Rs. 0.2109 Uns",
+     "english": null,
+     "value": 0,
+     "score": 0.241,
+     "alternatives": []
+    }
+   ],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C2": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: completed similar orders are too few or too small",
+   "score": 0.3,
+   "steps": [
+    "Order SCAN_0006.PDF: 0 Nos., no completion certificate",
+    "Similar work? Keyword match on 'Cast steel gate valves, flanged. bolted bonnet,'",
+    "Order P020209735: 0 Nos., completion date not found",
+    "Similar work? Keyword match on 'Cast steel gate valves. flanged. bolted bonnet, Class 300'",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.1758,
+      0.2692,
+      0.4899,
+      0.2817
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged. bolted bonnet,",
+     "english": null,
+     "value": "Cast steel gate valves, flanged. bolted bonnet,",
+     "score": 0.636,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.3856,
+      0.2257,
+      0.7691,
+      0.2498
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves. flanged. bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves. flanged. bolted bonnet, Class 300",
+     "score": 0.607,
+     "alternatives": []
+    }
+   ],
+   "suggested": "FAIL",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C3": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: no net worth figure for FY 2025-26",
+   "score": 0.66,
+   "steps": [],
+   "evidence": [],
+   "suggested": "MISSING",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C4": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Certificate found, but its validity date could not be read",
+   "score": 0.3,
+   "steps": [],
+   "evidence": [],
+   "suggested": "NEEDS_REVIEW",
+   "confidence": "low",
+   "can_clarify": true
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Amount and validity meet the requirement",
+   "score": 0.946,
+   "steps": [
+    "Amount: ₹19,20,000, required ₹19,20,000",
+    "Valid until: 30.04.2027, required 30.04.2027"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0009.pdf",
+     "page": 1,
+     "box": [
+      0.4231,
+      0.3016,
+      0.837,
+      0.3231
+     ],
+     "field": "emd_words",
+     "period": null,
+     "raw": "Rupees Nineteen Lakh Twenty Thousand only",
+     "english": null,
+     "value": 1920000,
+     "score": 0.954,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0009.pdf",
+     "page": 1,
+     "box": [
+      0.5465,
+      0.3662,
+      0.6352,
+      0.3783
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "30.04.2027",
+     "english": null,
+     "value": "2027-04-30",
+     "score": 0.946,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: scan_0010.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0010.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.292,
+      0.42,
+      0.372
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.85,
+   "steps": [
+    "Document found: scan_0011.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0011.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3042,
+      0.42,
+      0.3842
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.85,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "medium",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "NEEDS_REVIEW",
+   "reason": "Uncertain reading. Best estimate: not applicable: the bidder is the manufacturer",
+   "score": 0.78,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0001.pdf",
+     "page": 1,
+     "box": [
+      0.3834,
+      0.3773,
+      0.4751,
+      0.3976
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufactures",
+     "english": null,
+     "value": "Manufactures",
+     "score": 0.78,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "low",
+   "can_clarify": true
+  }
+ },
+ "after_reply": null,
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 269, Growth Centre, Kalpavan, Uttarvan State 000 017 [SAMPLE]",
+  "directors": null,
+  "phone": "910000000002",
+  "bank_account": "SAMPLE-AC-000002"
+ },
+ "local_content": 47,
+ "enterprise": {
+  "category": null,
+  "activity": null
+ },
+ "documents": [
+  {
+   "file": "scan_0001.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.495,
+   "worst_page": 2,
+   "page_count": 2
+  },
+  {
+   "file": "scan_0002.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.6,
+   "worst_page": 2,
+   "page_count": 5
+  },
+  {
+   "file": "scan_0003.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.564,
+   "worst_page": 2,
+   "page_count": 5
+  },
+  {
+   "file": "scan_0004.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 0.594,
+   "worst_page": 2,
+   "page_count": 5
+  },
+  {
+   "file": "scan_0005.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 0.638,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0006.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 0.662,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "scan_0007.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 0.789,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0008.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.728,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0009.pdf",
+   "type": "emd_guarantee",
+   "type_agreed": true,
+   "quality": 0.798,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0010.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 0.725,
+   "worst_page": 3,
+   "page_count": 3
+  },
+  {
+   "file": "scan_0011.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.697,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0012.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 0.683,
+   "worst_page": 1,
+   "page_count": 1
+  }
+ ]
+}

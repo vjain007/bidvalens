@@ -1,0 +1,988 @@
+{
+ "bid": "B01",
+ "reader": "ai",
+ "model": "gpt-6-luna",
+ "threshold": 0.8,
+ "criteria": {
+  "C1": {
+   "status": "MISSING",
+   "reason": "No turnover evidence for FY 2023-24",
+   "score": 0.96,
+   "steps": [
+    "FY 2023-24: no figure found",
+    "FY 2024-25: ₹6,17,50,000",
+    "FY 2025-26: ₹6,61,20,000"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0002.pdf",
+     "page": 2,
+     "box": [
+      0.6551,
+      0.2141,
+      0.7034,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "6.1750",
+     "english": null,
+     "value": 61750000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2663,
+      0.4335,
+      0.2751
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 6,17,50,000",
+     "english": null,
+     "value": 61750000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0003.pdf",
+     "page": 2,
+     "box": [
+      0.6551,
+      0.2141,
+      0.7034,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "6.6120",
+     "english": null,
+     "value": 66120000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2887,
+      0.4335,
+      0.2975
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 6,61,20,000",
+     "english": null,
+     "value": 66120000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "MISSING",
+   "confidence": "high",
+   "can_clarify": true
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.98,
+   "steps": [
+    "Order P020224049: 2,130 Nos., completed 05.12.2022",
+    "Similar work? The product is cast-steel gate valves, which are expressly included in the definition.",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.5719,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,130",
+     "english": null,
+     "value": 2130,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.1729,
+      0.2722,
+      0.4862,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.2574,
+      0.4715,
+      0.2662
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,130 Nos.",
+     "english": null,
+     "value": 2130,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.3022,
+      0.4853,
+      0.3098
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "05-Dec-2022",
+     "english": null,
+     "value": "2022-12-05",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.2346,
+      0.7831,
+      0.2449
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.98,
+   "steps": [
+    "Net worth, FY 2025-26: ₹1,68,35,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0003.pdf",
+     "page": 1,
+     "box": [
+      0.6557,
+      0.3155,
+      0.7037,
+      0.3239
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "1.6835",
+     "english": null,
+     "value": 16835000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.445,
+      0.3173,
+      0.547,
+      0.327
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "₹ 1,68,35,000",
+     "english": null,
+     "value": 16835000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.98,
+   "steps": [
+    "Valid until: 07.11.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.3469,
+      0.5365,
+      0.3555
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "7th November 2027",
+     "english": null,
+     "value": "2027-11-07",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.5925,
+      0.2529,
+      0.7017,
+      0.2617
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Exempt as a micro or small manufacturer",
+   "score": 0.98,
+   "steps": [
+    "Enterprise category: small",
+    "Major activity: manufacturing",
+    "Exempt: micro and small enterprises that manufacture"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0008.pdf",
+     "page": 1,
+     "box": [
+      0.4201,
+      0.2175,
+      0.4716,
+      0.2251
+     ],
+     "field": "category",
+     "period": null,
+     "raw": "SMALL",
+     "english": null,
+     "value": "SMALL",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0008.pdf",
+     "page": 1,
+     "box": [
+      0.4202,
+      0.2399,
+      0.5488,
+      0.2475
+     ],
+     "field": "activity",
+     "period": null,
+     "raw": "MANUFACTURING",
+     "english": null,
+     "value": "MANUFACTURING",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: scan_0010.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0010.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.295,
+      0.42,
+      0.3899
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: scan_0011.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0011.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3073,
+      0.42,
+      0.4011
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.98,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0001.pdf",
+     "page": 1,
+     "box": [
+      0.3825,
+      0.4221,
+      0.4777,
+      0.4364
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "after_reply": {
+  "C1": {
+   "status": "PASS",
+   "reason": "Average turnover meets the limit",
+   "score": 0.98,
+   "steps": [
+    "FY 2023-24: ₹5,83,00,000",
+    "FY 2024-25: ₹6,17,50,000",
+    "FY 2025-26: ₹6,61,20,000",
+    "Average: ₹6,20,56,666",
+    "Required: at least ₹4,80,00,000"
+   ],
+   "evidence": [
+    {
+     "file": "reply/reply-01.pdf",
+     "page": 2,
+     "box": [
+      0.8456,
+      0.2141,
+      0.8939,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2023-24",
+     "raw": "5.8300",
+     "english": null,
+     "value": 58300000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0002.pdf",
+     "page": 2,
+     "box": [
+      0.6551,
+      0.2141,
+      0.7034,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "6.1750",
+     "english": null,
+     "value": 61750000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2663,
+      0.4335,
+      0.2751
+     ],
+     "field": "turnover",
+     "period": "2024-25",
+     "raw": "₹ 6,17,50,000",
+     "english": null,
+     "value": 61750000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0003.pdf",
+     "page": 2,
+     "box": [
+      0.6551,
+      0.2141,
+      0.7034,
+      0.2225
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "6.6120",
+     "english": null,
+     "value": 66120000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.3446,
+      0.2887,
+      0.4335,
+      0.2975
+     ],
+     "field": "turnover",
+     "period": "2025-26",
+     "raw": "₹ 6,61,20,000",
+     "english": null,
+     "value": 66120000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C2": {
+   "status": "PASS",
+   "reason": "Completed similar orders meet the requirement",
+   "score": 0.98,
+   "steps": [
+    "Order P020224049: 2,130 Nos., completed 05.12.2022",
+    "Similar work? The product is cast-steel gate valves, which are expressly included in the definition.",
+    "Required, any one: 1 of at least 1,920; 2 of at least 1,200; 3 of at least 960"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.5719,
+      0.3821,
+      0.6084,
+      0.391
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,130",
+     "english": null,
+     "value": 2130,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0005.pdf",
+     "page": 1,
+     "box": [
+      0.1729,
+      0.2722,
+      0.4862,
+      0.2825
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.2574,
+      0.4715,
+      0.2662
+     ],
+     "field": "quantity",
+     "period": null,
+     "raw": "2,130 Nos.",
+     "english": null,
+     "value": 2130,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4013,
+      0.3022,
+      0.4853,
+      0.3098
+     ],
+     "field": "completion_date",
+     "period": null,
+     "raw": "05-Dec-2022",
+     "english": null,
+     "value": "2022-12-05",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0006.pdf",
+     "page": 1,
+     "box": [
+      0.4014,
+      0.2346,
+      0.7831,
+      0.2449
+     ],
+     "field": "product",
+     "period": null,
+     "raw": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "english": null,
+     "value": "Cast steel gate valves, flanged, bolted bonnet, Class 300",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C3": {
+   "status": "PASS",
+   "reason": "Net worth is positive",
+   "score": 0.98,
+   "steps": [
+    "Net worth, FY 2025-26: ₹1,68,35,000",
+    "Required: above zero"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0003.pdf",
+     "page": 1,
+     "box": [
+      0.6557,
+      0.3155,
+      0.7037,
+      0.3239
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "1.6835",
+     "english": null,
+     "value": 16835000,
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0004.pdf",
+     "page": 1,
+     "box": [
+      0.445,
+      0.3173,
+      0.547,
+      0.327
+     ],
+     "field": "net_worth",
+     "period": "2025-26",
+     "raw": "₹ 1,68,35,000",
+     "english": null,
+     "value": 16835000,
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C4": {
+   "status": "PASS",
+   "reason": "Certificate is valid on the due date",
+   "score": 0.98,
+   "steps": [
+    "Valid until: 07.11.2027",
+    "Required on: 16.11.2026"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.401,
+      0.3469,
+      0.5365,
+      0.3555
+     ],
+     "field": "valid_until",
+     "period": null,
+     "raw": "7th November 2027",
+     "english": null,
+     "value": "2027-11-07",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0007.pdf",
+     "page": 1,
+     "box": [
+      0.5925,
+      0.2529,
+      0.7017,
+      0.2617
+     ],
+     "field": "standard",
+     "period": null,
+     "raw": "ISO 9001:2015",
+     "english": null,
+     "value": "ISO 9001:2015",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C5": {
+   "status": "PASS",
+   "reason": "Exempt as a micro or small manufacturer",
+   "score": 0.98,
+   "steps": [
+    "Enterprise category: small",
+    "Major activity: manufacturing",
+    "Exempt: micro and small enterprises that manufacture"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0008.pdf",
+     "page": 1,
+     "box": [
+      0.4201,
+      0.2175,
+      0.4716,
+      0.2251
+     ],
+     "field": "category",
+     "period": null,
+     "raw": "SMALL",
+     "english": null,
+     "value": "SMALL",
+     "score": 0.98,
+     "alternatives": []
+    },
+    {
+     "file": "scan_0008.pdf",
+     "page": 1,
+     "box": [
+      0.4202,
+      0.2399,
+      0.5488,
+      0.2475
+     ],
+     "field": "activity",
+     "period": null,
+     "raw": "MANUFACTURING",
+     "english": null,
+     "value": "MANUFACTURING",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C6": {
+   "status": "PASS",
+   "reason": "Signed Integrity Pact provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: scan_0010.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0010.pdf",
+     "page": 3,
+     "box": [
+      0.1,
+      0.295,
+      0.42,
+      0.3899
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C7": {
+   "status": "PASS",
+   "reason": "Signed declaration provided",
+   "score": 0.97,
+   "steps": [
+    "Document found: scan_0011.pdf",
+    "Signature: signed"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0011.pdf",
+     "page": 1,
+     "box": [
+      0.1,
+      0.3073,
+      0.42,
+      0.4011
+     ],
+     "field": "signature",
+     "period": null,
+     "raw": "signed",
+     "english": null,
+     "value": "signed",
+     "score": 0.97,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  },
+  "C8": {
+   "status": "PASS",
+   "reason": "Not applicable: the bidder is the manufacturer",
+   "score": 0.98,
+   "steps": [
+    "Bidding as: manufacturer"
+   ],
+   "evidence": [
+    {
+     "file": "scan_0001.pdf",
+     "page": 1,
+     "box": [
+      0.3825,
+      0.4221,
+      0.4777,
+      0.4364
+     ],
+     "field": "bidding_as",
+     "period": null,
+     "raw": "Manufacturer",
+     "english": null,
+     "value": "Manufacturer",
+     "score": 0.98,
+     "alternatives": []
+    }
+   ],
+   "suggested": "PASS",
+   "confidence": "high",
+   "can_clarify": false
+  }
+ },
+ "refused_replies": [],
+ "warnings": [],
+ "details": {
+  "address": "Plot 181, Engineering Park, Suvarnatal, Uttarvan State 000 033 (SAMPLE)",
+  "directors": "Sanchari Dhanavat, Kavyan Nandolkar",
+  "phone": "+91 00000 00001",
+  "bank_account": "SAMPLE-AC-000001"
+ },
+ "local_content": 61,
+ "enterprise": {
+  "category": "SMALL",
+  "activity": "MANUFACTURING"
+ },
+ "documents": [
+  {
+   "file": "scan_0001.pdf",
+   "type": "cover_letter",
+   "type_agreed": true,
+   "quality": 0.924,
+   "worst_page": 2,
+   "page_count": 2
+  },
+  {
+   "file": "scan_0002.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "scan_0003.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  },
+  {
+   "file": "scan_0004.pdf",
+   "type": "ca_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0005.pdf",
+   "type": "purchase_order",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 2
+  },
+  {
+   "file": "scan_0006.pdf",
+   "type": "completion_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0007.pdf",
+   "type": "iso_certificate",
+   "type_agreed": true,
+   "quality": 0.952,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0008.pdf",
+   "type": "udyam_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0009.pdf",
+   "type": "bid_securing_declaration",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0010.pdf",
+   "type": "integrity_pact",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 3
+  },
+  {
+   "file": "scan_0011.pdf",
+   "type": "non_debarment_declaration",
+   "type_agreed": true,
+   "quality": 0.937,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "scan_0012.pdf",
+   "type": "local_content_certificate",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 1
+  },
+  {
+   "file": "reply/reply-01.pdf",
+   "type": "financial_statement",
+   "type_agreed": true,
+   "quality": 1.0,
+   "worst_page": 1,
+   "page_count": 4
+  }
+ ]
+}
