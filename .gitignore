@@ -55,3 +55,6 @@ desktop.ini
 !/data/generated/T1/bids/B19/
 !/data/generated/T1/bids/B29/
 !/data/generated/T1/bids/B31/
+
+# The owner's private brief
+PROMPT.md

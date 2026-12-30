@@ -1,6 +1,6 @@
 # Tasks
 
-Working plan for BidVaLens. Details for each phase are in `PROMPT.md`. After Phase 1, stories move to GitHub issues and this file keeps only phase-level status.
+Working plan for BidVaLens. Details for each phase are in the owner's brief, which is not published. After Phase 1, stories move to GitHub issues and this file keeps only phase-level status.
 
 ## Phase 0: Plan
 
@@ -90,7 +90,7 @@ Parked: private test on a real Indian tender.
 
 ## Phase 7: Polish and deploy (`v1.0.0`)
 
-- [ ] Guided tour, "How this was built", demo script, one-pager, case study, talk track
+- [ ] Guided tour, "How this was built", demo script, one-pager, case study
 - [ ] Deploy, README, scan for real names, release
 
 ## Questions for the owner
@@ -109,9 +109,9 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 
 ### Can wait
 
-6. **What is public?** Should `PROMPT.md` and `interview-talk-track.md` be in the public repository? *Suggestion: keep the talk track private. Decide on `PROMPT.md` before the first push, because removing it later means rewriting history.*
+6. **What is public?** The owner's brief stays private.
 7. **Hosting:** Vercel or Netlify? *Suggestion: Vercel, since the app is Next.js.*
-8. **LinkedIn URL** for the README author section.
+8. **Profile link** for the README author section.
 
 ## Owner setup
 

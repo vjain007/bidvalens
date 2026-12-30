@@ -92,4 +92,4 @@ A model provider for one real run, Tesseract with Hindi data, and fonts that sup
 
 1. Which model and spending limit for the real run? (Phase 3)
 2. What first-hand officer input can replace the assumptions?
-3. Should `PROMPT.md` and the interview talk track be public?
+3. What should be public? Decided: the owner's brief stays private.

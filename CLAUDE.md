@@ -4,20 +4,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phases 1 to 4c are merged into local `main`. Phase 5 (Time saved page, README, `setup.cmd`) is on `feat/roi-dashboard`, waiting at its gate.** Nothing is on GitHub. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phases 1 to 5 are done and on `main`.** Phase 6 (AI quality page) is next. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers.
 
-`docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
-
-| Phase | Output | Brief |
-| --- | --- | --- |
-| 0 Plan | This file, task list, questions, Git setup | Part 3 |
-| 1 Specs | `docs/` | Parts 2, 4 |
-| 2 Synthetic data | Generator, PDFs, golden labels | Part 5 |
-| 3 Evaluation engine | `pipeline/` | Part 6 |
-| 4 Core app | Screens 1–8 | Part 6 |
-| 5 ROI dashboard | Screen 9 | Part 7 |
-| 6 Quality | Screen 10, eval harness, tests | Part 8 |
-| 7 Polish and deploy | Tour, README, write-ups | Part 8 |
+`docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions.
 
 **Stop at the end of every phase**: summarise what was done and assumed, list open questions, and wait for explicit go-ahead. Must-haves are Phases 1–4 plus a simple ROI page.
 
@@ -133,7 +122,7 @@ Sources and disagreements between them are in `docs/sources.md`.
 - **Generation is deterministic** (fixed seed).
 - **Replay mode works fully offline,** with no keys.
 - **Savings inputs** are editable and each labelled "illustrative assumption"; prices are placeholders.
-- The concept-prototype disclaimer footer (exact text in `PROMPT.md`, Part 1) appears on every page.
+- The concept-prototype disclaimer footer appears on every page.
 
 ## Working agreements
 
