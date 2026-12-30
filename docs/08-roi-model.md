@@ -58,3 +58,12 @@ Each input moves ±30% while the others stay fixed. For the large PSU, manual ho
 - Cost of delay starts at zero because it is easy to overstate.
 - Coverage (today's share compared with 100%) is shown beside ROI and not given a rupee value.
 - Days saved assume the bidder's reply time does not change.
+
+## On screen
+
+The **Savings** page shows yearly money totals for all tenders, the net benefit per tender, and these charts:
+
+1. Officer hours per tender, by hand and with BidVaLens.
+2. Days to the comparative statement, with the share of bids checked in full.
+3. Net benefit by number of tenders, with the number at which the cost is covered.
+4. Sensitivity: each input 30% lower and higher.

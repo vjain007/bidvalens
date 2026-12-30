@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
+- Savings page (ROI): editable assumptions, three examples, four charts and the sums behind them.
+- README with setup and user steps, and `setup.cmd` for a new computer.
 - Energy audit tender (T2), decided on quality and price (QCBS), with tender fee, bid validity and low-price checks. One button switches tenders.
 - Clarification letters can be emailed for real, and the reply appears in the app (local only).
 - Simulated sign-in for three roles, each with its own screens. The log names the person.

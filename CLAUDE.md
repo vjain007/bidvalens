@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-**Phase 4 (Core app) is on `feat/core-app`. Phase 4b (upload your own tender, local only) is on `feat/local-upload`, stacked on it, and waiting for its first run on real tenders.** Results are in `docs/13-accuracy-report.md`. The specs are approved. Branches merge to `main` through pull requests once the GitHub repository exists. T2 is deferred until after Phase 4. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
+**Phases 1 to 4c are merged into local `main`. Phase 5 (Savings page, README, `setup.cmd`) is on `feat/roi-dashboard`, waiting at its gate.** Nothing is on GitHub. Accuracy results are in `docs/13-accuracy-report.md`. The product is **BidVaLens**, a concept prototype of AI-assisted tender evaluation for Indian public-sector buyers; `PROMPT.md` is the full brief and still uses the earlier name BidLens.
 
 `docs/` is the source of truth. Where it differs from the brief, `docs/decisions.md` says why. Start with `docs/05-domain-model.md` and `docs/06-architecture.md`. `TASKS.md` holds the task list and open questions. For a phase, also read its part of `PROMPT.md`:
 
@@ -77,6 +77,7 @@ npm run lint && npm run typecheck && npm run format:check
 - `scripts/prepare-data.mjs` copies results and PDFs into `public/data/` (not in Git). It must never copy labels, or price bids that stay sealed.
 - `src/lib/logic.ts` holds the rules on who may do what (`refusal`) and works out the state from the action list (`derive`). Screens only call `act`.
 - `src/lib/access.ts` holds the people and the screens each role may open. The sign-in is simulated and protects nothing.
+- `src/lib/roi.ts` holds the savings formulas; `docs/08-roi-model.md` holds the expected results its tests check.
 - A new kind of action needs a type in `types.ts`, a case in `derive`, `refusal` and `describe`, and a unit test.
 
 ## Upload (local only)

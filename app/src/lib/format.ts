@@ -4,6 +4,15 @@ export function rupees(n: number): string {
   return "₹" + new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
 }
 
+/** Large amounts in lakh (1,00,000) and crore (1,00,00,000), as they are said in India. */
+export function shortRupees(n: number): string {
+  const size = Math.abs(n);
+  const sign = n < 0 && size >= 0.5 ? "−" : "";
+  const [unit, name] = size >= 9_999_500 ? [1e7, " crore"] : size >= 1e5 ? [1e5, " lakh"] : [1, ""];
+  const digits = unit === 1 ? 0 : 2;
+  return `${sign}₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: digits }).format(size / unit)}${name}`;
+}
+
 export function count(n: number): string {
   return new Intl.NumberFormat("en-IN").format(n);
 }

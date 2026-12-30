@@ -56,6 +56,7 @@ export const SCREENS: { href: string; label: string; roles: Role[] }[] = [
   { href: "/marks/", label: "Quality marks", roles: EVERYONE },
   { href: "/report/", label: "Report and prices", roles: EVERYONE },
   { href: "/records/", label: "Records and log", roles: EVERYONE },
+  { href: "/benefits/", label: "Savings", roles: EVERYONE },
 ];
 const HIDDEN: typeof SCREENS = [
   { href: "/review/", label: "Evidence", roles: EVERYONE },

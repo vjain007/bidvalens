@@ -32,7 +32,7 @@ export function Guide() {
   const other = tenders.find((t) => t.id !== id)!;
   const wrongRole = !now.done && role !== now.role;
 
-  if (path === "/") return null; // the list of tenders carries its own introduction
+  if (path === "/" || path === "/benefits") return null; // these screens carry their own introduction
   return (
     <section aria-label="Guide" className="mb-5 rounded-md border border-brand/30 bg-white print:hidden">
       <ol className="flex flex-wrap gap-x-1 gap-y-2 border-b border-line px-4 pb-2 pt-3">
@@ -84,6 +84,9 @@ export function Guide() {
                 </Link>
                 <Link className="btn" href="/" onClick={() => choose(other.id)}>
                   Try the other tender: {other.bundle.tender.about.short}
+                </Link>
+                <Link className="btn" href="/benefits/">
+                  See the time and money saved
                 </Link>
               </>
             )}

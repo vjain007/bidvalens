@@ -1,0 +1,114 @@
+# BidVaLens
+
+A working prototype of AI-assisted tender evaluation for Indian public-sector buyers.
+
+When a government buyer asks for bids, officers may read hundreds of pages to find out who qualifies. BidVaLens reads the bids, checks them against the published rules and shows the exact place each finding came from. **The AI reads, ordinary code calculates, and a person decides.**
+
+> Concept prototype. Every company, person, document and number in the sample tenders is invented. It is not a product, and its results are not legal or procurement advice.
+
+## Start it (Windows)
+
+You need two free tools:
+
+| Tool | Why | Get it |
+| --- | --- | --- |
+| Node.js 24 or later | Builds the screens | [nodejs.org](https://nodejs.org) |
+| uv | Runs the Python part, and installs Python if needed | [docs.astral.sh/uv](https://docs.astral.sh/uv/getting-started/installation/) |
+
+1. Double-click **`setup.cmd`**. Do this once. It takes a few minutes and needs the internet.
+2. Double-click **`start-demo.cmd`**. Your browser opens http://localhost:4173.
+3. Keep the small black window open while you use the app. Close it to stop.
+
+The sample tenders need no account, no key and no payment.
+
+<details>
+<summary>Mac or Linux (not tested)</summary>
+
+```bash
+cd pipeline && uv sync && uv run python -m generate --tender T1
+cd ../app && npm ci && npm run build
+cd ../pipeline && uv run python -m upload
+```
+
+</details>
+
+## Use it
+
+A guide at the top of every tender screen says what to do next, why, and what the terms mean.
+
+### 1. Sign in
+
+Press **Continue with single sign-on** and choose a person. No password is asked, because the sign-in is only simulated.
+
+| Person | Can do |
+| --- | --- |
+| Evaluation officer | Check bids, write to bidders, record quality marks, upload tenders |
+| Committee chair | Approve the report, open prices, decide on low prices |
+| Auditor | Read all the sample tender screens, change nothing |
+
+### 2. Try the energy audit first (6 bids)
+
+Quality counts for 70% and price for 30%.
+
+1. As the **officer**, press **Start** and confirm the rules.
+2. Accept the clear results together. Then ask B06 for its missing fee receipt, and decide on B04, whose offer ends too early.
+3. Confirm the quality marks. B03 is below the minimum, so its price stays sealed.
+4. Sign in as the **chair** when the guide asks. Approve the report and open the prices.
+5. Decide whether to accept B02's unusually low price. Your answer changes who wins.
+
+### 3. Then the valve tender (36 bids)
+
+The lowest price wins, with legal preferences for small firms and local suppliers. Look out for B19, which hides a message telling the AI to pass it. To skip ahead, use **Demo controls**, then **Complete the technical review**.
+
+### 4. Test your own tender
+
+Open the **Your own tender** tab as the officer. Name the tender, then add its documents and a zip with one folder for each bidder. This needs an OpenAI key (see below). The app shows the expected cost and the spending limit before each AI step.
+
+**Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI.
+
+### 5. See the savings
+
+The **Savings** tab estimates time and money saved in a year. Every input is an assumption that you can change.
+
+## Optional settings
+
+Copy `.env.example` to `.env` and fill in what you need. Never share or commit `.env`.
+
+| For | Settings |
+| --- | --- |
+| Reading your own tenders with AI | `MODEL_PROVIDER=openai_compatible`, `OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1`, `OPENAI_COMPATIBLE_API_KEY`, `OPENAI_COMPATIBLE_MODEL` |
+| Sending real clarification emails | `AGENTMAIL_INBOX`, `AGENTMAIL_API_KEY` from [AgentMail](https://agentmail.to) |
+| Reading scanned pages you upload | [Tesseract](https://github.com/tesseract-ocr/tesseract), with the `eng` and `hin` language files in `%LOCALAPPDATA%\bidvalens\tessdata` |
+
+To test email, open **Clarifications**, type an address you can open, press **Send by email** and reply to the letter. Your reply appears in the app.
+
+## How accurate is it?
+
+On 24 invented bids it had not seen, the AI was right in **98.3%** of the checks it decided (175 of 178), and it wrongly passed none. It sent 7.3% of all checks to a person. **This does not predict accuracy on real bids**, which vary far more. The mistakes and limits are in the [accuracy report](docs/13-accuracy-report.md).
+
+## Limits
+
+- The sign-in is simulated and protects nothing. A real product needs a server and the buyer's own sign-in service.
+- Uploads and real email work only on the computer that runs the app.
+- Email replies are shown but not read by the AI, and their attachments are not opened.
+- An expert should confirm some rules before real use. They are marked `[ASSUMPTION]` in [the sources](docs/sources.md).
+
+## If something goes wrong
+
+| Problem | Try |
+| --- | --- |
+| "Run setup.cmd first" | Double-click `setup.cmd` and wait for "Ready" |
+| Setup says Node.js is missing or too old | Install version 24 or later, then run `setup.cmd` again |
+| The page does not open | Check that the black window is still open. Another program may be using port 4173 |
+| You want a clean start | **Demo controls**, then **Reset this tender** |
+
+## For developers
+
+| Folder | What is in it |
+| --- | --- |
+| `app/` | The screens (Next.js, exported as static files) |
+| `pipeline/` | Sample data, document reading, rules, marking and the local program (Python) |
+| `data/` | Rules for each tender, sample documents, answers and results |
+| `docs/` | Specifications, decisions and sources. Start with the [primer](docs/00-primer.md) |
+
+Commands for tests and development are in [CLAUDE.md](CLAUDE.md). The code is under the [MIT licence](LICENSE); fonts have their own licences beside them.

@@ -76,7 +76,8 @@ Parked: private test on a real Indian tender.
 
 ## Phase 5: ROI dashboard (`v0.5.0`)
 
-- [ ] Formulas with unit tests, inputs, three presets, four charts
+- [x] Formulas with unit tests, inputs, three presets, four charts
+- [x] README and `setup.cmd` for a new user (brought forward from Phase 7)
 - [ ] **Gate**
 
 ## Phase 6: Quality (`v0.6.0`)
