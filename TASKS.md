@@ -111,7 +111,7 @@ Product name, scoring of review cases, L1's category, preference order, T1 value
 ### Can wait
 
 6. **What is public?** The owner's brief stays private.
-7. **Hosting:** Done: Netlify, uploaded by hand.
+7. **Hosting:** Done: Google Cloud Run in Mumbai (D73).
 8. **Profile link** for the README author section.
 
 ## Owner setup

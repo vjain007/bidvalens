@@ -82,6 +82,7 @@ npm run lint && npm run typecheck && npm run format:check
 - `tests/stand_in.py` replaces the AI, so tests are free. AI steps cost money: only the user starts them, or approves each run.
 - Prices: never sent to the AI, and served only for bidders a person marked as qualified.
 - `upload/mail.py` sends real email with the AgentMail key in `.env`. Tests use a stand-in. Never send to an address the user did not give.
+- `upload/online.py` is the free online version: same server, one `Work` per visitor, limits in `LIMITS`. `Dockerfile` and `.gcloudignore` name what is packaged; never add `.env`. See `docs/16-online-version.md`.
 - `upload/choices.py` holds the three choices of AI. The local one must never cut a text silently or reach another computer.
 - Prompts are in `upload/reader.py`. Do not tune them on tenders used for reporting without recording it.
 
