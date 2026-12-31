@@ -2,13 +2,13 @@
 
 Invited people can upload a small tender on a website and have it checked. It is the same program as on your own computer, with limits. It is built for Google Cloud Run, a service that runs a program only while somebody uses it.
 
-**Status:** online since 31 December 2026, in Mumbai: https://bidvalens-879321992143.asia-south1.run.app. A test with 5 bids and 29 scanned pages took 4 minutes to read there. The AI steps have been run with the real model on a computer, not yet on this address.
+**Status:** online since 31 December 2026, in Mumbai: https://bidvalens-879321992143.asia-south1.run.app. A test with 5 bids and 29 scanned pages takes about 80 seconds to read there. The AI steps have been run with the real model on a computer, not yet on this address.
 
 ## Limits
 
 | What | Limit | Why |
 |---|---|---|
-| Scanned pages in one tender | 100 | About 5 to 10 seconds each on one processor |
+| Scanned pages in one tender | 100 | About 5 to 10 seconds each. Four are read at once |
 | Pages in one tender | 400 | Memory and waiting time |
 | Bidders | 5, one tender at a time | Keeps the AI cost of a run at a few cents |
 | One upload | 30 MB | Google refuses anything over 32 MB |
@@ -41,8 +41,10 @@ Run on 31 December 2026 with `gcloud` 596.
 5. In the main folder, as one line:
 
 ```
-gcloud run deploy bidvalens --source . --region asia-south1 --allow-unauthenticated --service-account bidvalens-app@PROJECT.iam.gserviceaccount.com --min-instances 0 --max-instances 1 --cpu 1 --memory 2Gi --no-cpu-throttling --timeout 300 --set-env-vars "MODEL_PROVIDER=openai_compatible,OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1,OPENAI_COMPATIBLE_MODEL=gpt-6-luna,AI_DAILY_LIMIT=1" --set-secrets "INVITE_CODE=invite-code:latest,OPENAI_COMPATIBLE_API_KEY=openai-key:latest"
+gcloud run deploy bidvalens --source . --region asia-south1 --allow-unauthenticated --service-account bidvalens-app@PROJECT.iam.gserviceaccount.com --min-instances 0 --max-instances 1 --cpu 4 --memory 4Gi --no-cpu-throttling --timeout 300 --set-env-vars "MODEL_PROVIDER=openai_compatible,OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1,OPENAI_COMPATIBLE_MODEL=gpt-6-luna,AI_DAILY_LIMIT=1,READERS=4" --set-secrets "INVITE_CODE=invite-code:latest,OPENAI_COMPATIBLE_API_KEY=openai-key:latest"
 ```
+
+`READERS` is how many scanned pages are read at once: one for each processor. Reading the 29 test scans took 239 seconds with 1, 150 with 2, 77 with 4 and 39 with 8. The reading itself costs about the same each time, but the time people spend on the pages costs more with more processors.
 
 `--max-instances 1` is needed, because a visitor's files are held by one running copy. `--no-cpu-throttling` is needed, because scans are read after the page has had its answer.
 
@@ -50,4 +52,4 @@ To switch it off: `gcloud run services delete bidvalens --region asia-south1`.
 
 ## Cost
 
-Google's free amounts each month, read on 31 December 2026: 240,000 processor-seconds and 450,000 GB-seconds of memory, about 62 hours of running at this size; 2,500 build minutes; 0.5 GB of package storage, then about $0.10 per GB; 6 secrets. Delete old packages now and then to stay under the storage amount. The AI is paid separately.
+Google's free amounts each month, read on 31 December 2026: 240,000 processor-seconds and 450,000 GB-seconds of memory, about 16 hours of running at this size, or some 28 visits of 20 minutes, because Google may keep the program on for 15 minutes after each; 2,500 build minutes; 0.5 GB of package storage, then about $0.10 per GB; 6 secrets. Delete old packages now and then to stay under the storage amount. The AI is paid separately.

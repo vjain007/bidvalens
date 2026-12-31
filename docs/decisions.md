@@ -75,3 +75,4 @@
 | D71 | 2026-12-31 | The online upload version is built for Google Cloud Run, with an invite code, small limits and one running copy | Scan reading needs minutes and a real program, which the free plans of Netlify and Vercel do not fit well |
 | D72 | 2026-12-31 | Uploaded tenders are ranked after the chair settles each price. Replaces D59 | The first person to reach the prices could not tell what to do next. Code compares and quotes the rule; the chair decides |
 | D73 | 2026-12-31 | The Google address is the only website. The Netlify demo is retired | One address to share, with the sample tenders and uploads together. The cost: everything now depends on the Google account and its limits |
+| D74 | 2026-12-31 | The online version uses 4 processors and reads 4 scanned pages at once | Three times faster than one. Eight would halve the wait again, but also halve the free visits each month |
