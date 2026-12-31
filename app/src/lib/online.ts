@@ -15,8 +15,8 @@ export interface Online {
   /** Megabytes in one tender, unpacked. */
   total: number;
   hours: number;
-  /** There are sample documents to download. */
-  sample: boolean;
+  /** Sets of sample documents to download. */
+  samples: ("solar" | "bookshelves")[];
 }
 
 /** Checked before sending, because the web host cuts off larger files without saying why. */

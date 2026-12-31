@@ -68,34 +68,55 @@ export function Enter({ online, onEnter }: { online: Online; onEnter: () => void
         </button>
       </form>
       {error && <Notice tone="stop">{error}</Notice>}
+      {online.samples.length > 0 && (
+        <Notice>
+          <strong>No documents of your own?</strong> After you enter the code, you can download a sample tender with
+          five bids and upload it here.
+        </Notice>
+      )}
       <SampleOnly />
       <FreeLimits online={online} />
     </Page>
   );
 }
 
+const SAMPLES = {
+  solar: {
+    name: "Floating solar plant",
+    about:
+      "A works tender with bids from five companies. Every document is made up for testing, even where it names a real organisation.",
+    hint: "One bidder forgot a certificate. When the check finds it, write to that bidder under “Clarifications”. The answer is in “3 Bidder 4 reply”: paste its text there, look at the certificate, then decide.",
+  },
+  bookshelves: {
+    name: "Hostel bookshelves",
+    about: "A real public tender for shelves, with bids from five invented companies. Shorter and faster to read.",
+    hint: "Three of the bids break a rule, and one adds up its price wrongly. See whether the check finds them.",
+  },
+};
+
 /** For visitors without documents of their own. */
-export function SampleFiles() {
+export function SampleFiles({ online }: { online: Online }) {
   return (
     <section className="card p-4" aria-label="Sample files">
-      <h2 className="font-bold">No documents of your own? Use ours</h2>
-      <p className="mt-1 text-muted">
-        A floating solar plant tender with bids from five companies. Every document is made up for testing, even where
-        it names a real organisation.
-      </p>
-      <ol className="mt-2 list-decimal space-y-1 pl-5">
-        <li>
-          <a className="font-semibold text-brand underline" href="/api/sample" download>
-            Download the sample files
-          </a>{" "}
-          and unzip the folder once. Leave the zips inside it as they are.
-        </li>
-        <li>Below, type any tender name. For the tender, choose the PDF in “1 Tender”.</li>
+      <h2 className="font-bold">No documents of your own? Download ours</h2>
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
+        {online.samples.map((s) => (
+          <div key={s} className="flex flex-col rounded border border-line p-4">
+            <h3 className="font-semibold">{SAMPLES[s].name}</h3>
+            <p className="mt-1 text-muted">{SAMPLES[s].about}</p>
+            <p className="mb-3 mt-2">
+              <strong>To try:</strong> {SAMPLES[s].hint}
+            </p>
+            <a className="btn-main mt-auto self-start" href={`/api/sample/${s}`} download>
+              Download the {SAMPLES[s].name.toLowerCase()} files
+            </a>
+          </div>
+        ))}
+      </div>
+      <ol className="mt-4 list-decimal space-y-1 pl-5">
+        <li>Unzip the downloaded folder once. Leave the zips inside it as they are.</li>
+        <li>Under “Add a tender”, type any name. For the tender, choose the PDF in “1 Tender”.</li>
         <li>For the bids, choose all five zips in “2 Bids”: one for each company.</li>
-        <li>
-          One bidder forgot a certificate. When the check finds it, write to that bidder under “Clarifications”. The
-          answer is in “3 Bidder 4 reply”: paste its text there, look at the certificate, then decide.
-        </li>
       </ol>
     </section>
   );

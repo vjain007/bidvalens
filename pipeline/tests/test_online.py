@@ -141,14 +141,16 @@ def test_size_limits_refuse_the_file_and_keep_the_rest(host):
 
 def test_sample_files_are_for_invited_visitors(host, tmp_path):
     place, ask, enter, _ = host
-    place.sample = tmp_path / "sample.zip"
+    place.samples = tmp_path
     cookie = enter()
-    assert ask("GET", "status")[1]["online"]["sample"] is False
-    assert ask("GET", "sample", cookie=cookie)[0] == 404
-    place.sample.write_bytes(b"files")
-    assert ask("GET", "status")[1]["online"]["sample"] is True
-    assert ask("GET", "sample")[0] == 401
-    assert ask("GET", "sample", cookie=cookie) == (200, b"files")
+    assert ask("GET", "status")[1]["online"]["samples"] == []
+    assert ask("GET", "sample/solar", cookie=cookie)[0] == 404
+    (tmp_path / "sample-tender.zip").write_bytes(b"files")
+    assert ask("GET", "status")[1]["online"]["samples"] == ["solar"]
+    assert ask("GET", "sample/solar")[0] == 401
+    assert ask("GET", "sample/solar", cookie=cookie) == (200, b"files")
+    for other in ("sample/bookshelves", "sample/..", "sample"):
+        assert ask("GET", other, cookie=cookie)[0] == 404
 
 
 def test_too_many_scanned_pages_are_refused_before_any_work(host, monkeypatch):

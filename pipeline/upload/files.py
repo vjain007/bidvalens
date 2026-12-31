@@ -239,6 +239,24 @@ def wanted_words(quote: str) -> list[str]:
     return [c for w in quote.split() if (c := _clean(w))]
 
 
+def _place(number: int, hit: list[dict]) -> dict:
+    """The page, and the box around these words."""
+    box = None
+    if all("x0" in w for w in hit):
+        box = [min(w[k] for w in hit) for k in ("x0", "y0")]
+        box += [max(w[k] for w in hit) for k in ("x1", "y1")]
+    return {"page": number, "box": box, "ocr": min(w["c"] for w in hit)}
+
+
+def _in_a_row(page: dict, wanted: list[str]) -> list[dict] | None:
+    """The words printed one straight after another, as in one row of a table."""
+    words = [(c, w) for w in page["words"] if (c := _clean(w["t"]))]
+    for i in range(len(words) - len(wanted) + 1):
+        if [c for c, _ in words[i : i + len(wanted)]] == wanted:
+            return [w for _, w in words[i : i + len(wanted)]]
+    return None
+
+
 def find_quote(found: dict[int, dict], cited: int, quote: str) -> dict | None:
     """Where a quote is printed, or None. Allows a table's other column between its words."""
     wanted = wanted_words(quote)
@@ -249,18 +267,7 @@ def find_quote(found: dict[int, dict], cited: int, quote: str) -> dict | None:
         order = order[:1]  # a short quote elsewhere may be a different item
     for number in order:
         if number in found and (hit := _on_page(found[number], wanted)):
-            boxed = all("x0" in w for w in hit)
-            box = (
-                [
-                    min(w["x0"] for w in hit),
-                    min(w["y0"] for w in hit),
-                    max(w["x1"] for w in hit),
-                    max(w["y1"] for w in hit),
-                ]
-                if boxed
-                else None
-            )
-            return {"page": number, "box": box, "ocr": min(w["c"] for w in hit)}
+            return _place(number, hit)
     return None
 
 
@@ -271,6 +278,9 @@ def find_answer(found: dict[int, dict], cited: int, quote: str) -> dict | None:
     """
     if "|" not in quote and (place := find_quote(found, cited, quote)):
         return place
+    row = wanted_words(quote.replace("|", " "))
+    if len(row) > 1 and cited in found and (hit := _in_a_row(found[cited], row)):
+        return _place(cited, hit)
     pieces = [p for p in re.split(r"\s*\|\s*|(?<=[?.:])\s+", quote) if _clean(p)]
     if not pieces:
         return None

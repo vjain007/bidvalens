@@ -107,7 +107,7 @@ class Work:
         asks = len(reader.questions([c for c in project["criteria"] if c["include"]]))
         return {
             "model": ai["model"],
-            "criteria": reader.estimate(price, tender * 2.2, 1, count * 250),
+            "criteria": reader.estimate(price, tender * 2.4, 1, count * 300),
             "findings": reader.estimate(
                 price, sum(bids), asks, asks * len(bids) * reader.BATCH * 250
             ),
@@ -227,7 +227,7 @@ class Work:
             try:
                 tender, source = self.tender(project)
                 chunks = reader.tender_chunks(tender, size)
-                self._step(pid, len(chunks) + 1)
+                self._step(pid, len(chunks) + 2)
                 scoring = reader.read_scoring(model, tender, size)
                 self._step(pid)
                 with ThreadPoolExecutor(4) as pool:
@@ -236,6 +236,8 @@ class Work:
                         self._step(pid)
                     criteria = reader.merge([c for j in jobs for c in j.result()])
                 criteria = reader.numbered(criteria + reader.missed(tender, criteria))
+                criteria = reader.tidy(model, criteria)
+                self._step(pid)
                 found = {
                     f["id"]: reader.warnings(f["name"], self.pages(pid, f), scoring["number"])
                     for f in project["files"]
@@ -275,7 +277,8 @@ class Work:
             def ask(batch):
                 replies = [reader.ask_findings(model, p, batch, number, due) for p in parts]
                 found = reader.combine(batch, replies)
-                result = {k: reader.verify(f, documents) for k, f in found.items()}
+                asked = {c["id"]: c.get("options") or () for c in batch}
+                result = {k: reader.verify(f, documents, asked[k]) for k, f in found.items()}
                 with self.store.change(pid) as current:
                     current["findings"].setdefault(bidder, {}).update(result)
                     current["job"]["done"] += 1
@@ -341,6 +344,8 @@ class Work:
                 if not title or not requirement:
                     raise ValueError("Every criterion needs a name and a requirement")
                 group = c.get("group")
+                if requirement != base.get("requirement"):
+                    base = {**base, "options": []}  # the sizes belonged to the old wording
                 fresh.append(
                     {
                         **base,

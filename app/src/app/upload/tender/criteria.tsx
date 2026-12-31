@@ -22,7 +22,9 @@ export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
   const [changed, setChanged] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
   const kept = rows.filter((r) => r.include).length;
-  const missed = project.criteria.filter((c) => c.added).length;
+  const missed = project.criteria.filter((c) => c.added && !c.left_out).length;
+  const left = rows.filter((r) => r.left_out);
+  const nameOf = (id: string | null) => rows.find((r) => r.id === id)?.title ?? "another entry";
   const limit = limitFor(project.cost.findings);
   const settled = project.confirmed && !changed;
 
@@ -64,6 +66,95 @@ export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
     };
     if (await act("POST", "criteria", body)) setChanged(false);
   }
+
+  const item = (r: Draft) => (
+    <li key={r.key} className="border-b border-line/70 px-3 py-2 last:border-b-0">
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          className="mt-1"
+          checked={r.include}
+          aria-label={`Use ${r.title || "new criterion"}`}
+          onChange={(e) => edit(r.key, { include: e.target.checked })}
+        />
+        <button className="flex-1 text-left" aria-expanded={open === r.key} onClick={() => show(r)}>
+          <span className="font-semibold">{r.title || "New criterion"}</span>
+          <span className="text-muted">
+            {r.section && ` · ${r.section}`}
+            {r.kind === "judgement" && " · people judge"}
+          </span>
+          {open !== r.key && <span className="block text-muted">{r.requirement}</span>}
+          {!!r.options?.length && (
+            <span className="block text-muted">
+              The program compares the sizes: {r.options.map((o) => `${o.count} of ${o.each} or more`).join(", or ")}.
+            </span>
+          )}
+          {r.left_out && (
+            <span className="block font-semibold text-review">
+              {r.left_out.why === "repeat" ? `Repeats “${nameOf(r.left_out.of)}”.` : "Not something a bid can show."}
+            </span>
+          )}
+          {r.added && !r.left_out && (
+            <span className="block font-semibold text-review">Not in the AI&apos;s list. Added by the program.</span>
+          )}
+          {!r.checked && r.quote && (
+            <span className="block font-semibold text-review">Quote not found in the tender. Check it.</span>
+          )}
+        </button>
+      </div>
+      {open === r.key && (
+        <div className="ml-6 mt-2 space-y-2">
+          <label className="block">
+            Name
+            <input
+              className="field block w-full"
+              value={r.title}
+              onChange={(e) => edit(r.key, { title: e.target.value })}
+            />
+          </label>
+          <label className="block">
+            What a complete answer contains
+            <textarea
+              className="field block w-full"
+              rows={3}
+              value={r.requirement}
+              onChange={(e) => edit(r.key, { requirement: e.target.value })}
+            />
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <label>
+              Type{" "}
+              <select
+                className="field"
+                value={r.kind}
+                onChange={(e) => edit(r.key, { kind: e.target.value as Draft["kind"] })}
+              >
+                <option value="fact">Fact to check</option>
+                <option value="judgement">People judge the quality</option>
+              </select>
+            </label>
+            {groups.length > 0 && (
+              <label>
+                Scored in{" "}
+                <select
+                  className="field"
+                  value={r.group ?? ""}
+                  onChange={(e) => edit(r.key, { group: e.target.value ? Number(e.target.value) : null })}
+                >
+                  <option value="">Not scored</option>
+                  {groups.map((_, i) => (
+                    <option key={i} value={i + 1}>
+                      Part {i + 1}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+          </div>
+        </div>
+      )}
+    </li>
+  );
 
   return (
     <Page
@@ -186,93 +277,23 @@ export function CriteriaStep({ project, act, busy, role, go }: StepProps) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="card" aria-label="Criteria">
-          <ul>
-            {rows.map((r) => (
-              <li key={r.key} className="border-b border-line/70 px-3 py-2 last:border-b-0">
-                <div className="flex items-start gap-3">
-                  <input
-                    type="checkbox"
-                    className="mt-1"
-                    checked={r.include}
-                    aria-label={`Use ${r.title || "new criterion"}`}
-                    onChange={(e) => edit(r.key, { include: e.target.checked })}
-                  />
-                  <button className="flex-1 text-left" aria-expanded={open === r.key} onClick={() => show(r)}>
-                    <span className="font-semibold">{r.title || "New criterion"}</span>
-                    <span className="text-muted">
-                      {r.section && ` · ${r.section}`}
-                      {r.kind === "judgement" && " · people judge"}
-                    </span>
-                    {open !== r.key && <span className="block text-muted">{r.requirement}</span>}
-                    {r.added && (
-                      <span className="block font-semibold text-review">
-                        Not in the AI&apos;s list. Added by the program.
-                      </span>
-                    )}
-                    {!r.checked && r.quote && (
-                      <span className="block font-semibold text-review">Quote not found in the tender. Check it.</span>
-                    )}
-                  </button>
-                </div>
-                {open === r.key && (
-                  <div className="ml-6 mt-2 space-y-2">
-                    <label className="block">
-                      Name
-                      <input
-                        className="field block w-full"
-                        value={r.title}
-                        onChange={(e) => edit(r.key, { title: e.target.value })}
-                      />
-                    </label>
-                    <label className="block">
-                      What a complete answer contains
-                      <textarea
-                        className="field block w-full"
-                        rows={3}
-                        value={r.requirement}
-                        onChange={(e) => edit(r.key, { requirement: e.target.value })}
-                      />
-                    </label>
-                    <div className="flex flex-wrap gap-3">
-                      <label>
-                        Type{" "}
-                        <select
-                          className="field"
-                          value={r.kind}
-                          onChange={(e) => edit(r.key, { kind: e.target.value as Draft["kind"] })}
-                        >
-                          <option value="fact">Fact to check</option>
-                          <option value="judgement">People judge the quality</option>
-                        </select>
-                      </label>
-                      {groups.length > 0 && (
-                        <label>
-                          Scored in{" "}
-                          <select
-                            className="field"
-                            value={r.group ?? ""}
-                            onChange={(e) => edit(r.key, { group: e.target.value ? Number(e.target.value) : null })}
-                          >
-                            <option value="">Not scored</option>
-                            {groups.map((_, i) => (
-                              <option key={i} value={i + 1}>
-                                Part {i + 1}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ul>
+          <ul>{rows.filter((r) => !r.left_out).map(item)}</ul>
           <div className="p-3">
             <button className="btn" onClick={add}>
               Add a criterion
             </button>
           </div>
+          {left.length > 0 && (
+            <details className="border-t border-line">
+              <summary className="cursor-pointer px-3 py-2 font-semibold">
+                Left out by the AI: {left.length}. Look through them once
+              </summary>
+              <p className="px-3 pb-2 text-muted">
+                These repeat another entry, or are not something a bid can show. Tick any that should count.
+              </p>
+              <ul>{left.map(item)}</ul>
+            </details>
+          )}
         </section>
         <section className="card sticky top-4 h-[80vh] overflow-hidden" aria-label="Tender page">
           <Viewer project={project} quotes={quote ? [quote] : []} selected={quote} />

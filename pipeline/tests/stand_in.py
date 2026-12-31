@@ -51,6 +51,8 @@ class StandIn:
                     if q in body
                 ]
             }
+        if "entries" in schema["properties"]:
+            return {"entries": []}  # nothing repeats
         file, page = re.search(r'file="(\w+)" number="(\d+)"', body).groups()
         out = []
         for i, question in enumerate(QUESTIONS, 1):

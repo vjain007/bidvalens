@@ -144,8 +144,8 @@ export default function Uploads() {
         </Notice>
       )}
       {online && <SampleOnly />}
+      {!!online?.samples.length && role === "officer" && <SampleFiles online={online} />}
       {online && <FreeLimits online={online} />}
-      {online?.sample && role === "officer" && <SampleFiles />}
       {role === "officer" && (
         <form onSubmit={create} className="card space-y-4 p-5" aria-label="Add a tender">
           <h2 className="text-base font-bold">Add a tender</h2>

@@ -6,4 +6,5 @@
 !pipeline/upload
 !pipeline/evaluate
 !private/sample-tender.zip
+!private/sample-bookshelves.zip
 **/__pycache__

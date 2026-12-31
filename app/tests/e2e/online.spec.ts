@@ -10,12 +10,21 @@ test("US-41: an invited visitor reads the limits, uploads bids and gets them che
   await page.getByRole("button", { name: /Your own tender/ }).click();
   await expect(page.getByText("100 scanned pages")).toBeVisible();
   await expect(page.getByText("Use sample documents only.")).toBeVisible();
+  await expect(page.getByText("After you enter the code, you can download a sample tender")).toBeVisible();
   await shot("o1");
   await page.getByLabel("Invite code").fill("wrong code");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("This code is not right")).toBeVisible();
   await page.getByLabel("Invite code").fill("browser-test-code");
   await page.getByRole("button", { name: "Continue" }).click();
+  for (const [name, file] of [
+    ["Download the floating solar plant files", "sample-tender.zip"],
+    ["Download the hostel bookshelves files", "sample-bookshelves.zip"],
+  ]) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name }).click();
+    expect((await download).suggestedFilename()).toBe(file);
+  }
   await page.getByLabel("Tender name").fill("Online test");
   await shot("o2");
   await page.getByLabel("Bids").setInputFiles(join(process.env.UPLOAD_TEST_FOLDER!, "bids.zip"));

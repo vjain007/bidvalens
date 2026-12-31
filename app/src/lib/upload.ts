@@ -32,6 +32,10 @@ export interface UploadCriterion {
   include: boolean;
   /** Added by the program because the AI's list had nothing for this numbered part of the tender. */
   added?: boolean;
+  /** Unticked by the AI: a repeat of another entry, or not something a bid can show. */
+  left_out?: { why: "repeat" | "not_in_bid"; of: string | null };
+  /** Past works of a minimum size, any one of which is enough. Code compares them. */
+  options?: { count: number; each: string }[];
 }
 export interface Quote {
   file: string;

@@ -27,7 +27,8 @@ COOKIE = "bidvalens"
 LIMITS = {"bidders": 5, "scans": 100, "pages": 400, "upload": 30, "total": 40, "hours": 24}
 UNPACKED = {"files": 150, "bytes": LIMITS["total"] * 2**20}
 # Not in the repository: documents for visitors to try. The button appears only if this file is there.
-SAMPLE = Path(__file__).resolve().parents[2] / "private/sample-tender.zip"
+PRIVATE = Path(__file__).resolve().parents[2] / "private"
+SAMPLES = {"solar": "sample-tender.zip", "bookshelves": "sample-bookshelves.zip"}
 VISITORS = (
     10  # spaces open at once. Temporary files use the host's memory, so 10 x 40 MB is the most
 )
@@ -190,6 +191,11 @@ def count(path: Path) -> tuple[int, int]:
 
 
 class Online:
+    def sample(self, name: str) -> Path | None:
+        """The zip of sample documents with this name, if it is here."""
+        path = self.samples / SAMPLES[name] if name in SAMPLES else None
+        return path if path and path.is_file() else None
+
     def __init__(self, root: Path, code: str, daily: float, model=None, clock=time.time):
         if len(code) < 10:
             raise ValueError("INVITE_CODE must have at least 10 characters")
@@ -197,7 +203,7 @@ class Online:
         self.purse, self.turn = Purse(daily), threading.Lock()
         self.spaces: dict[str, tuple[OnlineWork, float]] = {}
         self.wrong: list[float] = []
-        self.sample = SAMPLE
+        self.samples = PRIVATE
         self.lock = threading.Lock()
         shutil.rmtree(root, ignore_errors=True)  # nothing is carried over from an earlier run
         root.mkdir(parents=True)

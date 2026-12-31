@@ -28,7 +28,7 @@ The day's spending is counted in memory, so it starts again at zero if Google re
 
 ## Sample files
 
-If `private/sample-tender.zip` exists, invited visitors get a download link. The file is not in this repository.
+Invited visitors get a download button for each of `private/sample-tender.zip` and `private/sample-bookshelves.zip` that exists. The files are not in this repository. Building the container needs both.
 
 ## Putting it online
 

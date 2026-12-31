@@ -196,6 +196,14 @@ def test_an_answer_must_be_printed_beside_its_question(quote, hit):
     assert (files.find_answer({1: words(FORM)}, 1, quote) is not None) == hit
 
 
+def test_a_row_of_a_table_is_found_though_one_of_its_words_is_printed_earlier():
+    page = words(
+        "From the audited accounts\nof the firm\n2023-24 | 212.40 | Audited\n2024-25 | 238.90 | Audited"
+    )
+    assert files.find_answer({1: page}, 1, "2024-25 | 238.90 | Audited")["box"][1] == 0.04
+    assert files.find_answer({1: page}, 1, "2024-25 | 212.40 | Audited") is None
+
+
 def test_numbered_parts_without_a_criterion_are_added():
     form = """1. Company Background
 Bidder must state its age
@@ -252,6 +260,83 @@ def test_a_code_that_a_scan_may_have_misread_goes_to_a_person():
 def test_a_document_that_is_only_mentioned_goes_to_a_person(result):
     found = found_as("Signed certificate uploaded before the due date", "", "certificate", result)
     assert found["status"] == "CHECK" and "certificate" in found["why"]
+
+
+def listed(*requirements):
+    base = {"section": "", "title": "Rule", "quote": "", "group": None, "include": True}
+    return reader.numbered([{**base, "requirement": r} for r in requirements])
+
+
+class Tidier:
+    def __init__(self, *entries):
+        self.entries = [
+            {"id": f"R{i:02d}", "verdict": v, "same_as": s, "options": o}
+            for i, (v, s, o) in enumerate(entries, 1)
+        ]
+
+    def ask(self, *_):
+        return {"entries": self.entries}
+
+
+def test_repeats_are_unticked_with_a_reason_and_never_lost():
+    model = Tidier(
+        ("keep", "", []),
+        ("repeat", "R03", []),
+        ("repeat", "R01", []),
+        ("not_in_bid", "", []),
+        ("repeat", "R06", []),
+        ("repeat", "R05", []),
+        ("repeat", "R99", []),
+        ("not_in_bid", "", []),  # the AI listed this rule itself, so it stays
+    )
+    entries = listed(*"abcdefgh")
+    entries[3]["added"] = True
+    out = reader.tidy(model, entries)
+    assert len(out) == 8
+    # A circle, or a repeat of an entry that does not exist, stays ticked
+    assert [c["include"] for c in out] == [True, False, False, False, True, True, True, True]
+    assert out[1]["left_out"] == {"why": "repeat", "of": "R01"}
+    assert out[3]["left_out"]["why"] == "not_in_bid"
+
+
+def test_sizes_of_works_must_be_printed_in_the_tender():
+    three = [{"count": 3, "each": "Rs. 10 lakh"}, {"count": 1, "each": "Rs. 19 lakh"}]
+    text = "Three works of Rs. 10 lakh or one of Rs.19 Lakhs"
+    out = reader.tidy(Tidier(("keep", "", three), ("keep", "", three)), listed(text, "One work"))
+    assert out[0]["options"] == three and out[1]["options"] == []
+
+
+@pytest.mark.parametrize(
+    ("works", "result", "status"),
+    [
+        (["Rs. 21,64,000/-", "Rs. 15,87,000/-"], "answered", "FOUND"),
+        (["Rs. 21,64,000/-", "Rs. 15,87,000/-"], "Only one work is above the minimum", "CHECK"),
+        (["Rs. 21,64,000/-"], "The certificate came after the due date", "GAP"),
+        (["Rs. 14.76 lakh", "Rs. 14,29,000/-"], "answered", "FOUND"),
+        (["Rs. 17,50,000/-", "Rs. 11,20,000/-"], "answered", "GAP"),
+        (["Rs. 17,50,000/-", "Rs. 99,00,000/-"], "answered", "CHECK"),  # the second is not printed
+        (["100 MW"], "answered", "GAP"),  # another kind of size never counts as money
+        ([], "answered", "CHECK"),
+    ],
+)
+def test_code_compares_the_sizes_of_past_works(works, result, status):
+    options = [
+        {"count": 3, "each": "Rs. 10 lakh"},
+        {"count": 2, "each": "Rs. 14 lakhs"},
+        {"count": 1, "each": "Rs. 19 lakh"},
+    ]
+    page = words(
+        "Completion certificate for shelves\nRs. 21,64,000/- and Rs. 15,87,000/- and Rs. 14.76 lakh\n"
+        "Rs. 14,29,000/- and Rs. 17,50,000/- and Rs. 11,20,000/- and 100 MW"
+    )
+    finding = {
+        "result": "answered" if result == "answered" else "gap",
+        "answer": "Two works",
+        "gap": "" if result == "answered" else result,
+        "evidence": [{"file": "F001", "page": 1, "quote": "Completion certificate for shelves"}],
+        "works": [{"size": w, "file": "F001", "page": 1} for w in works],
+    }
+    assert reader.verify(finding, {"F001": [page]}, options)["status"] == status
 
 
 def test_a_total_that_is_not_quantity_times_rate_is_flagged():
@@ -331,6 +416,27 @@ def test_the_lowest_valid_price():
     assert prices.lowest({"A": price(1.2, "crore"), "B": price(11_000_000)}) == ["B"]
     with pytest.raises(ValueError):
         prices.lowest({"A": price(118.5, "crore"), "B": price(113)})
+
+
+@pytest.mark.parametrize(
+    ("block", "status"),
+    [
+        ("Signature of authorised signatory\nName and designation\nDate ........", "CHECK"),
+        ("Signature: ...........\nName: ..........", "CHECK"),
+        ("Signature of authorised signatory\nMeera Rao, Director", "FOUND"),
+        ("Signature\nName and designation: Meera Rao, Director", "FOUND"),
+        ("Signed and stamped\nMeera Rao\nAuthorised signatory", "FOUND"),
+    ],
+)
+def test_an_empty_signature_space_goes_to_a_person(block, status):
+    finding = {
+        "result": "answered",
+        "answer": "Accepted",
+        "gap": "",
+        "evidence": [{"file": "F001", "page": 1, "quote": "We accept all pages of the tender"}],
+    }
+    page = words("We accept all pages of the tender\n" + block)
+    assert reader.verify(finding, {"F001": [page]})["status"] == status
 
 
 def test_a_faint_page_goes_to_a_person():

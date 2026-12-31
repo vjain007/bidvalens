@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ## [Unreleased]
 
+### Added
+
+- Second sample tender for the upload page, with clear download buttons. The code page says that samples are available.
+- Past works are compared with the tender's alternatives (such as three small or one large) by code.
+- A cited page with an empty signature space goes to a person, even if the AI accepts it.
+
+### Changed
+
+- The suggested criteria are shorter: repeats and clauses that no bid can show are unticked and set apart, each with its reason. A rule the AI listed itself is never left out as needless.
+
+### Fixed
+
+- A quoted table row was reported as not printed when one of its words appeared earlier on the page.
+
 ## [1.0.0] - 2026-12-31
 
 ### Added

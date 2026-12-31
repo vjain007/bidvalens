@@ -5,7 +5,7 @@ import re
 
 from evaluate import pages, safety
 
-from . import files
+from . import files, sizes
 
 # On a visible page, ordinary words such as "Compliance Assistant:" are not a warning by themselves
 ADDRESSED = re.compile(
@@ -71,6 +71,31 @@ FINDINGS = (
     "document exists is not that other document."
 )
 
+TIDY = (
+    "You get a list of requirements taken from one public tender. Its parts were read separately, so entries repeat "
+    "and some are not requirements for a bid. "
+    + DATA_RULE
+    + "For every entry return its `id` and:\n"
+    "- `verdict`: repeat if another entry asks for the same document, statement or fact; give that entry's id in "
+    "`same_as`, and keep the entry with the fullest wording. not_in_bid if a bid cannot show it: background, how the "
+    "buyer runs the tender, contract terms, duties after award such as delivery, installation and payment, the "
+    "language or signing of the bid as a whole, things to give only on later request, and the price "
+    "itself, which is opened later. Otherwise keep. If you are unsure, keep. An entry is always keep if it sets a "
+    "minimum, asks for a document or forbids something in the bid, unless it is a repeat.\n"
+    "- A general entry, such as one for a whole form or for all supporting documents, is a repeat if other entries "
+    "cover its parts.\n"
+    "- `options`: only if the entry asks for a number of past works, projects or orders of a minimum size. One item "
+    "for each alternative: `count` is how many, and `each` the smallest size copied with its unit, such as "
+    "Rs. 10 lakh or 40 MW. Otherwise empty."
+)
+WORKS = (
+    "\n- `works`: only for a requirement marked `sizes`, otherwise empty. List every past work that the bid proves and "
+    "that is the kind of work asked for. `size` is its value or capacity copied exactly with its currency or unit, in "
+    "the unit the requirement uses, with the `file` and `page` where it is printed. A program compares the sizes and "
+    "counts the works. So for these requirements judge `result` only on whether the works are of the right kind and "
+    "the documents asked for are there. Never report a gap about the size or the number of works."
+)
+
 
 def _object(**properties):
     return {
@@ -107,15 +132,25 @@ CRITERIA_SCHEMA = _object(
         )
     )
 )
-FINDINGS_SCHEMA = _object(
-    findings=_list(
+FINDING = {
+    "id": TEXT,
+    "result": {"type": "string", "enum": ["answered", "gap", "not_answered", "unclear"]},
+    "answer": TEXT,
+    "gap": TEXT,
+    "not_in_files": TEXT,
+    "evidence": _list(_object(file=TEXT, page=WHOLE, quote=TEXT)),
+}
+FINDINGS_SCHEMA = _object(findings=_list(_object(**FINDING)))
+WORKS_SCHEMA = _object(
+    findings=_list(_object(**FINDING, works=_list(_object(size=TEXT, file=TEXT, page=WHOLE))))
+)
+TIDY_SCHEMA = _object(
+    entries=_list(
         _object(
             id=TEXT,
-            result={"type": "string", "enum": ["answered", "gap", "not_answered", "unclear"]},
-            answer=TEXT,
-            gap=TEXT,
-            not_in_files=TEXT,
-            evidence=_list(_object(file=TEXT, page=WHOLE, quote=TEXT)),
+            verdict={"type": "string", "enum": ["keep", "repeat", "not_in_bid"]},
+            same_as=TEXT,
+            options=_list(_object(count=WHOLE, each=TEXT)),
         )
     )
 )
@@ -220,6 +255,51 @@ def numbered(criteria: list[dict]) -> list[dict]:
     return [{"id": f"R{i:02d}", **c} for i, c in enumerate(criteria, 1)]
 
 
+PRICE = re.compile(r"\b(price|prices|financial bid|price bid)\b", re.I)
+
+
+def tidy(model, criteria: list[dict]) -> list[dict]:
+    """Untick repeats and entries that no bid can show. Nothing is removed: a person sees why and can tick it again.
+
+    The AI once called a real rule needless here. So "no bid can show it" counts only for the clauses that
+    `missed` added and for the price. A rule the AI listed itself stays ticked.
+    """
+    if not criteria:
+        return criteria
+    asked = [{k: c[k] for k in ("id", "section", "title", "requirement")} for c in criteria]
+    body = json.dumps(asked, ensure_ascii=False)
+    said = {e["id"]: e for e in model.ask(TIDY, body, TIDY_SCHEMA)["entries"]}
+    known = {c["id"]: c for c in criteria}
+
+    def first(cid):
+        """The entry a chain of repeats ends at. None if it leads nowhere or round in a circle."""
+        been = set()
+        while cid in known and cid not in been:
+            been.add(cid)
+            if said.get(cid, {}).get("verdict") != "repeat":
+                return cid
+            cid = said[cid]["same_as"]
+        return None
+
+    out = []
+    for c in criteria:
+        e = said.get(c["id"], {"verdict": "keep", "options": []})
+        c = {**c, "options": sizes.usable(e["options"], f"{c['requirement']} {c['quote']}")}
+        kept = first(c["id"]) if e["verdict"] == "repeat" else None
+        if kept and said.get(kept, {}).get("verdict") != "not_in_bid":
+            c |= {"include": False, "left_out": {"why": "repeat", "of": kept}}
+        elif e["verdict"] == "not_in_bid" and (c.get("added") or PRICE.search(c["title"])):
+            c |= {"include": False, "left_out": {"why": "not_in_bid", "of": None}}
+        out.append(c)
+    # The entry that stays must not lose the sizes that only its repeat spelled out
+    for c in out:
+        kept = known.get((c.get("left_out") or {}).get("of"))
+        if kept and c["options"]:
+            stays = next(x for x in out if x["id"] == kept["id"])
+            stays["options"] = stays["options"] or c["options"]
+    return out
+
+
 HEADING = re.compile(r"^(\d{1,2}(?:\.\d{1,2}){0,3})\.?[\s|]+(\S.*)$")
 ASKS = re.compile(
     r"[☐☒□]|\?|\b(bidder|tenderer|offeror|proposer|vendor|you)s?\b[^.]{0,60}\b(must|shall|should|agrees?|affirms?)\b",
@@ -321,9 +401,16 @@ def questions(criteria):
 
 
 def ask_findings(model, part: str, batch: list[dict], number: str, due: str = "") -> list[dict]:
-    wanted = [{k: c[k] for k in ("id", "section", "title", "requirement", "kind")} for c in batch]
+    wanted = [
+        {k: c[k] for k in ("id", "section", "title", "requirement", "kind")}
+        | ({"sizes": True} if c.get("options") else {})
+        for c in batch
+    ]
     facts = f"This tender's number: {number or 'not given'}\nBids were due: {due or 'not given'}"
+    facts += "\nThe price is sealed and was not sent to you. Never report a missing price or total."
     body = f"{part}\n{facts}\nRequirements:\n{json.dumps(wanted, ensure_ascii=False)}"
+    if any(c.get("options") for c in batch):
+        return model.ask(FINDINGS + WORKS, body, WORKS_SCHEMA)["findings"]
     return model.ask(FINDINGS, body, FINDINGS_SCHEMA)["findings"]
 
 
@@ -340,6 +427,8 @@ def combine(batch, replies: list[list[dict]]) -> dict[str, dict]:
             if found
             else {"id": c["id"], "result": "unclear", "answer": "", "gap": "", "evidence": []}
         )
+        if c.get("options"):
+            out[c["id"]] = {**out[c["id"]], "works": [w for f in found for w in f.get("works", [])]}
     return out
 
 
@@ -386,7 +475,62 @@ def misread(finding: dict, evidence: list[dict], documents: dict[str, list[dict]
     return ""
 
 
-def verify(finding: dict, documents: dict[str, list[dict]]) -> dict:
+SIGN_HERE = re.compile(
+    r"signature( of)?( the)?( authori[sz]ed)?( signatory| bidder)?[\s:._]*", re.I
+)
+NAME_HERE = re.compile(r"\(?name( and designation| of( the)? signatory)?\)?[\s:._]*", re.I)
+
+
+def unsigned(page: dict) -> bool:
+    """Whether a signature space has only its printed labels. A pen signature can't be read, so a person must look."""
+    lines = [line.strip() for line in pages.text(page).split("\n")]
+    return any(
+        SIGN_HERE.fullmatch(a) and NAME_HERE.fullmatch(b)
+        for a, b in zip(lines, lines[1:], strict=False)
+    )
+
+
+ABOUT_SIZE = re.compile(
+    r"\b(below|less than|lower than|short of|fewer|minimum|at least|only (one|two))\b"
+    r"|\d\s*(MW|kW|lakhs?|crores?)\b",
+    re.I,
+)
+
+
+def compare_works(finding, documents, options, status, why) -> tuple[str, str, str]:
+    """(status, gap, why) after code has compared the works' sizes. If code and the AI differ, a person decides."""
+    shown, unsure = {}, False
+    for w in finding.get("works", []):
+        page = next((p for p in documents.get(w["file"], []) if p["page"] == w["page"]), None)
+        if page and sizes.parse(w["size"]) and sizes.printed(w["size"], pages.text(page)):
+            shown[w["file"], w["page"], w["size"]] = w["size"]
+            unsure = unsure or page["quality"] < 0.75
+        else:
+            unsure = True
+    gap, listed = finding["gap"].strip(), ", ".join(shown.values())
+    if not shown:
+        if status == "FOUND":
+            return (
+                "CHECK",
+                gap,
+                "The size of the past works could not be read. Compare them with the tender",
+            )
+        return status, gap, why
+    if sizes.met(options, list(shown.values())):
+        if status == "GAP" and ABOUT_SIZE.search(gap):
+            return (
+                "CHECK",
+                gap,
+                f"The sizes are enough ({listed}), but the AI reports a gap about them",
+            )
+        return status, gap, why
+    gap = f"The works shown are {listed}. The tender asks for {sizes.told(options)}."
+    if unsure or status == "CHECK":
+        return "CHECK", gap, why or "One of the sizes could not be read for certain"
+    return "GAP", gap, why
+
+
+def verify(finding: dict, documents: dict[str, list[dict]], options=()) -> dict:
     """Keep only quotes that are printed in the bid, and set the status from what is left."""
     evidence, lost, faint = [], 0, False
     for e in finding["evidence"][:3]:
@@ -419,10 +563,18 @@ def verify(finding: dict, documents: dict[str, list[dict]]) -> dict:
         status, why = "CHECK", f"Mentioned, but not among the files: {absent}"
     elif status == "GAP" and (doubt := misread(finding, evidence, documents)):
         status, why = "CHECK", doubt
+    blank = [
+        e for e in evidence for p in documents[e["file"]] if p["page"] == e["page"] and unsigned(p)
+    ]
+    if status == "FOUND" and blank:
+        status, why = "CHECK", "A signature space on this page looks empty. See if it is signed"
+    gap = finding["gap"].strip()
+    if options and status != "NOT_FOUND":
+        status, gap, why = compare_works(finding, documents, options, status, why)
     return {
         "status": status,
         "answer": finding["answer"].strip(),
-        "gap": finding["gap"].strip(),
+        "gap": gap,
         "why": why,
         "evidence": evidence,
         "lost_quotes": lost,

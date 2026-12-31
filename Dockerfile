@@ -16,7 +16,7 @@ RUN uv sync --frozen --no-dev --no-cache
 COPY pipeline/upload ./upload
 COPY pipeline/evaluate ./evaluate
 COPY app/out /app/app/out
-COPY private/sample-tender.zip /app/private/
+COPY private/sample-tender.zip private/sample-bookshelves.zip /app/private/
 
 # Each scan is read by one thread. READERS (default 1) says how many are read at once: one for each processor
 ENV PYTHONUTF8=1 PYTHONUNBUFFERED=1 TESSDATA_DIR=/tessdata OMP_THREAD_LIMIT=1 PATH=/app/pipeline/.venv/bin:$PATH

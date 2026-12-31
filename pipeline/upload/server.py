@@ -21,7 +21,7 @@ from evaluate import adapter, pages
 
 from . import choices, files
 from .mail import Mail
-from .online import LIMITS, Online
+from .online import LIMITS, SAMPLES, Online
 from .work import Work
 
 SITE = Path(__file__).resolve().parents[2] / "app/out"
@@ -176,7 +176,7 @@ def make(
                             "online": {
                                 **LIMITS,
                                 "entered": self.work is not None,
-                                "sample": online.sample.is_file(),
+                                "samples": [n for n in SAMPLES if online.sample(n)],
                             },
                         },
                     )
@@ -189,11 +189,12 @@ def make(
                 raise KeyError
             if parts == ["ai"]:
                 return self._reply(200, online.ai())
-            if parts == ["sample"] and self.command == "GET":
-                if not online.sample.is_file():
+            if parts[0] == "sample" and len(parts) == 2 and self.command == "GET":
+                path = online.sample(parts[1])
+                if not path:
                     raise KeyError
-                name = ("Content-Disposition", 'attachment; filename="sample-tender.zip"')
-                return self._reply(200, online.sample.read_bytes(), "application/zip", [name])
+                name = ("Content-Disposition", f'attachment; filename="{path.name}"')
+                return self._reply(200, path.read_bytes(), "application/zip", [name])
             return self._api(parts, query)
 
         def _api(self, parts, query):
