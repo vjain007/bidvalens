@@ -103,6 +103,8 @@ def page_count(path: Path) -> int:
 
 
 def _xml(archive, name):
+    if archive.getinfo(name).file_size > MAX_FILE // 4:
+        raise Refused("This Office file is too large once unpacked")
     data = archive.read(name)
     if b"<!DOCTYPE" in data or b"<!ENTITY" in data:
         raise Refused("This Office file contains unsafe content")

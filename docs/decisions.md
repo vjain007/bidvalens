@@ -72,3 +72,4 @@
 | D68 | 2026-12-31 | The accuracy page leads with the first blind run (175 of 178), not the later 179 of 179, and opens every mistake | A test already seen is not a test. The page is one plain screen instead of the brief's dashboard, because visitors are new to this |
 | D69 | 2026-12-31 | The two-minute video is captioned pictures of the real app, without a voice, made by a script | It can be remade after any change, works with the sound off, and needs no extra tools |
 | D70 | 2026-12-31 | Automatic checks on GitHub run on Windows and call no AI | They follow the same `setup.cmd` as a new user, and need no key |
+| D71 | 2026-12-31 | The online upload version is built for Google Cloud Run, with an invite code, small limits and one running copy | Scan reading needs minutes and a real program, which the free plans of Netlify and Vercel do not fit well |

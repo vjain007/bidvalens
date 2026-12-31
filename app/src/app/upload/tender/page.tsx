@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { GuideFrame } from "@/components/guide";
 import { Menu, MENU_PLACE } from "@/components/menu";
 import { Bar, Notice } from "@/components/ui";
+import { useOnline, useStayOpen } from "@/lib/online";
 import { ROLE_LABEL } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { EmailReply, Role } from "@/lib/types";
@@ -50,7 +51,7 @@ const SCREENS = {
 export type Screen = keyof typeof SCREENS;
 
 const WORKING: Record<string, string> = {
-  prepare: "Reading the files on this computer",
+  prepare: "Reading the files",
   criteria: "Listing what the tender asks for",
   findings: "Checking each bid",
 };
@@ -164,6 +165,8 @@ function Tender() {
   const query = useSearchParams();
   const id = query.get("id") ?? "";
   const { role, signOut } = useStore();
+  const online = useOnline();
+  useStayOpen(!!online);
   const [project, setProject] = useState<Project | null>(null);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
@@ -294,7 +297,11 @@ function Tender() {
             </p>
             <Bar value={job.done} total={job.total || 1} label="Progress" />
             {job.step === "prepare" && (
-              <p className="mt-2">Scans and large drawings take longest. Keep the computer awake until this ends.</p>
+              <p className="mt-2">
+                {online
+                  ? "Scans take longest. If someone else is reading files, yours start after theirs. Keep this page open."
+                  : "Scans and large drawings take longest. Keep the computer awake until this ends."}
+              </p>
             )}
           </Notice>
         )}

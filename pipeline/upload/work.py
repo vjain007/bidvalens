@@ -1,5 +1,6 @@
 """The long steps: read the files, suggest criteria, check the bids. Each runs in the background."""
 
+import multiprocessing
 import os
 import threading
 import traceback
@@ -175,7 +176,10 @@ class Work:
                 except Exception:
                     parts[f["id"]] = [None]  # damaged: _load says why
             self._step(pid, sum(len(p) for p in parts.values()))
-            with ProcessPoolExecutor(self.processes) as pool:
+            # "spawn" because copying a process that has threads can hang (the usual way on Linux)
+            with ProcessPoolExecutor(
+                self.processes, mp_context=multiprocessing.get_context("spawn")
+            ) as pool:
                 jobs = {
                     pool.submit(_load, self.store.path(pid, f), cache, n): (f, n)
                     for f in todo

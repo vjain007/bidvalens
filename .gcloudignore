@@ -1,0 +1,17 @@
+# What is sent to Google to build the online version. Everything stays out unless it is named here.
+/*
+!/Dockerfile
+!/.dockerignore
+!/app
+/app/*
+!/app/out
+!/pipeline
+/pipeline/*
+!/pipeline/pyproject.toml
+!/pipeline/uv.lock
+!/pipeline/upload
+!/pipeline/evaluate
+!/private
+/private/*
+!/private/sample-tender.zip
+__pycache__/

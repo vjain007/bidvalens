@@ -1,0 +1,39 @@
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { signIn } from "./sign-in";
+
+test("US-41: an invited visitor reads the limits, uploads bids and gets them checked", async ({ page, browser }) => {
+  const shot = async (name: string) => {
+    if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${name}.png`), fullPage: true });
+  };
+  await signIn(page, "officer", "http://localhost:4182/");
+  await page.getByRole("button", { name: /Your own tender/ }).click();
+  await expect(page.getByText("100 scanned pages")).toBeVisible();
+  await expect(page.getByText("Use sample documents only.")).toBeVisible();
+  await shot("o1");
+  await page.getByLabel("Invite code").fill("wrong code");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("This code is not right")).toBeVisible();
+  await page.getByLabel("Invite code").fill("browser-test-code");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Tender name").fill("Online test");
+  await shot("o2");
+  await page.getByLabel("Bids").setInputFiles(join(process.env.UPLOAD_TEST_FOLDER!, "bids.zip"));
+  await page.getByRole("button", { name: "Create and add files" }).click();
+  await expect(page.getByRole("button", { name: "Read 2 files" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Which AI reads this tender?" })).toHaveCount(0);
+  await shot("o3");
+  await page.getByRole("button", { name: "Read 2 files" }).click();
+  await page.getByRole("button", { name: "Suggest the criteria" }).click();
+  await page.getByRole("button", { name: "Confirm 4 criteria" }).click();
+  await page.getByRole("button", { name: "Check 2 bids" }).click();
+  await expect(page.getByTestId("guide-now")).toHaveText(/Decide \d+ results/);
+  await shot("o4");
+  // Another person with the same code finds nothing of this
+  const other = await browser.newPage();
+  await signIn(other, "officer", "http://localhost:4182/upload/");
+  await other.getByLabel("Invite code").fill("browser-test-code");
+  await other.getByRole("button", { name: "Continue" }).click();
+  await expect(other.getByRole("button", { name: "Create and add files" })).toBeVisible();
+  await expect(other.getByText("Online test")).toHaveCount(0);
+});

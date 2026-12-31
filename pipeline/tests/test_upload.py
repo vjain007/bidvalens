@@ -18,9 +18,9 @@ from upload.store import REPO, Store
 from upload.work import Work
 
 
-def zipped(entries) -> bytes:
+def zipped(entries, squeeze=False) -> bytes:
     out = io.BytesIO()
-    with zipfile.ZipFile(out, "w") as z:
+    with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED if squeeze else zipfile.ZIP_STORED) as z:
         for name, content in entries.items():
             z.writestr(name, content)
     return out.getvalue()

@@ -1,0 +1,53 @@
+# The free online version
+
+Invited people can upload a small tender on a website and have it checked. It is the same program as on your own computer, with limits. It is built for Google Cloud Run, a service that runs a program only while somebody uses it.
+
+**Status:** built and rehearsed on a computer with one processor core, from a folder holding only the packaged files. Not yet run on Google.
+
+## Limits
+
+| What | Limit | Why |
+|---|---|---|
+| Scanned pages in one tender | 100 | About 5 to 10 seconds each on one processor |
+| Pages in one tender | 400 | Memory and waiting time |
+| Bidders | 5, one tender at a time | Keeps the AI cost of a run at a few cents |
+| One upload | 30 MB | Google refuses anything over 32 MB |
+| One tender, unpacked | 40 MB | Files are kept in memory |
+| Visitors with an open space | 10 | 10 x 40 MB fits in the 2 GB we use |
+| How long files stay | 24 hours at most | Privacy. Less if Google stops the unused program |
+| AI money for all visitors together | $1 a day, $0.25 a step | A step reserves its whole limit before it starts |
+
+The day's spending is counted in memory, so it starts again at zero if Google restarts the program. **Also set a monthly limit in the OpenAI account.** That is the limit that cannot be passed.
+
+## Who sees what
+
+- Nobody can upload without the invite code. Ten wrong codes from everyone together lock the door for ten minutes.
+- Each visitor gets a private space, opened by a secret cookie that page scripts cannot read. A new browser is a new visitor.
+- The program sends no email and writes no file names to its log. Google's own request log does record page addresses, and these include the names of uploaded files.
+- Visitors are told to use sample documents only.
+
+## Sample files
+
+If `private/sample-tender.zip` exists, invited visitors get a download link. The file is not in this repository.
+
+## Putting it online
+
+These commands have not been run yet. Check them against Google's current guide the first time.
+
+1. Create a Google Cloud account and a project. This needs a payment card. Set a budget alert of $1: it warns you, but does not stop charges.
+2. Install the `gcloud` program and run `gcloud auth login`.
+3. In Google Cloud, open Secret Manager and add two secrets: `invite-code` (10 characters or more) and `openai-key`. Let the service account that runs the program read them.
+4. Build the screens: `npm run build` in `app/`.
+5. In the main folder, as one line:
+
+```
+gcloud run deploy bidvalens --source . --region us-central1 --allow-unauthenticated --min-instances 0 --max-instances 1 --cpu 1 --memory 2Gi --no-cpu-throttling --timeout 300 --set-env-vars "MODEL_PROVIDER=openai_compatible,OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1,OPENAI_COMPATIBLE_MODEL=gpt-6-luna,AI_DAILY_LIMIT=1" --set-secrets "INVITE_CODE=invite-code:latest,OPENAI_COMPATIBLE_API_KEY=openai-key:latest"
+```
+
+`--max-instances 1` is needed, because a visitor's files are held by one running copy. `--no-cpu-throttling` is needed, because scans are read after the page has had its answer.
+
+To switch it off: `gcloud run services delete bidvalens --region us-central1`.
+
+## Cost
+
+Google's free amounts each month, read on 31 December 2026: 240,000 processor-seconds and 450,000 GB-seconds of memory, about 62 hours of running at this size; 2,500 build minutes; 0.5 GB of package storage, then about $0.10 per GB; 6 secrets. Delete old packages now and then to stay under the storage amount. The AI is paid separately.

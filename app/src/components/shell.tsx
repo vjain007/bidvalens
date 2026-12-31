@@ -173,10 +173,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
       </main>
       <footer className="border-t border-line px-5 pb-16 pt-3 text-center text-xs text-muted">
         Concept prototype.{" "}
-        {own
-          ? "These are documents you added, kept on this computer."
-          : "Every company, person, document and number is invented."}{" "}
-        The AI reads and suggests; people decide.
+        {own ? "These are documents you added." : "Every company, person, document and number is invented."} The AI
+        reads and suggests; people decide.
       </footer>
       <dialog
         ref={dialog}

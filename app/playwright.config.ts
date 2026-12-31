@@ -20,5 +20,9 @@ export default defineConfig({
       command: `uv run -q --project ../pipeline python ../pipeline/tests/stand_in.py 4181 "${process.env.UPLOAD_TEST_FOLDER}"`,
       port: 4181,
     },
+    {
+      command: `uv run -q --project ../pipeline python ../pipeline/tests/stand_in_online.py 4182 "${process.env.UPLOAD_TEST_FOLDER}"`,
+      port: 4182,
+    },
   ],
 });

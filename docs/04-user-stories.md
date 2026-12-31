@@ -44,6 +44,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-38 | Choose which AI reads my tender | Local only | Upload: Add files |
 | US-39 | Finish the sample without knowing tenders | Must | Guide |
 | US-40 | See how the product was made | Should | How this was built |
+| US-41 | Upload a small tender online | Should | Test your own tender |
 
 ## Acceptance criteria
 
@@ -300,3 +301,9 @@ As a visitor who knows nothing about tenders, I want to try a few checks and mov
 ### US-40 How this was built
 As a hiring manager, I want to see how the product was made so I can judge the thinking behind it.
 1. **Then** one screen shows each stage from the problem to the pilot plan, with a link to its document.
+
+### US-41 Upload online
+As an invited tester, I want to try my own small tender on a website so I need not install anything.
+1. **Given** no invite code, **when** I open the upload page, **then** I see the limits and cannot upload.
+2. **Given** I have entered, **when** I upload, **then** no other visitor can see my files, and they are deleted within 24 hours.
+3. **Given** a file, a tender or the day's AI money is over its limit, **when** I go on, **then** I am told which limit and nothing is spent.

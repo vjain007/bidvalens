@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 ### Added
 
+- Free online version of uploading, for invited people: private spaces, size limits, a daily AI limit and sample files. Not online yet (`docs/16-online-version.md`).
 - AI accuracy page: the first blind run, its three mistakes, results by rule and difficult case, and how sure the AI was.
 - "How this was built" page, two-minute video, picture guide, one-page summary, case study and demo script.
 - Automatic checks on GitHub, and a table linking each user story to its tests.

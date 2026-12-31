@@ -148,7 +148,7 @@ export async function call<T = Project>(method: string, path: string, body?: unk
     body: body === undefined ? undefined : raw ? body : JSON.stringify(body),
   });
   const reply = await response.json().catch(() => null);
-  if (!response.ok || reply === null) throw new Error(reply?.error ?? "The program on this computer did not answer");
+  if (!response.ok || reply === null) throw new Error(reply?.error ?? "The program behind this page did not answer");
   return reply as T;
 }
 

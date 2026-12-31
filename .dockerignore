@@ -1,0 +1,9 @@
+# Everything stays out unless it is named here, so keys and private files cannot slip in.
+*
+!app/out
+!pipeline/pyproject.toml
+!pipeline/uv.lock
+!pipeline/upload
+!pipeline/evaluate
+!private/sample-tender.zip
+**/__pycache__

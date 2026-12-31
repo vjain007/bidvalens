@@ -21,6 +21,8 @@ def now() -> str:
 
 
 class Store:
+    unpacked = None  # a smaller limit on what a zip may hold
+
     def __init__(self, root: Path = DEFAULT):
         self.root = root.resolve()
         if self.root.is_relative_to(REPO):
@@ -94,7 +96,7 @@ class Store:
         """bidder None means a tender document. A zip of bids is unpacked and sorted by bidder."""
         name = Path(name.replace("\\", "/")).name
         if name.lower().endswith(".zip"):
-            entries = files.unpack(content)
+            entries = files.unpack(content, budget=self.unpacked and dict(self.unpacked))
             if bidder is None:
                 items = [(None, Path(n).name, c) for n, c in entries]
             else:

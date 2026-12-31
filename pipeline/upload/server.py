@@ -3,10 +3,15 @@
 It listens on 127.0.0.1, so other computers cannot reach it. Two checks stop other websites open in the same
 browser from using it: the Host name must be this computer, and every change needs a header that a browser
 will not send across sites without permission, which is never given.
+
+With `online`, the same server runs on a web host for invited visitors (see online.py). Each request then works in
+the space of the visitor who sent it.
 """
 
+import gzip
 import json
 import re
+from functools import lru_cache
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -16,6 +21,7 @@ from evaluate import adapter, pages
 
 from . import choices, files
 from .mail import Mail
+from .online import LIMITS, Online
 from .work import Work
 
 SITE = Path(__file__).resolve().parents[2] / "app/out"
@@ -34,12 +40,24 @@ TYPES = {
 }
 
 
-def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> ThreadingHTTPServer:
+@lru_cache(maxsize=400)
+def _packed(path: Path, _changed: float) -> bytes:
+    return gzip.compress(path.read_bytes(), 6)
+
+
+def make(
+    local: Work | None,
+    port: int,
+    site: Path = SITE,
+    mail: Mail | None = None,
+    online: Online | None = None,
+) -> ThreadingHTTPServer:
     mail = mail or Mail()
 
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
         server_version, sys_version = "BidVaLens", ""
+        timeout = 120 if online else None  # a visitor who stops halfway must not hold a place
 
         def log_message(self, *_):
             pass  # file and bidder names must not end up in a console log
@@ -54,6 +72,9 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
             self.send_header("Referrer-Policy", "no-referrer")
             if kind.startswith("text/html"):  # a new build must show without a forced refresh
                 self.send_header("Cache-Control", "no-cache")
+            if online:
+                self.send_header("X-Robots-Tag", "noindex")
+                self.send_header("X-Frame-Options", "SAMEORIGIN")
             for name, value in extra:
                 self.send_header(name, value)
             self.end_headers()
@@ -66,7 +87,11 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
 
         def _run(self, changing):
             port_now = self.server.server_address[1]
-            if self.headers.get("Host") not in (f"localhost:{port_now}", f"127.0.0.1:{port_now}"):
+            # Online, the visitor's secret cookie does this work instead: other sites can neither read nor send it
+            if not online and self.headers.get("Host") not in (
+                f"localhost:{port_now}",
+                f"127.0.0.1:{port_now}",
+            ):
                 return self._refuse(
                     HTTPStatus.FORBIDDEN, "Open this page on the computer it runs on"
                 )
@@ -77,7 +102,9 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
             try:
                 if path.startswith("/api/"):
                     query = {k: v[0] for k, v in parse_qs(url.query).items()}
-                    return self._api(path[5:].strip("/").split("/"), query)
+                    parts = path[5:].strip("/").split("/")
+                    self.work = online.visitor(self.headers.get("Cookie")) if online else local
+                    return self._online(parts, query) if online else self._api(parts, query)
                 if changing:
                     return self._refuse(HTTPStatus.METHOD_NOT_ALLOWED, "Not allowed")
                 return self._static(path)
@@ -99,6 +126,10 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
         def _body(self, limit):
             length = int(self.headers.get("Content-Length") or 0)
             if not 0 <= length <= limit:
+                # Take in and drop what is being sent, or the browser shows a broken connection, not the reason
+                left = min(max(length, 0), 2 * MAX_UPLOAD)
+                while left > 0 and (piece := self.rfile.read(min(left, 2**20))):
+                    left -= len(piece)
                 raise files.Refused(f"The file is larger than {limit // 2**20} MB")
             return self.rfile.read(length)
 
@@ -119,15 +150,53 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                 status, target = HTTPStatus.NOT_FOUND, site / "404.html"
                 if not target.exists():
                     return self._refuse(status, "Build the app first: npm run build")
-            self._reply(
-                status, target.read_bytes(), TYPES.get(target.suffix, "application/octet-stream")
-            )
+            kind, extra = TYPES.get(target.suffix, "application/octet-stream"), []
+            if online and target.suffix in (".html", ".js", ".mjs", ".css", ".json", ".txt"):
+                extra.append(("Vary", "Accept-Encoding"))
+                if "gzip" in self.headers.get("Accept-Encoding", ""):
+                    body = _packed(target, target.stat().st_mtime)
+                    return self._reply(status, body, kind, [*extra, ("Content-Encoding", "gzip")])
+            self._reply(status, target.read_bytes(), kind, extra)
 
         def _view(self, pid):
+            work = self.work
             project = work.store.get(pid)
             return {**project, "bidders": work.bidders(project), "cost": work.cost(project)}
 
+        def _online(self, parts, query):
+            """What is different online. Everything else is the same as on one's own computer."""
+            match (self.command, *parts):
+                case ("GET" | "HEAD", "status"):
+                    return self._reply(
+                        200,
+                        {
+                            "local": False,
+                            "mail": "",
+                            "online": {
+                                **LIMITS,
+                                "entered": self.work is not None,
+                                "sample": online.sample.is_file(),
+                            },
+                        },
+                    )
+                case ("POST", "enter"):
+                    secret = online.enter(str(self._json().get("code") or ""))
+                    return self._reply(200, {}, extra=[("Set-Cookie", online.cookie(secret))])
+            if self.work is None:
+                return self._refuse(HTTPStatus.UNAUTHORIZED, "Enter your invite code first")
+            if parts[0] == "mail":
+                raise KeyError
+            if parts == ["ai"]:
+                return self._reply(200, online.ai())
+            if parts == ["sample"] and self.command == "GET":
+                if not online.sample.is_file():
+                    raise KeyError
+                name = ("Content-Disposition", 'attachment; filename="sample-tender.zip"')
+                return self._reply(200, online.sample.read_bytes(), "application/zip", [name])
+            return self._api(parts, query)
+
         def _api(self, parts, query):
+            work = self.work
             store, method = work.store, "GET" if self.command == "HEAD" else self.command
             match (method, *parts):
                 case ("GET", "status"):
@@ -190,7 +259,12 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                     )
                     if bidder == "" and not query["name"].lower().endswith(".zip"):
                         raise ValueError("Say which bidder this file is from")
-                    store.add(pid, query["name"], self._body(MAX_UPLOAD), bidder)
+                    store.add(
+                        pid,
+                        query["name"],
+                        self._body(LIMITS["upload"] * 2**20 if online else MAX_UPLOAD),
+                        bidder,
+                    )
                 case ("POST", "projects", pid, "files", fid):
                     work.set_role(pid, fid, self._json().get("role"))
                 case ("POST", "projects", pid, "ai"):
@@ -214,6 +288,7 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
             return self._reply(200, self._view(pid))
 
         def _file(self, pid, fid, form, query):
+            work = self.work
             project = work.store.get(pid)
             file = next((f for f in project["files"] if f["id"] == fid), None)
             if file is None or not re.fullmatch(r"F\d{3,}", fid):
@@ -241,4 +316,4 @@ def make(work: Work, port: int, site: Path = SITE, mail: Mail | None = None) -> 
                 200, {"pages": len(found), "page": number, "text": pages.text(found[number - 1])}
             )
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return ThreadingHTTPServer(("" if online else "127.0.0.1", port), Handler)

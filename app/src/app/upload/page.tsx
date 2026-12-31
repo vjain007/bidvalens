@@ -5,7 +5,9 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { useStore } from "@/lib/store";
+import { tooBig, useOnline } from "@/lib/online";
 import { call } from "@/lib/upload";
+import { Enter, FreeLimits, SampleFiles, SampleOnly } from "./enter";
 
 interface Listed {
   id: string;
@@ -32,6 +34,9 @@ export default function Uploads() {
   const [sending, setSending] = useState("");
   /** A tender that was created although one of its files was refused. */
   const [made, setMade] = useState("");
+  const online = useOnline();
+  const [entered, setEntered] = useState(false);
+  const locked = !!online && !online.entered && !entered;
 
   useEffect(() => {
     // On the public site there is no program behind the page, so this request fails and the page says so.
@@ -42,7 +47,7 @@ export default function Uploads() {
       },
       () => setReady("no"),
     );
-  }, []);
+  }, [entered]);
 
   /** Create the tender, then add the chosen files one by one. If a file is refused, the rest is kept. */
   async function create(e: React.FormEvent<HTMLFormElement>) {
@@ -51,8 +56,10 @@ export default function Uploads() {
     const files = (["tender", "bids"] as const).flatMap((part) =>
       chosen.getAll(part).flatMap((f) => (f instanceof File && f.size ? [{ part, file: f }] : [])),
     );
-    setError("");
+    const large = files.map(({ file }) => tooBig(online, file)).find(Boolean);
     setMade("");
+    setError(large ?? "");
+    if (large) return;
     setSending("Creating the tender…");
     let id = "";
     try {
@@ -83,7 +90,8 @@ export default function Uploads() {
     }
   }
 
-  if (ready === "asking") return <p className="text-muted">Loading…</p>;
+  if (ready === "asking" || online === undefined) return <p className="text-muted">Loading…</p>;
+  if (locked) return <Enter online={online} onEnter={() => setEntered(true)} />;
   if (ready === "no")
     return (
       <Page title="Test your own tender">
@@ -115,6 +123,9 @@ export default function Uploads() {
       {role !== "officer" && (
         <Notice>Only the evaluation officer can add or delete a tender. Open one below to see it.</Notice>
       )}
+      {online && <SampleOnly />}
+      {online && <FreeLimits online={online} />}
+      {online?.sample && role === "officer" && <SampleFiles />}
       {role === "officer" && (
         <form onSubmit={create} className="card space-y-4 p-5" aria-label="Add a tender">
           <h2 className="text-base font-bold">Add a tender</h2>
@@ -151,7 +162,9 @@ export default function Uploads() {
             </button>
             <p className="text-muted" role="status">
               {sending ||
-                "Free. Files stay on this computer. Next, you choose which AI reads them, and see where the text goes and the cost first."}
+                (online
+                  ? "Free. Next, the files are read here, and you see each AI step before it runs."
+                  : "Free. Files stay on this computer. Next, you choose which AI reads them, and see where the text goes and the cost first.")}
             </p>
           </div>
         </form>

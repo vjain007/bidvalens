@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Notice, Page } from "@/components/ui";
+import { tooBig, useOnline } from "@/lib/online";
 import { AI, limitFor, type FileRole, type UploadFile } from "@/lib/upload";
 import { ChooseAi, Sending } from "./ai";
 import type { StepProps } from "./page";
@@ -11,15 +12,23 @@ const size = (n: number) => (n < 1e6 ? `${Math.max(1, Math.round(n / 1e3))} KB` 
 
 export function FilesStep({ project, act, busy, go }: StepProps) {
   const router = useRouter();
+  const online = useOnline();
   const [bidder, setBidder] = useState("");
   const [sending, setSending] = useState("");
+  const [large, setLarge] = useState("");
   const tender = project.files.filter((f) => f.bidder === null);
   const waiting = project.files.filter((f) => f.role === "read" && f.pages === null).length;
   const readable = project.files.some((f) => f.role === "read" && f.pages);
   const limit = limitFor(project.cost.criteria);
 
   async function send(chosen: FileList | null, query: string) {
+    setLarge("");
     for (const file of Array.from(chosen ?? [])) {
+      const problem = tooBig(online, file);
+      if (problem) {
+        setLarge(problem);
+        break;
+      }
       setSending(file.name);
       if (!(await act("PUT", `files?name=${encodeURIComponent(file.name)}&${query}`, file))) break;
     }
@@ -86,6 +95,7 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
         </section>
       </div>
       <ChooseAi project={project} act={act} busy={busy} />
+      {large && <Notice tone="stop">{large}</Notice>}
       {sending && <p role="status">Adding {sending}…</p>}
 
       {project.files.length > 0 && (
@@ -95,7 +105,11 @@ export function FilesStep({ project, act, busy, go }: StepProps) {
               <button className="btn-main" disabled={busy} onClick={() => act("POST", "prepare")}>
                 Read {waiting} files
               </button>
-              <p className="text-muted">Free. Happens on this computer; nothing is sent anywhere.</p>
+              <p className="text-muted">
+                {online
+                  ? `Free. Happens on this website. A scanned page takes about 5 to 10 seconds, and up to ${online.scans} can be read.`
+                  : "Free. Happens on this computer; nothing is sent anywhere."}
+              </p>
             </>
           ) : (
             readable && (
