@@ -26,7 +26,7 @@ const STEPS = [
 
 export default function Uploads() {
   const router = useRouter();
-  const { role } = useStore();
+  const { role, signOut } = useStore();
   const [ready, setReady] = useState<"asking" | "yes" | "no">("asking");
   const [list, setList] = useState<Listed[]>([]);
   const [name, setName] = useState("");
@@ -133,7 +133,15 @@ export default function Uploads() {
         ))}
       </ol>
       {role !== "officer" && (
-        <Notice>Only the evaluation officer can add or delete a tender. Open one below to see it.</Notice>
+        <Notice tone={list.length ? undefined : "warn"}>
+          <p>
+            Only the evaluation officer can add or delete a tender.{" "}
+            {list.length ? "Open one below to see it." : "None has been added yet, so there is nothing to see."}
+          </p>
+          <button className="btn-main mt-2" onClick={() => signOut("officer")}>
+            Sign in as the evaluation officer
+          </button>
+        </Notice>
       )}
       {online && <SampleOnly />}
       {online && <FreeLimits online={online} />}

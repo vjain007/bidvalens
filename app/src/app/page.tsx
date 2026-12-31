@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bar, Page } from "@/components/ui";
-import { day, rupees } from "@/lib/format";
-import { position, stepsOf } from "@/lib/guide";
+import { Bar, Notice, Page } from "@/components/ui";
+import { day, ROLE_LABEL, rupees } from "@/lib/format";
+import { hasWork, position, stepsOf } from "@/lib/guide";
 import { progress } from "@/lib/logic";
 import { useStore } from "@/lib/store";
 
@@ -30,13 +30,24 @@ const MORE = [
 ];
 
 export default function Tenders() {
-  const { tenders, choose, role } = useStore();
+  const { tenders, choose, role, signOut } = useStore();
   const router = useRouter();
   return (
     <Page
       title="Choose a tender to start"
       intro="A government refinery is buying two things. Companies have sent bids, and you are on the committee that checks them. Every screen tells you what to do next. New here? Start with the valves, which has the fewest steps."
     >
+      {!hasWork(tenders)[role] && (
+        <Notice tone="warn">
+          <p>
+            <strong>There is nothing for the {ROLE_LABEL[role].toLowerCase()} to do yet.</strong> The evaluation officer
+            checks the bids first.
+          </p>
+          <button className="btn-main mt-2" onClick={() => signOut("officer")}>
+            Sign in as the evaluation officer
+          </button>
+        </Notice>
+      )}
       <div className="grid gap-4 lg:grid-cols-2">
         {tenders.map(({ id: tid, bundle, state, started }) => {
           const { tender: t, bids } = bundle;

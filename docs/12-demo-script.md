@@ -1,6 +1,6 @@
 # 12. Demo script
 
-Open [the demo](https://bidvalens.netlify.app/) in a new tab, so that it starts fresh. Say early that every bid is invented.
+Open [the demo](https://bidvalens-879321992143.asia-south1.run.app/) in a new tab, so that it starts fresh. Say early that every bid is invented.
 
 ## Three minutes
 

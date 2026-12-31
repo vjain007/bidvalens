@@ -74,3 +74,4 @@
 | D70 | 2026-12-31 | Automatic checks on GitHub run on Windows and call no AI | They follow the same `setup.cmd` as a new user, and need no key |
 | D71 | 2026-12-31 | The online upload version is built for Google Cloud Run, with an invite code, small limits and one running copy | Scan reading needs minutes and a real program, which the free plans of Netlify and Vercel do not fit well |
 | D72 | 2026-12-31 | Uploaded tenders are ranked after the chair settles each price. Replaces D59 | The first person to reach the prices could not tell what to do next. Code compares and quotes the rule; the chair decides |
+| D73 | 2026-12-31 | The Google address is the only website. The Netlify demo is retired | One address to share, with the sample tenders and uploads together. The cost: everything now depends on the Google account and its limits |

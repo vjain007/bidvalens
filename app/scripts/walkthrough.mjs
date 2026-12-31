@@ -203,7 +203,7 @@ await studio.setContent(`${LOOK}<style>
   li{break-inside:avoid}div{position:relative;border:1px solid #c9ced6}img{display:block;width:100%}i{position:absolute;border:2.5px solid #e08a00;border-radius:2px}b{color:#1c4a82}</style>
   <h1>BidVaLens in ${kept.length} pictures</h1>
   <p>The AI reads company bids for a government office, ordinary code checks them against the rules, and people decide.
-  Orange shows where to press or look. Try it at <b>bidvalens.netlify.app</b></p>
+  Orange shows where to press or look. Try it at <b>bidvalens-879321992143.asia-south1.run.app</b></p>
   <ol>${kept.map((f, i) => `<li><div><img src="${f.src}">${mark(f.box)}</div><p><b>${i + 1}.</b> ${f.caption}</p></li>`).join("")}</ol>
   <p style="margin-top:10px;color:#5b6573;font-size:10.5px">Concept prototype. Every company, person, document and number is invented.</p>`);
 await studio.pdf({

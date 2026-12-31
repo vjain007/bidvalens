@@ -28,6 +28,7 @@ SITE = Path(__file__).resolve().parents[2] / "app/out"
 MAX_UPLOAD = 300 * 2**20
 TYPES = {
     ".html": "text/html; charset=utf-8",
+    ".mp4": "video/mp4",
     ".js": "text/javascript",
     ".mjs": "text/javascript",
     ".css": "text/css",

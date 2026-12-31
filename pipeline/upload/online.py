@@ -7,6 +7,7 @@ temporary storage, so they also disappear when the host stops an unused program.
 
 import hashlib
 import hmac
+import os
 import re
 import secrets
 import shutil
@@ -96,7 +97,8 @@ class Space(Store):
 
 class OnlineWork(Work):
     def __init__(self, store, purse, turn, model=None):
-        super().__init__(store, model, processes=1)
+        # Pages read at the same time: one for each processor of the server
+        super().__init__(store, model, processes=int(os.environ.get("READERS", "1")))
         self.purse, self.turn = purse, turn
         self._mine = threading.local()
 

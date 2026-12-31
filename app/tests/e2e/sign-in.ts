@@ -14,5 +14,9 @@ export async function signIn(page: Page, role: keyof typeof NAMES, address?: str
   if (await out.isVisible()) await out.click();
   await start.click();
   await page.getByRole("button", { name: new RegExp(`^Sign in as .*, ${NAMES[role]}$`) }).click();
+  // Too early for this role: the app suggests the officer first
+  const anyway = page.getByRole("button", { name: /^Look around as the .* anyway$/ });
+  await out.or(anyway).waitFor();
+  if (await anyway.isVisible()) await anyway.click();
   await out.waitFor();
 }

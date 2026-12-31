@@ -4,7 +4,7 @@
 
 **What the prototype does.** The AI reads each bid and points to the words it relied on. Ordinary code applies the rules. Officers decide anything missing or unclear, the committee chair approves, and only then do prices open. Every step is kept with its reason.
 
-[Try the live demo](https://bidvalens.netlify.app/). It takes a few minutes and needs no knowledge of tenders.
+[Try the live demo](https://bidvalens-879321992143.asia-south1.run.app/). It takes a few minutes and needs no knowledge of tenders.
 
 **What was measured.** First run on 24 invented bids the AI had not seen, with settings fixed beforehand:
 

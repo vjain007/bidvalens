@@ -72,6 +72,18 @@ export function position(b: Bundle, s: State, low?: string[]): number {
   return at(LOW) > 0 && !settled ? at(LOW) : at(LAST);
 }
 
+/** Whether each role has something to do or see. The officer works first, so the others would find nothing yet. */
+export function hasWork(tenders: { bundle: Bundle; state: State; started: boolean }[]): Record<Role, boolean> {
+  return {
+    officer: true,
+    chair: tenders.some(
+      ({ bundle: b, state }) =>
+        position(b, state) >= stepsOf(b).findIndex((step) => step.title === "Approve the report"),
+    ),
+    auditor: tenders.some((t) => t.started),
+  };
+}
+
 export function advise(
   b: Bundle,
   s: State,

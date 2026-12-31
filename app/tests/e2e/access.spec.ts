@@ -57,3 +57,30 @@ test("US-34: a bid with text planted for the AI is heard, then rejected", async 
   await page.goto("/records/?bid=B19");
   await expect(page.getByText(/explanation asked for on/)).toBeVisible();
 });
+
+test("US-33: nobody is stuck in a role whose turn has not come", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start the demo", exact: true }).click();
+  await page.getByRole("button", { name: "Continue with single sign-on" }).click();
+  await expect(page.getByText("Comes later, after the officer")).toHaveCount(2);
+  await page.getByRole("button", { name: /^Sign in as .*, Committee chair$/ }).click();
+  await expect(page.getByRole("heading", { name: "The evaluation officer goes first" })).toBeVisible();
+  await page.getByRole("button", { name: "Start as the evaluation officer" }).click();
+  await expect(page.getByTestId("person")).toContainText("Evaluation officer");
+
+  // Someone who goes in anyway still finds the way back
+  await signIn(page, "chair");
+  await expect(page.getByText("There is nothing for the committee chair to do yet.")).toBeVisible();
+  await page.getByRole("button", { name: "Sign in as the evaluation officer" }).click();
+  await page.getByRole("button", { name: /^Sign in as .*, Evaluation officer$/ }).click();
+
+  // When the report waits for the chair, the chair goes straight in
+  await page.getByRole("button", { name: "Start: Valves" }).click();
+  await page.getByRole("button", { name: "Demo controls" }).click();
+  await page.getByRole("button", { name: "Complete the technical review" }).click();
+  await page.waitForURL(/report/);
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Continue with single sign-on" }).click();
+  await page.getByRole("button", { name: /^Sign in as .*, Committee chair$/ }).click();
+  await expect(page.getByTestId("person")).toContainText("Committee chair");
+});

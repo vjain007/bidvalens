@@ -11,6 +11,7 @@ import { Welcome } from "@/components/welcome";
 import { mayOpen, SCREENS } from "@/lib/access";
 import { Notice } from "@/components/ui";
 import { finishReview } from "@/lib/demo";
+import { hasWork } from "@/lib/guide";
 import { day } from "@/lib/format";
 import { useStore, type TenderId } from "@/lib/store";
 
@@ -62,6 +63,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <SignIn
         wanted={user.wanted}
         started={tenders.some((t) => t.started)}
+        hasWork={hasWork(tenders)}
         onSignIn={user.signIn}
         onStartOver={user.startOver}
       />
