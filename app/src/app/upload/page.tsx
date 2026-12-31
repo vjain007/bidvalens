@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { useStore } from "@/lib/store";
-import { tooBig, useOnline } from "@/lib/online";
+import { tooBig, UPLOAD_SITE, useOnline } from "@/lib/online";
 import { askReset, call } from "@/lib/upload";
 import { Enter, FreeLimits, SampleFiles, SampleOnly } from "./enter";
 
@@ -105,9 +105,12 @@ export default function Uploads() {
     return (
       <Page title="Test your own tender">
         <Notice>
-          <strong>Uploading works only when BidVaLens runs on your own computer.</strong> This copy shows the sample
-          tenders only, so that nobody&apos;s documents are sent to a website. To upload, open BidVaLens with the file
-          start-demo.cmd in its folder.{" "}
+          <strong>Uploading is on a separate website, for invited people.</strong> This copy shows the sample tenders
+          only.{" "}
+          <a href={`${UPLOAD_SITE}/upload/`} className="font-semibold text-brand underline">
+            Open the upload website
+          </a>{" "}
+          and enter your invite code. It has sample files to try.{" "}
           <Link href="/" className="text-brand underline">
             Go to the sample tenders
           </Link>

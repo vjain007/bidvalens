@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { call } from "./upload";
 
+/** Where invited people can upload. The public demo cannot take files itself, so it links here. */
+export const UPLOAD_SITE = "https://bidvalens-879321992143.asia-south1.run.app";
+
 /** The limits of the free online version, told by its server. */
 export interface Online {
   entered: boolean;

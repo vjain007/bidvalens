@@ -2,7 +2,7 @@
 
 Invited people can upload a small tender on a website and have it checked. It is the same program as on your own computer, with limits. It is built for Google Cloud Run, a service that runs a program only while somebody uses it.
 
-**Status:** built and rehearsed on a computer with one processor core, from a folder holding only the packaged files. Not yet run on Google.
+**Status:** online since 31 December 2026, in Mumbai: https://bidvalens-879321992143.asia-south1.run.app. A test with 5 bids and 29 scanned pages took 4 minutes to read there. The AI steps have been run with the real model on a computer, not yet on this address.
 
 ## Limits
 
@@ -32,21 +32,21 @@ If `private/sample-tender.zip` exists, invited visitors get a download link. The
 
 ## Putting it online
 
-These commands have not been run yet. Check them against Google's current guide the first time.
+Run on 31 December 2026 with `gcloud` 596.
 
 1. Create a Google Cloud account and a project. This needs a payment card. Set a budget alert of $1: it warns you, but does not stop charges.
 2. Install the `gcloud` program and run `gcloud auth login`.
-3. In Google Cloud, open Secret Manager and add two secrets: `invite-code` (10 characters or more) and `openai-key`. Let the service account that runs the program read them.
+3. In Google Cloud, open Secret Manager and add two secrets: `invite-code` (10 characters or more) and `openai-key`. Make a service account named `bidvalens-app` and let it read these two secrets, and nothing else.
 4. Build the screens: `npm run build` in `app/`.
 5. In the main folder, as one line:
 
 ```
-gcloud run deploy bidvalens --source . --region us-central1 --allow-unauthenticated --min-instances 0 --max-instances 1 --cpu 1 --memory 2Gi --no-cpu-throttling --timeout 300 --set-env-vars "MODEL_PROVIDER=openai_compatible,OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1,OPENAI_COMPATIBLE_MODEL=gpt-6-luna,AI_DAILY_LIMIT=1" --set-secrets "INVITE_CODE=invite-code:latest,OPENAI_COMPATIBLE_API_KEY=openai-key:latest"
+gcloud run deploy bidvalens --source . --region asia-south1 --allow-unauthenticated --service-account bidvalens-app@PROJECT.iam.gserviceaccount.com --min-instances 0 --max-instances 1 --cpu 1 --memory 2Gi --no-cpu-throttling --timeout 300 --set-env-vars "MODEL_PROVIDER=openai_compatible,OPENAI_COMPATIBLE_BASE_URL=https://api.openai.com/v1,OPENAI_COMPATIBLE_MODEL=gpt-6-luna,AI_DAILY_LIMIT=1" --set-secrets "INVITE_CODE=invite-code:latest,OPENAI_COMPATIBLE_API_KEY=openai-key:latest"
 ```
 
 `--max-instances 1` is needed, because a visitor's files are held by one running copy. `--no-cpu-throttling` is needed, because scans are read after the page has had its answer.
 
-To switch it off: `gcloud run services delete bidvalens --region us-central1`.
+To switch it off: `gcloud run services delete bidvalens --region asia-south1`.
 
 ## Cost
 

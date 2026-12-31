@@ -168,8 +168,11 @@ test("US-21 to US-25, US-36, US-42: upload bids, confirm criteria, check evidenc
   await shot("u6");
 });
 
-test("the public copy explains that uploading needs your own computer", async ({ page }) => {
+test("the public copy links to the website that takes uploads", async ({ page }) => {
   await signIn(page, "officer", "/");
   await page.getByRole("link", { name: "Test your own tender" }).click();
-  await expect(page.getByText("Uploading works only when BidVaLens runs on your own computer")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the upload website" })).toHaveAttribute(
+    "href",
+    /^https:.*\/upload\/$/,
+  );
 });

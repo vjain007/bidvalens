@@ -8,7 +8,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follo
 
 - Uploaded tenders can be reset: the files stay, and the results, decisions and log are cleared.
 - Uploaded tenders reach a result: a gap between two totals is explained, the tender's rule is quoted, the chair settles each price, and the lowest valid bid is shown.
-- Free online version of uploading, for invited people: private spaces, size limits, a daily AI limit and sample files. Not online yet (`docs/16-online-version.md`).
+- Free online version of uploading, for invited people: private spaces, size limits, a daily AI limit and sample files. Runs on Google Cloud Run in Mumbai (`docs/16-online-version.md`).
 - AI accuracy page: the first blind run, its three mistakes, results by rule and difficult case, and how sure the AI was.
 - "How this was built" page, two-minute video, picture guide, one-page summary, case study and demo script.
 - Automatic checks on GitHub, and a table linking each user story to its tests.
