@@ -11,7 +11,7 @@ import { useOnline, useStayOpen } from "@/lib/online";
 import { ROLE_LABEL } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { EmailReply, Role } from "@/lib/types";
-import { call, position, type Position, type Project } from "@/lib/upload";
+import { call, position, priced, type Position, type Project } from "@/lib/upload";
 import { ClarifyStep } from "./clarify";
 import { CriteriaStep } from "./criteria";
 import { FilesStep } from "./files";
@@ -70,14 +70,32 @@ interface Now {
 function advise(p: Project, at: Position): Now {
   const officer = { role: "officer" as const };
   const chair = { role: "chair" as const, screen: "report" as const };
-  if (p.opened)
-    return {
-      ...chair,
-      step: "Prices",
-      title: "This tender is finished",
-      text: "The prices of the bidders who qualified are open. BidVaLens checks that each file's totals agree, but does not rank uploaded tenders.",
-      done: true,
-    };
+  if (p.opened) {
+    const { settled, result } = priced(p.log);
+    if (result)
+      return {
+        ...chair,
+        step: "Prices",
+        title: "This tender is finished",
+        text: result.bidder ? `The chair recommended ${result.bidder}.` : "The chair recommended nobody.",
+        done: true,
+      };
+    const left = p.qualified.filter((b) => !settled[b]).length;
+    return left
+      ? {
+          ...chair,
+          step: "Prices",
+          title: `Agree the price of ${left} ${left === 1 ? "bidder" : "bidders"}`,
+          text: "Under “Agree one price for each bidder”, say which price counts, or reject the bid with a reason.",
+          why: "Only valid prices can be compared. The lowest number is not always a valid price.",
+        }
+      : {
+          ...chair,
+          step: "Prices",
+          title: "Record the result",
+          text: "The valid prices are in order at the bottom of the page. Check the winner and record it.",
+        };
+  }
   if (p.technical_done)
     return {
       ...chair,

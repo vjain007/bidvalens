@@ -45,3 +45,4 @@ Made by `python tools/traceability.py` from the story numbers in test titles. Do
 | US-39 | Finish the sample without knowing tenders | Must | [accuracy.spec.ts](../app/tests/e2e/accuracy.spec.ts), [newcomer.spec.ts](../app/tests/e2e/newcomer.spec.ts) |
 | US-40 | See how the product was made | Should | [accuracy.spec.ts](../app/tests/e2e/accuracy.spec.ts) |
 | US-41 | Upload a small tender online | Should | [online.spec.ts](../app/tests/e2e/online.spec.ts), [test_online.py](../pipeline/tests/test_online.py) |
+| US-42 | Settle prices and name the winner of an uploaded tender | Should | [upload.spec.ts](../app/tests/e2e/upload.spec.ts) |

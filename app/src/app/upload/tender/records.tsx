@@ -16,7 +16,7 @@ export function RecordsStep({ project, at }: StepProps) {
     id: i + 1,
     at: when(e.at),
     who: author(e),
-    bidder: "bidder" in e ? e.bidder : "",
+    bidder: ("bidder" in e && e.bidder) || "",
     text: describeEntry(e, project),
   }));
   return (

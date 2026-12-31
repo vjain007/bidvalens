@@ -269,6 +269,47 @@ def test_two_price_totals_that_differ_are_flagged():
     assert totals(*parts)["agree"] is None
 
 
+def test_a_gap_is_explained_and_the_tenders_rule_found():
+    page = words(
+        "\n".join(
+            (
+                "Item @Amount (INR Crore)",
+                "Sub-Total A Supply @89.00",
+                "Sub-Total B Erection @24.00",
+                "CONSOLIDATED PRICE (A + B) @113.00",
+                "Total Base Price @INR_89.00_Crore",
+            )
+        )
+    )
+    for w in page["words"]:
+        w["gap"], w["t"] = w["t"].startswith("@"), w["t"].lstrip("@").replace("_", " ")
+    out = prices.compare([page])
+    assert out["gap"] == {"value": 24.0, "unit": "crore", "same_as": "Sub-Total B Erection"}
+    assert [(t["value"], t["unit"], t["adds_up"]) for t in out["totals"]] == [
+        (113.0, "crore", True),
+        (89.0, "crore", False),
+    ]
+    text = (
+        "Prices are in rupees. If there is an error in a total of subtotals, the subtotals shall prevail\n"
+        "and the total shall be corrected. The bidder is told. If it does not agree, the bid may be ignored. End."
+    )
+    found = prices.rule({"F1": [words("Nothing here.")], "F2": [words(text, page=3)]})
+    assert (found["file"], found["page"]) == ("F2", 3)
+    assert found["quote"].startswith("If there is an error") and found["quote"].endswith("ignored.")
+    assert prices.rule({"F1": [words("The specification shall prevail over the drawing.")]}) is None
+
+
+def test_the_lowest_valid_price():
+    def price(value, unit=""):
+        return {"value": value, "unit": unit}
+
+    assert prices.lowest({"A": price(118.5, "crore"), "B": price(113, "crore")}) == ["B"]
+    assert prices.lowest({"A": price(1, "crore"), "B": price(100, "lakh")}) == ["A", "B"]
+    assert prices.lowest({"A": price(1.2, "crore"), "B": price(11_000_000)}) == ["B"]
+    with pytest.raises(ValueError):
+        prices.lowest({"A": price(118.5, "crore"), "B": price(113)})
+
+
 def test_a_faint_page_goes_to_a_person():
     finding = {
         "result": "answered",
@@ -427,10 +468,26 @@ def test_server_decisions_and_sealed_prices(run):
         assert ask("GET", f"{base}/prices")[0] == 400
         assert decide("open_prices", by="chair") == 200
         assert ask("GET", f"{opened['Alder Works']}/original")[1].startswith(b"%PDF")
-        assert list(json.loads(ask("GET", f"{base}/prices")[1])) == [price["Alder Works"]]
+        seen = json.loads(ask("GET", f"{base}/prices")[1])
+        assert list(seen["files"]) == [price["Alder Works"]] and seen["rule"] is None
         for form in ("original", "text"):
             assert ask("GET", f"{opened['Birch Works']}/{form}")[0] == 403
         assert decide("points", **points, points=1) == 400
+
+        # One settled price for each qualified bidder comes before the result, and the result is final
+        settle = {"bidder": "Alder Works", "accepted": True, "value": 12, "unit": "lakh"}
+        assert decide("award", by="chair", bidder="Alder Works", reason="Best") == 400
+        assert decide("settle_price", by="chair", **settle) == 400  # no reason
+        assert decide("settle_price", **settle, reason="Agreed") == 400  # not the officer
+        other = settle | {"bidder": "Birch Works", "reason": "Agreed"}
+        assert decide("settle_price", by="chair", **other) == 400  # did not qualify
+        zero = settle | {"value": 0, "reason": "Agreed"}
+        assert decide("settle_price", by="chair", **zero) == 400
+        assert decide("settle_price", by="chair", **settle, reason="Agreed") == 200
+        assert decide("award", by="chair", bidder="Birch Works", reason="Best") == 400
+        assert decide("award", by="chair", bidder="Alder Works") == 400  # marks count here too
+        assert decide("award", by="chair", bidder="Alder Works", reason="Best") == 200
+        assert decide("settle_price", by="chair", **settle, reason="Again") == 400
 
         # Deleting removes everything from the disk
         assert ask("DELETE", base)[0] == 200

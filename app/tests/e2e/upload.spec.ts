@@ -4,7 +4,7 @@ import { signIn } from "./sign-in";
 
 const SHOTS = process.env.SHOTS;
 
-test("US-21 to US-25, US-36: upload bids, confirm criteria, check evidence, give points, open the right prices", async ({
+test("US-21 to US-25, US-36, US-42: upload bids, confirm criteria, check evidence, give points, open the right prices", async ({
   page,
 }) => {
   const shot = async (name: string) => {
@@ -140,7 +140,20 @@ test("US-21 to US-25, US-36: upload bids, confirm criteria, check evidence, give
   await page.getByRole("button", { name: "Approve technical report" }).click();
   await page.getByRole("button", { name: "Open the prices of 1 bidders" }).click();
   await expect(page.getByRole("link", { name: "Schedule B Pricing.pdf" })).toHaveCount(1);
-  await expect(page.getByText("BidVaLens does not rank uploaded tenders")).toBeVisible();
+  // US-42: one settled price for each bidder, then the result
+  await expect(page.getByText("Settle every price first.")).toBeVisible();
+  await page.getByLabel("Type the amount from the price file").check();
+  await page.getByLabel("Amount", { exact: true }).fill("12.5");
+  await expect(page.getByRole("button", { name: "Use this price" })).toBeDisabled(); // needs a reason
+  await page.getByLabel("Reason for this price").selectOption("Read from the price file by the chair");
+  await page.getByRole("button", { name: "Use this price" }).click();
+  await expect(page.getByTestId("ranking")).toContainText("12.50 crore");
+  await expect(page.getByRole("button", { name: "Record the result" })).toBeDisabled(); // marks count here too
+  await page.getByLabel("Recommend for award").selectOption("Alder Works");
+  await page.getByLabel("Reason (required)").fill("Best on quality and price");
+  await page.getByRole("button", { name: "Record the result" }).click();
+  await expect(page.getByTestId("result")).toHaveText("Recommended for award: Alder Works");
+  await expect(page.getByTestId("guide-now")).toHaveText("This tender is finished");
   await shot("u5b");
   await menu.getByRole("link", { name: "Records and log" }).click();
   await expect(page.getByRole("row", { name: /Devrath Kunthal.*Opened the prices of Alder Works/ })).toBeVisible();

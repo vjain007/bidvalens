@@ -1,5 +1,6 @@
 """The long steps: read the files, suggest criteria, check the bids. Each runs in the background."""
 
+import contextlib
 import multiprocessing
 import os
 import threading
@@ -385,7 +386,7 @@ class Work:
             if action.get("by") != role:
                 who = {"officer": "evaluation officer", "chair": "committee chair"}[role]
                 raise ValueError(f"Only the {who} can do this")
-            if project["technical_done"] and kind != "open_prices":
+            if project["technical_done"] and kind not in ("open_prices", "settle_price", "award"):
                 raise ValueError("The technical check is finished, so nothing can change")
             if role == "officer" and project["submitted"]:
                 raise ValueError(
@@ -521,8 +522,52 @@ class Work:
         project["opened"] = True
         self.note(project, "prices_opened", by="chair", bidders=project["qualified"])
 
+    def _settle(self, project, action):
+        """One price for one bidder, or a rejection. The latest entry counts until a result is recorded."""
+        bidder, reason = action["bidder"], str(action.get("reason") or "").strip()[:1000]
+        _undecided(project)
+        if bidder not in project["qualified"]:
+            raise ValueError("Only a qualified bidder's price can be settled")
+        if not reason:
+            raise ValueError("Give a reason")
+        if action.get("accepted") is not True:
+            return self.note(
+                project, "price_settled", by="chair", bidder=bidder, accepted=False, reason=reason
+            )
+        value, unit = float(action["value"]), action.get("unit") or ""
+        if not 0 < value < 1e15 or unit not in ("", "lakh", "crore"):
+            raise ValueError("Give the price as an amount above zero")
+        self.note(
+            project,
+            "price_settled",
+            by="chair",
+            bidder=bidder,
+            accepted=True,
+            value=value,
+            unit=unit,
+            reason=reason,
+        )
+
+    def _award(self, project, action):
+        """The chair's recommendation. Anything other than the lowest valid price needs a reason."""
+        _undecided(project)
+        bidder, reason = action.get("bidder"), str(action.get("reason") or "").strip()[:1000]
+        settled = prices.settled(project["log"])
+        if left := [b for b in project["qualified"] if b not in settled]:
+            raise ValueError(f"Settle the price of {', '.join(left)} first")
+        valid = {b: s for b, s in settled.items() if s["accepted"]}
+        if bidder is not None and bidder not in valid:
+            raise ValueError("This bidder has no valid price")
+        lowest = bidder in prices.lowest(valid)
+        if not reason and (not lowest or project["scoring"]["groups"]):
+            raise ValueError("Give a reason")
+        self.note(project, "awarded", by="chair", bidder=bidder, lowest=lowest, reason=reason)
+
     def prices(self, pid) -> dict:
-        """The totals in each opened price file. Read on this computer and never sent to the AI."""
+        """The totals in each opened price file, and the tender's rule for totals that do not agree.
+
+        Read by this program and never sent to the AI.
+        """
         project = self.store.get(pid)
         if not project["opened"]:
             raise ValueError("The prices are still closed")
@@ -532,8 +577,13 @@ class Work:
                 try:
                     out[f["id"]] = prices.compare(self.pages(pid, f))
                 except Exception:
-                    out[f["id"]] = {"totals": [], "agree": None}
-        return out
+                    out[f["id"]] = {"totals": [], "agree": None, "gap": None}
+        tender = {}
+        for f in project["files"]:
+            if f["bidder"] is None and f["role"] == "read" and f["pages"]:
+                with contextlib.suppress(Exception):
+                    tender[f["id"]] = self.pages(pid, f)
+        return {"files": out, "rule": prices.rule(tender)}
 
     def set_role(self, pid, fid, role):
         with self.store.change(pid) as project:
@@ -561,6 +611,8 @@ ACTIONS = {
     "return": ("chair", Work._return),
     "approve": ("chair", Work._approve),
     "open_prices": ("chair", Work._open),
+    "settle_price": ("chair", Work._settle),
+    "award": ("chair", Work._award),
 }
 
 
@@ -597,6 +649,13 @@ def points_total(project, bidder) -> float | None:
 def _unsent(project):
     if project["technical_done"] or project["submitted"]:
         raise ValueError("The report has gone to the chair, so nothing can change")
+
+
+def _undecided(project):
+    if not project["opened"]:
+        raise ValueError("The prices are still closed")
+    if any(e["type"] == "awarded" for e in project["log"]):
+        raise ValueError("The result is recorded, so nothing can change")
 
 
 def _idle(project):

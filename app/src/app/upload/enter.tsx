@@ -92,6 +92,10 @@ export function SampleFiles() {
         </li>
         <li>Below, type any tender name. For the tender, choose the PDF in “1 Tender”.</li>
         <li>For the bids, choose all five zips in “2 Bids”: one for each company.</li>
+        <li>
+          One bidder forgot a certificate. When the check finds it, write to that bidder under “Clarifications”. The
+          answer is in “3 Bidder 4 reply”: paste its text there, look at the certificate, then decide.
+        </li>
       </ol>
     </section>
   );

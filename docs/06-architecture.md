@@ -85,4 +85,4 @@ Provider, model, configuration version, date, input file fingerprints, each find
 
 The AI is given whole documents, not search results (no RAG), because "missing" can only be said after reading everything. Text longer than a model can read at once is split and the answers combined.
 
-Limits: price information inside a main proposal is not detected, private files are recognised by name only, and prices of uploaded tenders are checked for matching totals but not ranked.
+Limits: price information inside a main proposal is not detected, private files are recognised by name only, and prices of uploaded tenders are ranked only after the chair settles each one. Preferences for small or local firms are not worked out for them.

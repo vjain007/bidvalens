@@ -45,6 +45,7 @@ Each criterion below is numbered (for example `US-07.2`) and will map to at leas
 | US-39 | Finish the sample without knowing tenders | Must | Guide |
 | US-40 | See how the product was made | Should | How this was built |
 | US-41 | Upload a small tender online | Should | Test your own tender |
+| US-42 | Settle prices and name the winner of an uploaded tender | Should | Report and prices |
 
 ## Acceptance criteria
 
@@ -192,7 +193,7 @@ As a tester, I want to use my own documents so I can judge the product on work I
 ### US-25 Private and price files
 1. **Then** files whose names suggest medical, identity or confidential content are left out unless I choose otherwise.
 2. **Then** price files are never sent to the AI, and open only for bidders who qualify, after the chair approves.
-3. **Then** the totals inside each opened file are compared on this computer, and a difference is flagged. Uploaded tenders are not ranked.
+3. **Then** the totals inside each opened file are compared on this computer, and a difference is flagged.
 
 ### US-26 How the winner is chosen
 As an officer, I want to see the selection method so the evaluation follows the published tender.
@@ -307,3 +308,10 @@ As an invited tester, I want to try my own small tender on a website so I need n
 1. **Given** no invite code, **when** I open the upload page, **then** I see the limits and cannot upload.
 2. **Given** I have entered, **when** I upload, **then** no other visitor can see my files, and they are deleted within 24 hours.
 3. **Given** a file, a tender or the day's AI money is over its limit, **when** I go on, **then** I am told which limit and nothing is spent.
+
+### US-42 Settle prices and result
+As a committee chair, I want one valid price for each bidder so that the lowest valid bid can be recommended.
+1. **Given** two totals that differ, **when** the prices are open, **then** I see how far apart they are, which line explains it, and the tender's own rule if it was found.
+2. **Given** a price is not settled, **when** I try to record the result, **then** I cannot.
+3. **Given** every price is settled, **then** valid prices are listed from the lowest. Choosing another bidder needs a reason.
+4. **Given** the tender also gives marks for quality, **then** no winner is suggested from the price.

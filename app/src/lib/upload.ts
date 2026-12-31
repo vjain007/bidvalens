@@ -80,6 +80,8 @@ export type UploadEntry = { at: string; by?: Role } & (
   | ({ type: "submitted" | "technical_done" } & Recommendation)
   | { type: "returned"; reason: string }
   | { type: "prices_opened"; bidders: string[] }
+  | { type: "price_settled"; bidder: string; accepted: boolean; value?: number; unit?: PriceUnit; reason: string }
+  | { type: "awarded"; bidder: string | null; lowest: boolean; reason: string }
 );
 export type Entry<T extends UploadEntry["type"]> = UploadEntry & { type: T };
 export type AiChoice = "openai" | "open" | "local";
@@ -194,9 +196,61 @@ export function workOfUpload(p: Pick<Project, "findings">) {
 }
 
 export interface PriceTotals {
-  totals: { label: string; shown: string; page: number }[];
+  /** `adds_up`: this total equals the sum of the file's own subtotals. */
+  totals: { label: string; shown: string; page: number; value: number; unit: PriceUnit; adds_up: boolean }[];
   /** null: fewer than two totals, so there is nothing to compare. */
   agree: boolean | null;
+  /** How far apart two totals are, and the line of the file that is exactly as large. */
+  gap: { value: number; unit: PriceUnit; same_as: string } | null;
+}
+export type PriceUnit = "crore" | "lakh" | "";
+/** The tender's own words on totals that do not agree. */
+export interface TenderRule {
+  file: string;
+  page: number;
+  quote: string;
+}
+
+export const rupees = (value: number, unit: PriceUnit) =>
+  Math.round(value * { crore: 1e7, lakh: 1e5, "": 1 }[unit] * 100) / 100;
+export const amount = (value: number, unit: PriceUnit) =>
+  `${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${unit && ` ${unit}`}`;
+
+/** The chair's settled price for each bidder, and the final result. */
+export function priced(log: UploadEntry[]) {
+  const settled: Record<string, Entry<"price_settled">> = {};
+  let result: Entry<"awarded"> | undefined;
+  for (const e of log) {
+    if (e.type === "price_settled") settled[e.bidder] = e;
+    else if (e.type === "awarded") result = e;
+  }
+  return { settled, result };
+}
+
+export function draftPriceLetter(
+  p: Project,
+  bidder: string,
+  totals: PriceTotals["totals"],
+  best: PriceTotals["totals"][number],
+  rule: TenderRule | null,
+): string {
+  return [
+    `To: ${bidder}`,
+    `Tender: ${[p.scoring?.number, p.scoring?.title].filter(Boolean).join(", ") || p.name}`,
+    "",
+    "Dear Sir or Madam,",
+    "",
+    "Your price bid states more than one total:",
+    ...totals.map((t) => `- ${amount(t.value, t.unit)} (${t.label})`),
+    "",
+    `The subtotals in your price bid add up to ${amount(best.value, best.unit)}. We therefore intend to read your price as ${amount(best.value, best.unit)}.`,
+    ...(rule ? ["", `The tender says: “${rule.quote}”`] : []),
+    "",
+    "Please confirm in writing by the date given that you accept this. No other change to your price or bid is asked for or allowed. If you do not accept, your bid may be rejected.",
+    "",
+    "Yours faithfully,",
+    "Committee Chair",
+  ].join("\n");
 }
 
 /** Everything the screens need to know about an uploaded tender, worked out from its log. */
@@ -270,6 +324,12 @@ export function describeEntry(e: UploadEntry, p: Project): string {
       return `Approved the technical report: ${e.qualified.length} qualified, ${Object.keys(e.reasons).length} not`;
     case "prices_opened":
       return `Opened the prices of ${e.bidders.join(", ") || "nobody"}`;
+    case "price_settled":
+      return e.accepted
+        ? `Settled the price at ${amount(e.value!, e.unit!)}. ${e.reason}`
+        : `Rejected the bid. ${e.reason}`;
+    case "awarded":
+      return `${e.bidder ? `Recommended ${e.bidder} for award${e.lowest ? ", the lowest valid price" : ""}` : "Recommended nobody"}${e.reason ? `. ${e.reason}` : ""}`;
   }
 }
 

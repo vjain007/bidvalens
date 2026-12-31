@@ -13,8 +13,10 @@ import {
   type Entry,
   type PriceTotals,
   type Recommendation,
+  type TenderRule,
 } from "@/lib/upload";
 import type { StepProps } from "./page";
+import { Settle } from "./settle";
 
 export function ReportStep(props: StepProps) {
   const { project, at, decide, working, role, go } = props;
@@ -214,111 +216,117 @@ function Recommend({ project, at, decide, busy }: StepProps) {
   );
 }
 
-function Prices({ project, decide, working, role }: StepProps) {
+function Prices(props: StepProps) {
+  const { project, decide, working, role } = props;
   const files = project.files.filter((f) => f.role === "price");
   const open = files.filter((f) => project.opened && project.qualified.includes(f.bidder ?? ""));
-  const [found, setFound] = useState<Record<string, PriceTotals> | null>(null);
+  const [seen, setSeen] = useState<{ files: Record<string, PriceTotals>; rule: TenderRule | null } | null>(null);
+  const found = seen?.files;
   useEffect(() => {
     if (project.opened)
-      call<Record<string, PriceTotals>>("GET", `projects/${project.id}/prices`).then(setFound, () => setFound({}));
+      call<NonNullable<typeof seen>>("GET", `projects/${project.id}/prices`).then(setSeen, () =>
+        setSeen({ files: {}, rule: null }),
+      );
   }, [project.opened, project.id]);
   const differ = open.filter((f) => found?.[f.id]?.agree === false);
   return (
-    <section className="card p-4" aria-labelledby="prices">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id="prices" className="text-base font-bold">
-          2. Price bids
-        </h2>
-        {!project.opened && (
-          <span className="flex items-center gap-3 print:hidden">
-            {!project.technical_done && (
-              <span className="text-muted">The chair approves the technical report first.</span>
-            )}
-            {project.technical_done && role !== "chair" && (
-              <span className="text-muted">Only the committee chair can open prices.</span>
-            )}
-            <button
-              className="btn-main"
-              disabled={working || !project.technical_done || role !== "chair"}
-              onClick={() => decide("open_prices")}
-            >
-              Open the prices of {project.technical_done ? project.qualified.length : 0} bidders
-            </button>
-          </span>
-        )}
-      </div>
-      {!project.opened ? (
-        <p className="mt-2 text-muted">All {files.length} price files are sealed. None has been read or opened.</p>
-      ) : (
-        <div className="mt-2 space-y-3">
-          <p>
-            {open.length} opened. {files.length - open.length} stay sealed.{" "}
-            <strong>BidVaLens does not rank uploaded tenders</strong>, because every tender lays out its prices
-            differently. It only checks that the totals inside each file agree.
-          </p>
-          {differ.map((f) => (
-            <Notice key={f.id} tone="stop">
-              <strong>{f.bidder}: the totals in this price file do not agree.</strong> Tax can explain a difference, so
-              open the file and check which total counts under the tender.
-            </Notice>
-          ))}
-          {!open.length ? (
-            <p className="text-muted">No price file was added for a bidder who qualified.</p>
-          ) : (
-            <table className="grid-table" data-testid="price-files">
-              <thead>
-                <tr>
-                  <th>Bidder</th>
-                  <th>File</th>
-                  <th>Totals printed in it</th>
-                  <th>Do they agree?</th>
-                </tr>
-              </thead>
-              <tbody>
-                {open.map((f) => {
-                  const p = found?.[f.id];
-                  return (
-                    <tr key={f.id}>
-                      <td className="font-semibold">{f.bidder}</td>
-                      <td>
-                        {f.name.toLowerCase().endsWith(".pdf") ? (
-                          <a
-                            className="break-all text-brand underline"
-                            href={`/api/projects/${project.id}/files/${f.id}/original`}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {f.name}
-                          </a>
-                        ) : (
-                          <>{f.name} (open it from your own copy)</>
-                        )}
-                      </td>
-                      <td>
-                        {!p && "Reading…"}
-                        {p?.totals.map((t, i) => (
-                          <span key={i} className="block">
-                            <strong>{t.shown}</strong>{" "}
-                            <span className="text-muted">
-                              {t.label}, page {t.page}
-                            </span>
-                          </span>
-                        ))}
-                        {p && !p.totals.length && <span className="text-muted">None found. Open the file.</span>}
-                      </td>
-                      <td className="whitespace-nowrap font-semibold">
-                        {p?.agree === true && <span className="text-meets">Yes</span>}
-                        {p?.agree === false && <span className="text-fails">No. Check</span>}
-                        {p?.agree === null && <span className="text-muted">Nothing to compare</span>}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+    <>
+      <section className="card p-4" aria-labelledby="prices">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 id="prices" className="text-base font-bold">
+            2. Price bids
+          </h2>
+          {!project.opened && (
+            <span className="flex items-center gap-3 print:hidden">
+              {!project.technical_done && (
+                <span className="text-muted">The chair approves the technical report first.</span>
+              )}
+              {project.technical_done && role !== "chair" && (
+                <span className="text-muted">Only the committee chair can open prices.</span>
+              )}
+              <button
+                className="btn-main"
+                disabled={working || !project.technical_done || role !== "chair"}
+                onClick={() => decide("open_prices")}
+              >
+                Open the prices of {project.technical_done ? project.qualified.length : 0} bidders
+              </button>
+            </span>
           )}
         </div>
-      )}
-    </section>
+        {!project.opened ? (
+          <p className="mt-2 text-muted">All {files.length} price files are sealed. None has been read or opened.</p>
+        ) : (
+          <div className="mt-2 space-y-3">
+            <p>
+              {open.length} opened. {files.length - open.length} stay sealed. BidVaLens looks for the totals in each
+              file and checks that they agree.
+            </p>
+            {differ.map((f) => (
+              <Notice key={f.id} tone="stop">
+                <strong>{f.bidder}: the totals in this price file do not agree.</strong> The next part shows why, and
+                what to do.
+              </Notice>
+            ))}
+            {!open.length ? (
+              <p className="text-muted">No price file was added for a bidder who qualified.</p>
+            ) : (
+              <table className="grid-table" data-testid="price-files">
+                <thead>
+                  <tr>
+                    <th>Bidder</th>
+                    <th>File</th>
+                    <th>Totals printed in it</th>
+                    <th>Do they agree?</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {open.map((f) => {
+                    const p = found?.[f.id];
+                    return (
+                      <tr key={f.id}>
+                        <td className="font-semibold">{f.bidder}</td>
+                        <td>
+                          {f.name.toLowerCase().endsWith(".pdf") ? (
+                            <a
+                              className="break-all text-brand underline"
+                              href={`/api/projects/${project.id}/files/${f.id}/original`}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {f.name}
+                            </a>
+                          ) : (
+                            <>{f.name} (open it from your own copy)</>
+                          )}
+                        </td>
+                        <td>
+                          {!p && "Reading…"}
+                          {p?.totals.map((t, i) => (
+                            <span key={i} className="block">
+                              <strong>{t.shown}</strong>{" "}
+                              <span className="text-muted">
+                                {t.label}, page {t.page}
+                              </span>
+                            </span>
+                          ))}
+                          {p && !p.totals.length && <span className="text-muted">None found. Open the file.</span>}
+                        </td>
+                        <td className="whitespace-nowrap font-semibold">
+                          {p?.agree === true && <span className="text-meets">Yes</span>}
+                          {p?.agree === false && <span className="text-fails">No. Check</span>}
+                          {p?.agree === null && <span className="text-muted">Nothing to compare</span>}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            )}
+          </div>
+        )}
+      </section>
+      {project.opened && seen && <Settle {...props} found={seen.files} rule={seen.rule} />}
+    </>
   );
 }

@@ -9,6 +9,10 @@ TOTAL = re.compile(
     re.I,
 )
 AMOUNT = re.compile(r"\d[\d,]*(?:\.\d+)?")
+HEADING = re.compile(r"\(\s*(?:in |inr |rs\.? ?|₹ ?|rupees )*(crores?|cr|lakhs?|lac)\.?\s*\)", re.I)
+SETTLES = re.compile(r"\b(prevail|corrected|taken as correct|shall govern|be binding)", re.I)
+MONEY = re.compile(r"\b(price|total|rate|amount|figures)", re.I)
+DIFFERS = re.compile(r"\b(discrepan|mismatch|differ|error|do(es)? not (agree|match))", re.I)
 SCALE = {"crore": 1e7, "cr": 1e7, "lakh": 1e5, "lakhs": 1e5, "lac": 1e5}
 
 
@@ -45,11 +49,82 @@ def _equal(a, b) -> bool:
     return bool(known["scale"]) and abs(known["value"] * known["scale"] - other["value"]) < 1
 
 
+def _heading_unit(found) -> str:
+    """The unit named once in brackets, as in "Amount (INR Crore)". It covers amounts printed without one."""
+    text = " ".join(line for page in found for line in pages.lines(page))
+    units = {_unit(u) for u in HEADING.findall(text)}
+    return units.pop() if len(units) == 1 else ""
+
+
+def _unit(word: str) -> str:
+    return "crore" if word.lower().startswith("cr") else "lakh"
+
+
 def compare(found: list[dict]) -> dict:
-    """`agree` is None when there are not two totals to compare. Tax can explain a difference, so people decide."""
-    found = totals(found)
-    agree = all(_equal(found[0], x) for x in found[1:]) if len(found) > 1 else None
-    return {
-        "totals": [{k: t[k] for k in ("label", "shown", "page")} for t in found],
-        "agree": agree,
-    }
+    """`agree` is None when there are not two totals to compare.
+
+    `gap` says how far apart they are, and which line of the file is exactly as large. `adds_up` marks a total that
+    equals the sum of the file's subtotals. People decide which total counts.
+    """
+    listed, unit = totals(found), _heading_unit(found)
+    agree = all(_equal(listed[0], x) for x in listed[1:]) if len(listed) > 1 else None
+    names = {1e7: "crore", 1e5: "lakh"}
+    parts = []  # the other lines that carry an amount
+    for page in found:
+        for line in pages.lines(page):
+            label, *cells = line.split(" | ")
+            if TOTAL.search(re.sub(r"\([^)]*\)", "", label)):
+                continue
+            hits = [AMOUNT.fullmatch(c.strip()) for c in cells]
+            if hits and hits[-1]:
+                parts.append((label.strip()[:160], float(hits[-1][0].replace(",", ""))))
+    subtotals = [v for label, v in parts if re.search(r"\bsub-? ?total", label, re.I)]
+    out = []
+    for t in listed:
+        own = names.get(t["scale"], unit)
+        out.append(
+            {
+                **{k: t[k] for k in ("label", "shown", "page", "value")},
+                "unit": own,
+                "adds_up": len(subtotals) > 1
+                and own == unit
+                and abs(sum(subtotals) - t["value"]) < 0.005,
+            }
+        )
+    gap = None
+    if agree is False and len({t["unit"] for t in out}) == 1:
+        values = [t["value"] for t in out]
+        apart = round(max(values) - min(values), 2)
+        same = next((label for label, v in parts if abs(v - apart) < 0.005), "")
+        gap = {"value": apart, "unit": out[0]["unit"], "same_as": same}
+    return {"totals": out, "agree": agree, "gap": gap}
+
+
+def rule(files: dict[str, list[dict]]) -> dict | None:
+    """What the tender says about totals that do not agree: the sentence and the two after it."""
+    best = None
+    for fid, found in files.items():
+        for page in found:
+            text = re.sub(r"\s+", " ", " ".join(pages.lines(page)).replace(" | ", " "))
+            parts = re.split(r"(?<=[.;])\s+(?=[A-Z(\d])", text)
+            for i, part in enumerate(parts):
+                if not (SETTLES.search(part) and MONEY.search(part) and DIFFERS.search(part)):
+                    continue
+                score = 1 + bool(re.search(r"sub-? ?totals?", part, re.I))
+                if best is None or score > best[0]:
+                    quote = " ".join(parts[i : i + 3])[:600]
+                    best = (score, {"file": fid, "page": page["page"], "quote": quote})
+    return best[1] if best else None
+
+
+def settled(log: list[dict]) -> dict[str, dict]:
+    return {e["bidder"]: e for e in log if e["type"] == "price_settled"}
+
+
+def lowest(valid: dict[str, dict]) -> list[str]:
+    """The bidders with the lowest price: more than one if prices are equal."""
+    bare = [s["value"] for s in valid.values() if not s["unit"]]
+    if bare and len(bare) < len(valid) and min(bare) < 1e5:
+        raise ValueError("One price has no unit. Settle it again as crore or lakh")
+    amounts = {b: round(s["value"] * SCALE.get(s["unit"], 1), 2) for b, s in valid.items()}
+    return [b for b, a in amounts.items() if a == min(amounts.values())]
