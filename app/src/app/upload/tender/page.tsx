@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useEffectEvent, useState } from "react";
 import { createPortal } from "react-dom";
 import { GuideFrame } from "@/components/guide";
@@ -11,7 +11,7 @@ import { useOnline, useStayOpen } from "@/lib/online";
 import { ROLE_LABEL } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { EmailReply, Role } from "@/lib/types";
-import { call, position, priced, type Position, type Project } from "@/lib/upload";
+import { askReset, call, position, priced, type Position, type Project } from "@/lib/upload";
 import { ClarifyStep } from "./clarify";
 import { CriteriaStep } from "./criteria";
 import { FilesStep } from "./files";
@@ -181,6 +181,7 @@ function advise(p: Project, at: Position): Now {
 
 function Tender() {
   const query = useSearchParams();
+  const router = useRouter();
   const id = query.get("id") ?? "";
   const { role, signOut } = useStore();
   const online = useOnline();
@@ -338,7 +339,20 @@ function Tender() {
           </Notice>
         )}
       </div>
-      <p className="mb-1 text-sm font-semibold text-muted">{project.name}</p>
+      <div className="mb-1 flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold text-muted">{project.name}</p>
+        {role !== "auditor" && (project.criteria.length > 0 || at.checked) && (
+          <button
+            className="btn px-2 py-0.5 text-sm print:hidden"
+            disabled={running || sending}
+            onClick={async () => {
+              if (askReset(project.name) && (await act("POST", "reset", { by: role }))) router.push(go("files"));
+            }}
+          >
+            Reset this tender
+          </button>
+        )}
+      </div>
       {!roles.includes(role) ? (
         <Notice tone="warn">
           <strong>This screen is not part of your role.</strong>{" "}

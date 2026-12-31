@@ -489,6 +489,15 @@ def test_server_decisions_and_sealed_prices(run):
         assert decide("award", by="chair", bidder="Alder Works", reason="Best") == 200
         assert decide("settle_price", by="chair", **settle, reason="Again") == 400
 
+        # A reset goes back to the files that were read, and says that it happened
+        assert ask("POST", f"{base}/reset", {"by": "auditor"})[0] == 400
+        assert ask("POST", f"{base}/reset", {"by": "chair"})[0] == 200
+        again = work.store.get(pid)
+        assert (again["findings"], again["criteria"], again["opened"]) == ({}, [], False)
+        assert [f["pages"] for f in again["files"]] == [f["pages"] for f in project["files"]]
+        assert [e["type"] for e in again["log"]] == ["reset"] and again["log"][0]["entries"] > 5
+        assert ask("GET", f"{opened['Alder Works']}/original")[0] == 403  # sealed again
+
         # Deleting removes everything from the disk
         assert ask("DELETE", base)[0] == 200
         assert not (work.store.root / pid).exists()

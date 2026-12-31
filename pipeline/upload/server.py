@@ -269,6 +269,8 @@ def make(
                     work.set_role(pid, fid, self._json().get("role"))
                 case ("POST", "projects", pid, "ai"):
                     work.choose(pid, self._json().get("choice"))
+                case ("POST", "projects", pid, "reset"):
+                    work.reset(pid, self._json().get("by"))
                 case ("POST", "projects", pid, "prepare"):
                     work.prepare(pid)
                 case ("POST", "projects", pid, "suggest" | "check" as step):

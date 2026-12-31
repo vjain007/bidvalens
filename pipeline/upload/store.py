@@ -20,6 +20,23 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def fresh() -> dict:
+    """A tender before any AI step or decision."""
+    return {
+        "tender_source": None,
+        "scoring": None,
+        "criteria": [],
+        "confirmed": False,
+        "findings": {},
+        "technical_done": False,
+        "qualified": [],
+        "submitted": None,
+        "opened": False,
+        "log": [],
+        "job": None,
+    }
+
+
 class Store:
     unpacked = None  # a smaller limit on what a zip may hold
 
@@ -66,17 +83,7 @@ class Store:
             "created": now(),
             "files": [],
             "ai": "openai",
-            "tender_source": None,
-            "scoring": None,
-            "criteria": [],
-            "confirmed": False,
-            "findings": {},
-            "technical_done": False,
-            "qualified": [],
-            "submitted": None,
-            "opened": False,
-            "log": [],
-            "job": None,
+            **fresh(),
             "spent": 0.0,
         }
         with self.lock:

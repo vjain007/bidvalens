@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { Notice, Page } from "@/components/ui";
 import { useStore } from "@/lib/store";
 import { tooBig, useOnline } from "@/lib/online";
-import { call } from "@/lib/upload";
+import { askReset, call } from "@/lib/upload";
 import { Enter, FreeLimits, SampleFiles, SampleOnly } from "./enter";
 
 interface Listed {
@@ -80,6 +80,15 @@ export default function Uploads() {
     }
   }
 
+  async function reset(item: Listed) {
+    if (!askReset(item.name)) return;
+    try {
+      await call("POST", `projects/${item.id}/reset`, { by: role });
+      router.push(`/upload/tender/?id=${item.id}`);
+    } catch (problem) {
+      setError((problem as Error).message);
+    }
+  }
   async function remove(item: Listed) {
     if (!confirm(`Delete "${item.name}" with all its files, results and decisions? This cannot be undone.`)) return;
     try {
@@ -189,7 +198,7 @@ export default function Uploads() {
                 <th>Files</th>
                 <th>Added</th>
                 <th>
-                  <span className="sr-only">Delete</span>
+                  <span className="sr-only">Reset or delete</span>
                 </th>
               </tr>
             </thead>
@@ -206,9 +215,14 @@ export default function Uploads() {
                   <td>{new Date(p.created).toLocaleDateString("en-IN", { dateStyle: "medium" })}</td>
                   <td className="text-right">
                     {role === "officer" && (
-                      <button className="btn px-2 py-0.5" onClick={() => remove(p)} aria-label={`Delete ${p.name}`}>
-                        Delete
-                      </button>
+                      <span className="inline-flex gap-2">
+                        <button className="btn px-2 py-0.5" onClick={() => reset(p)} aria-label={`Reset ${p.name}`}>
+                          Reset
+                        </button>
+                        <button className="btn px-2 py-0.5" onClick={() => remove(p)} aria-label={`Delete ${p.name}`}>
+                          Delete
+                        </button>
+                      </span>
                     )}
                   </td>
                 </tr>

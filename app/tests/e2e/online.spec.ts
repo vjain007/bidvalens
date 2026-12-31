@@ -31,6 +31,13 @@ test("US-41: an invited visitor reads the limits, uploads bids and gets them che
   await page.getByRole("button", { name: "Check 2 bids" }).click();
   await expect(page.getByTestId("guide-now")).toHaveText(/Decide \d+ results/);
   await shot("o4");
+  // Reset keeps the files that were read, so the AI step is next
+  page.on("dialog", (d) => d.accept());
+  await page.getByRole("button", { name: "Reset this tender" }).click();
+  await expect(page.getByTestId("guide-now")).toHaveText("Let the AI list the criteria");
+  await expect(page.getByRole("button", { name: "Suggest the criteria" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Reset this tender" })).toHaveCount(0);
+  await shot("o5");
   // Another person with the same code finds nothing of this
   const other = await browser.newPage();
   await signIn(other, "officer", "http://localhost:4182/upload/");

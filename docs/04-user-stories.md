@@ -308,6 +308,7 @@ As an invited tester, I want to try my own small tender on a website so I need n
 1. **Given** no invite code, **when** I open the upload page, **then** I see the limits and cannot upload.
 2. **Given** I have entered, **when** I upload, **then** no other visitor can see my files, and they are deleted within 24 hours.
 3. **Given** a file, a tender or the day's AI money is over its limit, **when** I go on, **then** I am told which limit and nothing is spent.
+4. **When** I reset my tender, **then** my files stay read, and the results, decisions and log are cleared.
 
 ### US-42 Settle prices and result
 As a committee chair, I want one valid price for each bidder so that the lowest valid bid can be recommended.

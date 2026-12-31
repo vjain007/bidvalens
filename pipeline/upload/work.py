@@ -13,7 +13,7 @@ import pypdfium2 as pdfium
 from evaluate import pages as reading
 
 from . import choices, files, prices, reader
-from .store import Store, now
+from .store import Store, fresh, now
 
 
 class Busy(ValueError):
@@ -375,6 +375,20 @@ class Work:
                     by="officer",
                     count=sum(c["include"] for c in fresh),
                 )
+
+    def reset(self, pid, by):
+        """Back to the moment the files were read, to practise again. A real tender could never be restarted.
+
+        The files and what was read from them stay. So do the AI's saved answers, so the same question asked
+        again costs nothing.
+        """
+        if by not in ("officer", "chair"):
+            raise ValueError("The auditor can only look")
+        with self.store.change(pid) as project:
+            _idle(project)
+            before = len(project["log"])
+            project |= fresh()
+            self.note(project, "reset", by=by, entries=before)
 
     def decide(self, pid, action):
         with self.store.change(pid) as project:

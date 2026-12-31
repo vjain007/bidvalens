@@ -81,6 +81,7 @@ export type UploadEntry = { at: string; by?: Role } & (
   | { type: "returned"; reason: string }
   | { type: "prices_opened"; bidders: string[] }
   | { type: "price_settled"; bidder: string; accepted: boolean; value?: number; unit?: PriceUnit; reason: string }
+  | { type: "reset"; entries: number }
   | { type: "awarded"; bidder: string | null; lowest: boolean; reason: string }
 );
 export type Entry<T extends UploadEntry["type"]> = UploadEntry & { type: T };
@@ -216,6 +217,12 @@ export const rupees = (value: number, unit: PriceUnit) =>
 export const amount = (value: number, unit: PriceUnit) =>
   `${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${unit && ` ${unit}`}`;
 
+/** Asked before a reset, which cannot be undone. */
+export const askReset = (name: string) =>
+  confirm(
+    `Reset "${name}"? Your files stay and need not be read again. The criteria, results, decisions and log are cleared. This cannot be undone.\n\nThis is for practice: a real tender cannot be restarted.`,
+  );
+
 /** The chair's settled price for each bidder, and the final result. */
 export function priced(log: UploadEntry[]) {
   const settled: Record<string, Entry<"price_settled">> = {};
@@ -328,6 +335,8 @@ export function describeEntry(e: UploadEntry, p: Project): string {
       return e.accepted
         ? `Settled the price at ${amount(e.value!, e.unit!)}. ${e.reason}`
         : `Rejected the bid. ${e.reason}`;
+    case "reset":
+      return `Reset the tender to try again. ${e.entries} earlier entries were removed`;
     case "awarded":
       return `${e.bidder ? `Recommended ${e.bidder} for award${e.lowest ? ", the lowest valid price" : ""}` : "Recommended nobody"}${e.reason ? `. ${e.reason}` : ""}`;
   }
