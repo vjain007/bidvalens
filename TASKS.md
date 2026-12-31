@@ -92,7 +92,7 @@ Parked: private test on a real Indian tender.
 
 - [x] "How this was built", demo script, one-pager, case study, video, picture guide
 - [x] README for a first-time reader; setup tested from a clean copy; real-name scan
-- [ ] Publish the update and release `v1.0.0`
+- [x] Publish the update and release `v1.0.0`
 
 ## Questions for the owner
 
