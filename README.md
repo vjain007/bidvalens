@@ -6,9 +6,9 @@ A working prototype of AI-assisted tender evaluation for Indian public-sector bu
 
 When a government buyer asks for bids, officers may read hundreds of pages to find out who qualifies. BidVaLens reads the bids, checks them against the published rules and shows the exact place each finding came from. **The AI reads, ordinary code calculates, and a person decides.**
 
-**[Try the live demo](https://bidvalens-879321992143.asia-south1.run.app/)**. It needs no account and nothing to install. The online copy has the two sample tenders. Uploading your own tender online needs an invite code.
+**[Try the live demo](https://bidvalens-879321992143.asia-south1.run.app/)**. It needs no account and nothing to install. The online copy has the two sample tenders. Uploading your own tender works there with an invite code, or on your own computer (see below).
 
-Short of time? Watch the [two-minute video](https://bidvalens.netlify.app/guide/walkthrough.mp4), or read the [one-page summary](docs/one-pager.md), the [picture guide](app/public/guide/picture-guide.pdf) or the [case study](docs/case-study.md).
+Short of time? Watch the [two-minute video](https://bidvalens-879321992143.asia-south1.run.app/guide/walkthrough.mp4), or read the [one-page summary](docs/one-pager.md), the [picture guide](app/public/guide/picture-guide.pdf) or the [case study](docs/case-study.md).
 
 > Concept prototype. Every company, person, document and number in the sample tenders is invented. It is not a product, and its results are not legal or procurement advice.
 
@@ -88,7 +88,7 @@ Quality counts for 70% and price for 30%.
 
 ### 4. Test your own tender
 
-Open the **Your own tender** tab as the officer. Name the tender, then add its documents and one zip for each bidder. From there the screens are the same as in the samples: check the results, send the report, then sign in as the chair to approve it and open the prices. Uploaded tenders are not ranked. Choose which AI reads it; each choice needs a short setup (see below). The app shows the expected cost and the spending limit before each AI step.
+Open the **Your own tender** tab as the officer. Name the tender, then add its documents and one zip for each bidder. From there the screens are the same as in the samples: check the results, send the report, then sign in as the chair to approve it and open the prices. The chair then settles one price for each bidder and records the result. Choose which AI reads it; each choice needs a short setup (see below). The app shows the expected cost and the spending limit before each AI step.
 
 **Use only documents you are allowed to share.** They stay on your computer, but AI steps send their text to OpenAI or the hosting company you chose. Only the local AI sends nothing.
 
