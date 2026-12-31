@@ -101,8 +101,8 @@ export function SampleOnly() {
   return (
     <Notice tone="warn">
       <strong>Use sample documents only.</strong> This is a prototype on a public web host. The files go to this
-      website, and the AI steps send their text to OpenAI. Do not upload anything confidential or anyone&apos;s personal
-      papers.
+      website, and the AI steps send their text to an AI company. Do not upload anything confidential or anyone&apos;s
+      personal papers.
     </Notice>
   );
 }

@@ -99,7 +99,8 @@ def test_visitors_cannot_see_each_other(host):
     ):
         assert ask(method, path, {}, two)[0] == 404
     assert ask("GET", f"projects/{pid}/files/F001/original", cookie=one)[0] == 200
-    # One tender at a time, no real email, and one AI
+    # One tender at a time, no real email, and no AI that cannot work on a website
+    assert [a["id"] for a in ask("GET", "ai", cookie=one)[1]] == ["openai", "open", "local"]
     assert ask("POST", "projects", {"name": "Second"}, one)[0] == 400
     assert ask("POST", "mail", {"to": "a@b.c"}, one)[0] == 404
     assert ask("POST", f"projects/{pid}/ai", {"choice": "local"}, one)[0] == 400

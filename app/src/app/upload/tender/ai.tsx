@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useOnline } from "@/lib/online";
 import { AI, call, dollars, limitFor, type AiChoice, type Project } from "@/lib/upload";
-import { Notice } from "@/components/ui";
 import type { Act } from "./page";
 
 /** Which AI reads this tender. Each choice says where the documents' text goes, because that matters most. */
@@ -16,8 +15,6 @@ export function ChooseAi({ project, act, busy }: { project: Project; act: Act; b
     return () => window.removeEventListener("focus", look);
   }, []);
   const online = useOnline();
-  if (online)
-    return state[0]?.missing ? <Notice tone="warn">{state[0].missing}. You can still read the files.</Notice> : null; // one AI, so there is nothing to choose
   return (
     <fieldset className="card p-4">
       <legend className="sr-only">Which AI reads this tender?</legend>
@@ -46,7 +43,10 @@ export function ChooseAi({ project, act, busy }: { project: Project; act: Act; b
               <span className="mt-1 block">{AI[id].where}</span>
               <span className="mt-1 block text-muted">{AI[id].note}</span>
               {found?.missing ? (
-                <span className="mt-2 block font-semibold text-review">Not set up. {found.missing}.</span>
+                <span className="mt-2 block font-semibold text-review">
+                  {online ? "" : "Not set up. "}
+                  {found.missing}.
+                </span>
               ) : (
                 found && <span className="mt-2 block text-xs text-muted">Model: {found.model}</span>
               )}

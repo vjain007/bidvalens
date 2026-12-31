@@ -101,8 +101,11 @@ class OnlineWork(Work):
         self._mine = threading.local()
 
     def choose(self, pid, choice):
-        if choice != "openai":
-            raise ValueError("The free version uses one AI")
+        reason = next(
+            (a["missing"] for a in Online.ai() if a["id"] == choice), "Unknown choice of AI"
+        )
+        if reason:
+            raise ValueError(reason)
         super().choose(pid, choice)
 
     def prepare(self, pid):
@@ -254,10 +257,15 @@ class Online:
 
     @staticmethod
     def ai() -> list[dict]:
+        """All three choices are shown, with a reason a visitor can understand where one cannot be used."""
+        reasons = {
+            "openai": choices.missing("openai") and "Switched off at the moment",
+            "open": choices.missing("open") and "Not connected to this website yet",
+            "local": "Works only when BidVaLens runs on your own computer, not on a website",
+        }
         return [
-            {"id": "openai", "model": choices.find("openai")["model"], "missing": ""}
-            if not choices.missing("openai")
-            else {"id": "openai", "model": "", "missing": "The AI is switched off at the moment"}
+            {"id": c, "model": "" if why else choices.find(c)["model"], "missing": why}
+            for c, why in reasons.items()
         ]
 
 

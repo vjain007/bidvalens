@@ -21,7 +21,9 @@ test("US-41: an invited visitor reads the limits, uploads bids and gets them che
   await page.getByLabel("Bids").setInputFiles(join(process.env.UPLOAD_TEST_FOLDER!, "bids.zip"));
   await page.getByRole("button", { name: "Create and add files" }).click();
   await expect(page.getByRole("button", { name: "Read 2 files" })).toBeVisible();
-  await expect(page.getByRole("group", { name: "Which AI reads this tender?" })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /OpenAI \(closed source\)/ })).toBeChecked();
+  await expect(page.getByRole("radio", { name: /on this computer/ })).toBeDisabled();
+  await expect(page.getByText("Works only when BidVaLens runs on your own computer, not on a website.")).toBeVisible();
   await shot("o3");
   await page.getByRole("button", { name: "Read 2 files" }).click();
   await page.getByRole("button", { name: "Suggest the criteria" }).click();
