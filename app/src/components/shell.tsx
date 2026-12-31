@@ -63,7 +63,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <SignIn
         wanted={user.wanted}
         started={tenders.some((t) => t.started)}
-        hasWork={hasWork(tenders)}
+        hasWork={path.startsWith("/upload") ? { officer: true, chair: true, auditor: true } : hasWork(tenders)}
         onSignIn={user.signIn}
         onStartOver={user.startOver}
       />

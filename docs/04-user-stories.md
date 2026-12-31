@@ -316,3 +316,4 @@ As a committee chair, I want one valid price for each bidder so that the lowest 
 2. **Given** a price is not settled, **when** I try to record the result, **then** I cannot.
 3. **Given** every price is settled, **then** valid prices are listed from the lowest. Choosing another bidder needs a reason.
 4. **Given** the tender also gives marks for quality, **then** no winner is suggested from the price.
+5. **Given** a price file with quantity, unit rate and amount, **then** code multiplies them, and a total that is different is flagged.

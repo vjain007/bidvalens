@@ -197,8 +197,16 @@ export function workOfUpload(p: Pick<Project, "findings">) {
 }
 
 export interface PriceTotals {
-  /** `adds_up`: this total equals the sum of the file's own subtotals. */
-  totals: { label: string; shown: string; page: number; value: number; unit: PriceUnit; adds_up: boolean }[];
+  /** `adds_up`: this total equals the file's own subtotals. `worked_out`: code multiplied quantity by rate to get it. */
+  totals: {
+    label: string;
+    shown: string;
+    page: number;
+    value: number;
+    unit: PriceUnit;
+    adds_up: boolean;
+    worked_out: boolean;
+  }[];
   /** null: fewer than two totals, so there is nothing to compare. */
   agree: boolean | null;
   /** How far apart two totals are, and the line of the file that is exactly as large. */
@@ -247,10 +255,10 @@ export function draftPriceLetter(
     "",
     "Dear Sir or Madam,",
     "",
-    "Your price bid states more than one total:",
-    ...totals.map((t) => `- ${amount(t.value, t.unit)} (${t.label})`),
+    best.worked_out ? "Your price bid states this total:" : "Your price bid states more than one total:",
+    ...totals.filter((t) => !t.worked_out).map((t) => `- ${amount(t.value, t.unit)} (${t.label})`),
     "",
-    `The subtotals in your price bid add up to ${amount(best.value, best.unit)}. We therefore intend to read your price as ${amount(best.value, best.unit)}.`,
+    `The ${best.worked_out ? "quantities and unit rates in your price bid come" : "subtotals in your price bid add up"} to ${amount(best.value, best.unit)}. We therefore intend to read your price as ${amount(best.value, best.unit)}.`,
     ...(rule ? ["", `The tender says: “${rule.quote}”`] : []),
     "",
     "Please confirm in writing by the date given that you accept this. No other change to your price or bid is asked for or allowed. If you do not accept, your bid may be rejected.",

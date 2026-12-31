@@ -13,6 +13,8 @@ HEADING = re.compile(r"\(\s*(?:in |inr |rs\.? ?|₹ ?|rupees )*(crores?|cr|lakhs
 SETTLES = re.compile(r"\b(prevail|corrected|taken as correct|shall govern|be binding)", re.I)
 MONEY = re.compile(r"\b(price|total|rate|amount|figures)", re.I)
 DIFFERS = re.compile(r"\b(discrepan|mismatch|differ|error|do(es)? not (agree|match))", re.I)
+COLUMNS = (r"\b(qty|quantity|nos)\b", r"\b(rate|unit price)\b", r"\b(amount|total|price)\b")
+EXTRA = re.compile(r"\b(gst|tax|duty|freight|transport|discount|rebate|rounding|round off)", re.I)
 SCALE = {"crore": 1e7, "cr": 1e7, "lakh": 1e5, "lakhs": 1e5, "lac": 1e5}
 
 
@@ -60,6 +62,41 @@ def _unit(word: str) -> str:
     return "crore" if word.lower().startswith("cr") else "lakh"
 
 
+def _indian(value: float) -> str:
+    """2080000 as 20,80,000."""
+    whole, _, rest = f"{value:.2f}".partition(".")
+    head, tail = whole[:-3], whole[-3:]
+    head = re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", head)
+    return (f"{head},{tail}" if head else tail) + (f".{rest}" if rest != "00" else "")
+
+
+def _worked_out(found: list[dict]) -> tuple[float, int] | None:
+    """Quantity x unit rate, added up over the item rows, and the page of the table.
+
+    Only for a table whose last three columns are quantity, rate and amount. None if the file also has a line for
+    tax, freight or a discount, because the total is then rightly different.
+    """
+    total, at, table = 0.0, 0, False
+    for page in found:
+        for line in pages.lines(page):
+            label, *cells = line.split(" | ")
+            if TOTAL.search(re.sub(r"\([^)]*\)", "", label)):
+                continue
+            last = cells[-3:]
+            if len(last) == 3 and all(
+                re.search(c, x, re.I) for c, x in zip(COLUMNS, last, strict=True)
+            ):
+                table = True
+                continue
+            hits = [AMOUNT.search(c) for c in last]
+            if EXTRA.search(label) and any(hits):
+                return None
+            if table and len(hits) == 3 and all(hits):
+                quantity, rate, _ = (float(h[0].replace(",", "")) for h in hits)
+                total, at = total + quantity * rate, at or page["page"]
+    return (round(total, 2), at) if at else None
+
+
 def compare(found: list[dict]) -> dict:
     """`agree` is None when there are not two totals to compare.
 
@@ -67,6 +104,11 @@ def compare(found: list[dict]) -> dict:
     equals the sum of the file's subtotals. People decide which total counts.
     """
     listed, unit = totals(found), _heading_unit(found)
+    if worked := _worked_out(found):
+        value, at = worked
+        own = {"label": "Quantity x unit rate, worked out by BidVaLens", "shown": _indian(value)}
+        own |= {"value": value, "scale": SCALE.get(unit), "page": at, "worked_out": True}
+        listed.append(own)
     agree = all(_equal(listed[0], x) for x in listed[1:]) if len(listed) > 1 else None
     names = {1e7: "crore", 1e5: "lakh"}
     parts = []  # the other lines that carry an amount
@@ -86,7 +128,9 @@ def compare(found: list[dict]) -> dict:
             {
                 **{k: t[k] for k in ("label", "shown", "page", "value")},
                 "unit": own,
-                "adds_up": len(subtotals) > 1
+                "worked_out": t.get("worked_out", False),
+                "adds_up": t.get("worked_out", False)
+                or len(subtotals) > 1
                 and own == unit
                 and abs(sum(subtotals) - t["value"]) < 0.005,
             }

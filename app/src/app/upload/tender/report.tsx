@@ -260,7 +260,7 @@ function Prices(props: StepProps) {
           <div className="mt-2 space-y-3">
             <p>
               {open.length} opened. {files.length - open.length} stay sealed. BidVaLens looks for the totals in each
-              file and checks that they agree.
+              file, checks that they agree, and multiplies quantity by rate where the file has such a table.
             </p>
             {differ.map((f) => (
               <Notice key={f.id} tone="stop">
@@ -276,7 +276,7 @@ function Prices(props: StepProps) {
                   <tr>
                     <th>Bidder</th>
                     <th>File</th>
-                    <th>Totals printed in it</th>
+                    <th>Totals</th>
                     <th>Do they agree?</th>
                   </tr>
                 </thead>

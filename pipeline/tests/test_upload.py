@@ -254,6 +254,29 @@ def test_a_document_that_is_only_mentioned_goes_to_a_person(result):
     assert found["status"] == "CHECK" and "certificate" in found["why"]
 
 
+def test_a_total_that_is_not_quantity_times_rate_is_flagged():
+    def check(*rows):
+        page = words("\n".join(rows))
+        for w in page["words"]:
+            w["gap"], w["t"] = w["t"].startswith("@"), w["t"].lstrip("@").replace("_", " ")
+        return prices.compare([page])
+
+    head = "Item @Description @Quantity @Unit_rate_(Rs.) @Amount_(Rs.)"
+    row = "1 @Shelf @200 @10,400 @20,80,000"
+    wrong = check(head, row, "Grand Total Inclusive of all Taxes @Rs._18,80,000")
+    assert wrong["agree"] is False and wrong["gap"]["value"] == 200000
+    assert wrong["totals"][1]["shown"] == "20,80,000"
+    assert [(t["value"], t["worked_out"]) for t in wrong["totals"]] == [
+        (1880000.0, False),
+        (2080000.0, True),
+    ]
+    assert check(head, row, "Grand Total @Rs._20,80,000/-")["agree"] is True
+    two = check(head, row, "2 @Table @10 @5,000 @50,000", "Grand Total @21,30,000")
+    assert two["agree"] is True
+    # A separate line for tax explains the difference, so there is nothing to flag
+    assert check(head, row, "GST 18% @3,74,400", "Grand Total @24,54,400")["agree"] is None
+
+
 def test_two_price_totals_that_differ_are_flagged():
     def totals(*rows):
         page = words("\n".join(rows))

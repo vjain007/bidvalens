@@ -113,11 +113,22 @@ function One({
       <h3 className="font-semibold">{bidder}</h3>
       {gap && (
         <Notice tone="warn">
-          <strong>This bidder wrote two totals, {amount(gap.value, gap.unit)} apart.</strong>{" "}
+          <strong>
+            {best?.worked_out
+              ? `This bidder's total is ${amount(gap.value, gap.unit)} away from its own quantities and unit rates.`
+              : `This bidder wrote two totals, ${amount(gap.value, gap.unit)} apart.`}
+          </strong>{" "}
           {gap.same_as && (
             <>That is exactly the amount of “{gap.same_as}”, so the lower total probably leaves that part out. </>
           )}
-          {best && <>{amount(best.value, best.unit)} is the total that matches the file&apos;s own subtotals.</>}
+          {best && (
+            <>
+              {amount(best.value, best.unit)} is{" "}
+              {best.worked_out
+                ? "what quantity times unit rate comes to."
+                : "the total that matches the file's own subtotals."}
+            </>
+          )}
         </Notice>
       )}
       {gap && (
@@ -183,7 +194,7 @@ function One({
             {amount(t.value, t.unit)}{" "}
             <span className="text-muted">
               {t.label}
-              {t.adds_up && gap ? ". Matches its subtotals" : ""}
+              {t.adds_up && gap && !t.worked_out ? ". Matches its subtotals" : ""}
             </span>
           </label>
         ))}
