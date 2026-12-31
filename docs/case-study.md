@@ -6,7 +6,7 @@ Public buyers in India receive dozens of bids for one tender. Officers check eac
 
 ## My role
 
-I ran this as a technical product manager: the problem, the users, the requirements, the accuracy targets, the trade-offs and every decision at the end of each phase. I am new to procurement, so I worked from public manuals and kept a list of sources and open assumptions. I know the code and can review it when needed. An AI coding assistant wrote it to my specifications, and I checked the results on screen and changed direction often. The [decision log](decisions.md) records each change and why.
+I ran this as a technical product manager: the problem, the users, the requirements, the accuracy targets, the trade-offs and every decision at the end of each phase. I am new to procurement, so I worked from public manuals and kept a list of sources and open assumptions. I understand how the system works and can explain its design. An AI coding assistant wrote the code to my specifications, and I checked the results on screen and changed direction often. The [decision log](decisions.md) records each change and why.
 
 ## How I approached it
 
