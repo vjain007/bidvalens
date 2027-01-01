@@ -130,7 +130,7 @@ Sources and disagreements between them are in `docs/sources.md`.
 
 ## Working agreements
 
-- The owner is new to both procurement and the technology. Explain both in plain words as work proceeds, and keep `docs/00-primer.md` current.
+- Explain procurement and the technology in plain words, and keep `docs/00-primer.md` current.
 - **Specs are the source of truth.** If one proves wrong, propose the change, record it in `docs/decisions.md`, update the spec, then change the code.
 - Mark assumptions in specs `[ASSUMPTION]`, and record the public source of every domain rule in `docs/sources.md`. Domain rules are configurable parameters, not hard-coded facts.
 - Ask rather than guess on anything that changes scope, the domain model or what the demo claims.
